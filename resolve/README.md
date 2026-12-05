@@ -40,7 +40,7 @@ A typical stack, bottom to top: both backgrounds, Match, both Players, both Turn
 
 ### Install (once)
 
-1. Install every font in `fonts/` (SIL Open Font License), then restart Resolve.
+1. Install every font in `fonts/`, then restart Resolve. The text fonts are under the SIL Open Font License; TCG Energy holds the energy symbols traced from the cards.
 2. Copy the `.setting` files from `templates/` into Resolve's title templates folder:
    - Windows: `%AppData%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Templates\Edit\Titles\`
    - macOS: `~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles/`
