@@ -149,6 +149,7 @@ details.bx>div{padding:4px 0 16px}
 .mvE{border-top:var(--rule-hair) solid var(--color-rule);padding-top:8px;margin-top:8px}
 .hint{font-size:13px;color:var(--color-muted);margin:4px 0}
 .snap{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:var(--rule-hair) solid var(--color-rule)}
+.snap .lt{flex:none;width:40px;height:40px;border-radius:var(--radius);overflow:hidden;background:var(--color-paper-2)}.snap .lt img{width:100%;height:100%;object-fit:cover}
 .snap span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
 .md{position:fixed;inset:0;background:var(--color-scrim);display:none;place-items:center;z-index:9;padding:24px}
@@ -200,6 +201,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 let S; try{S=JSON.parse(ls.get(KEY))}catch(e){} if(!S||!S.p) S=clone(DEFAULT);
 S.p.forEach((P,i)=>{if(P.accent==='#2f6bff')P.accent='#1d8a7e';if(P.accent==='#e0364f')P.accent='#c8452c'});
 let SN; try{SN=JSON.parse(ls.get(SKEY))||[]}catch(e){SN=[]}
+const LKEY='tcgov.lib'; let LIB; try{LIB=JSON.parse(ls.get(LKEY))||{}}catch(e){LIB={}}
 const IMG={};
 const imgSrc=v=>{if(!v)return'';if(v.startsWith('img:')){const id=v.slice(4);if(!(id in IMG))IMG[id]=ls.get(IKEY+id)||'';return IMG[id]}return v};
 let tab=0, timerT=null, saveT=null; const openSet=new Set();
@@ -245,7 +247,7 @@ const pick=(k)=>`<div class="pick" title="Click an icon to remove it">${get(k).m
 function monEd(k){const m=get(k);
  return `${inp(k+'.name','Name')}
  <div class="row"><label class="btn sm">Upload image<input type="file" accept="image/*" data-img="${k}" hidden></label>${m.img?`<button class="btn sm x" data-act="rmImg" data-k="${k}">Remove image</button>`:''}</div>
- <label class="f" style="margin-top:8px">Image URL (upload is more reliable for PNG export)<input type="text" data-k="${k}.img" value="${h(m.img.startsWith('img:')?'':m.img)}" placeholder="https://…" data-rr></label>
+ <label class="f" style="margin-top:8px">Image link (saved for this Pokémon name)<input type="url" data-url="${k}" value="${h(m.img.startsWith('img:')?'':m.img)}" placeholder="https://…"></label>${m.name&&LIB[norm(m.name)]?'<p class="hint">Using the saved image for this name.</p>':''}
  <div class="g" style="margin-top:8px">${inp(k+'.hp','HP','number')}${inp(k+'.maxHp','Max HP','number')}</div>
  <div class="row">${[-10,-30,-50,10,30].map(d=>`<button class="btn sm" data-act="hp" data-k="${k}" data-d="${d}">${d>0?'+':''}${d}</button>`).join('')}<button class="btn sm" data-act="heal" data-k="${k}">Full</button></div>
  <div class="row">${STATUS.map(s=>`<label class="chk"><input type="checkbox" data-st="${k}" value="${s}" ${m.status.includes(s)?'checked':''}>${s}</label>`).join('')}</div>
@@ -272,20 +274,24 @@ function resolveExpr(){const fps=parseFloat(S.fps||25),st=toSec(S.timer);
 function snapEd(){return `<h2 class="disp">Snapshots</h2><p class="hint">Save each game state, then export a PNG per state for your edit timeline.</p>
  <div class="row"><label class="f" style="flex:1">Name<input id="snName" type="text" placeholder="T3 after Bite KO"></label><button class="btn sm pri" data-act="snSave" style="align-self:flex-end">Save</button></div>
  ${SN.map((s,j)=>`<div class="snap"><span>${h(s.name)}</span><button class="btn sm" data-act="snLoad" data-i="${j}">Load</button><button class="btn sm" data-act="snPng" data-i="${j}">PNG</button><button class="btn sm x" data-act="snDel" data-i="${j}">Delete</button></div>`).join('')||'<p class="hint">No snapshots yet.</p>'}
+ <h2 class="disp">Saved images</h2><p class="hint">Typing one of these names on any Pokémon picks its image automatically.</p>
+ ${Object.entries(LIB).sort((a,b)=>a[0].localeCompare(b[0])).map(([key,e])=>`<div class="snap"><span class="lt">${imgSrc(e.img)?`<img src="${h(imgSrc(e.img))}" alt="">`:''}</span><span>${h(e.name)}</span><button class="btn sm x" data-act="libDel" data-key="${h(key)}">Forget</button></div>`).join('')||'<p class="hint">None yet. Upload an image or paste a link on a named Pokémon.</p>'}
  <h2 class="disp">Backup</h2><div class="row"><button class="btn sm" data-act="copyJson">Copy state JSON</button><button class="btn sm" data-act="importJson">Import JSON below</button><button class="btn sm x" data-act="reset">Reset to sample</button></div>
  <textarea id="json" style="margin-top:8px" placeholder="Paste state JSON here to import (images uploaded on another browser aren't included)."></textarea>`}
 function renderDrawer(){const sc=$('dc').scrollTop;
- $('tabs').innerHTML=['Match',S.p[0].name||'Player 1',S.p[1].name||'Player 2','Snapshots'].map((t,j)=>`<button data-act="tab" data-i="${j}" class="${tab===j?'on':''}">${h(t.split(' ')[0])}</button>`).join('');
+ $('tabs').innerHTML=['Match',S.p[0].name||'Player 1',S.p[1].name||'Player 2','Saved'].map((t,j)=>`<button data-act="tab" data-i="${j}" class="${tab===j?'on':''}">${h(t.split(' ')[0])}</button>`).join('');
  $('dc').innerHTML=tab===0?matchEd():tab===3?snapEd():playerEd(tab-1); $('dc').scrollTop=sc}
 const renderAll=()=>{renderStage();renderDrawer();save()};
 
 /* ---------- events ---------- */
 const dr=$('dr');
 dr.addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;let v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?0:+el.value):el.value;set(el.dataset.k,v);
+ if(/(active|bench\.\d)\.name$/.test(el.dataset.k))applyLib(get(el.dataset.k.slice(0,-5)));
  if(el.dataset.k==='timer'&&timerT)stopTimer(); if($('rexpr'))$('rexpr').value=resolveExpr(); renderStage();save()});
 dr.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.st){const m=get(el.dataset.st),v=el.value;m.status=m.status.filter(s=>s!==v&&!(el.checked&&EXCL.includes(v)&&EXCL.includes(s)));if(el.checked)m.status.push(v);renderAll();return}
  if(el.dataset.img){const f=el.files[0];if(f)loadImg(f,el.dataset.img);return}
+ if(el.dataset.url){importUrl(el.value,el.dataset.url);return}
  if('rr' in el.dataset||/\.name$/.test(el.dataset.k||''))renderAll()});
 dr.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.open)d.open?openSet.add(d.dataset.open):openSet.delete(d.dataset.open)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,k=b.dataset.k,i=+b.dataset.i,j=+b.dataset.j;
@@ -307,6 +313,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   snSave:()=>{const n=$('snName').value.trim()||`${S.round} ${S.timer}`;SN.push({name:n,state:clone(S)});ls.set(SKEY,JSON.stringify(SN));renderDrawer();toast('Snapshot saved')},
   snLoad:()=>{S=clone(SN[i].state);renderAll();toast(`Loaded ${SN[i].name}`)},
   snPng:()=>{S=clone(SN[i].state);renderAll();exportPng(SN[i].name)},
+  libDel:()=>{delete LIB[b.dataset.key];ls.set(LKEY,JSON.stringify(LIB));renderDrawer();gc()},
   snDel:()=>{SN.splice(i,1);ls.set(SKEY,JSON.stringify(SN));renderDrawer();gc()},
   copyExpr:()=>{const ta=$('rexpr');navigator.clipboard?.writeText(ta.value).then(()=>toast('Expression copied'),()=>{ta.select();toast('Copy blocked; the expression is selected, press Ctrl+C')})},
   copyJson:()=>{navigator.clipboard?.writeText(JSON.stringify(S,null,1)).then(()=>toast('State copied'),()=>{$('json').value=JSON.stringify(S,null,1);toast('Copy blocked; JSON placed in the box')})},
@@ -314,8 +321,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   reset:()=>{if(b.dataset.c){S=clone(DEFAULT);renderAll();toast('Reset to sample')}else{b.dataset.c=1;b.textContent='Click again to reset';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Reset to sample'}},3000)}}
  };A[a]?.()});
 
-function loadImg(f,k){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const max=k.includes('bench')?360:760,s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let url=c.toDataURL('image/webp',.88);if(!url.startsWith('data:image/webp'))url=c.toDataURL('image/png');const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);IMG[id]=url;ls.set(IKEY+id,url);get(k).img='img:'+id;renderAll();gc()};im.onerror=()=>toast('That file couldn’t be read as an image.');im.src=r.result};r.readAsDataURL(f)}
-function gc(){const used=new Set(JSON.stringify([S,SN]).match(/img:[a-z0-9]+/g)||[]);try{for(let n=localStorage.length-1;n>=0;n--){const key=localStorage.key(n);if(key.startsWith(IKEY)&&!used.has('img:'+key.slice(IKEY.length)))localStorage.removeItem(key)}}catch(e){}}
+function storeImg(src,k,fail){const im=new Image();if(/^https?:/i.test(src))im.crossOrigin='anonymous';im.onload=()=>{let url;try{const s=Math.min(1,760/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);url=c.toDataURL('image/webp',.88);if(!url.startsWith('data:image/webp'))url=c.toDataURL('image/png')}catch(e){fail&&fail();return}
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);IMG[id]=url;ls.set(IKEY+id,url);const m=get(k);m.img='img:'+id;remember(m);renderAll();gc();toast('Image saved'+(m.name?' for '+m.name:''))};im.onerror=()=>fail?fail():toast('That file couldn’t be read as an image.');im.src=src}
+function loadImg(f,k){const r=new FileReader();r.onload=()=>storeImg(r.result,k);r.readAsDataURL(f)}
+function importUrl(url,k){const m=get(k);url=url.trim();if(!url){m.img='';renderAll();return}
+ if(!/^https?:\/\//i.test(url)){toast('Use a link that starts with https://');return}
+ const keepLink=()=>{m.img=url;remember(m);renderAll();toast('Link saved. That site blocks copying the image, so PNG export may leave it out; uploading the file avoids that.')};
+ storeImg(url,k,()=>/^https?:$/.test(location.protocol)?storeImg('/api/img?url='+encodeURIComponent(url),k,keepLink):keepLink())}
+const norm=n=>String(n||'').toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim();
+function remember(m){if(!m.name||!m.img)return;LIB[norm(m.name)]={name:m.name,img:m.img};ls.set(LKEY,JSON.stringify(LIB))}
+function applyLib(m){const hit=LIB[norm(m.name)];if(hit){m.img=hit.img;return true}if(m.img&&Object.values(LIB).some(e=>e.img===m.img))m.img='';return false}
+function gc(){const used=new Set(JSON.stringify([S,SN,LIB]).match(/img:[a-z0-9]+/g)||[]);try{for(let n=localStorage.length-1;n>=0;n--){const key=localStorage.key(n);if(key.startsWith(IKEY)&&!used.has('img:'+key.slice(IKEY.length)))localStorage.removeItem(key)}}catch(e){}}
 
 /* timer */
 const toSec=t=>{const [m,s]=String(t).split(':').map(Number);return (m||0)*60+(s||0)};
@@ -336,7 +352,7 @@ if(window.claude?.use)window.claude.use('downloads').then(n=>{DL=n}).catch(()=>{
 async function exportPng(name){if(!window.htmlToImage){toast('Export library failed to load.');return}
  toast('Rendering PNG…');
  const tm=$('tmr'),tOld=tm?tm.textContent:'';if(S.blankClock&&tm)tm.textContent='';
- try{const url=await htmlToImage.toPng($('cap'),{width:1920,height:1080,pixelRatio:1,cacheBust:false,fontEmbedCSS:$('fonts').textContent,filter:n=>!(n.classList&&n.classList.contains('bgl'))});
+ try{const url=await htmlToImage.toPng($('cap'),{width:1920,height:1080,pixelRatio:1,cacheBust:false,imagePlaceholder:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',fontEmbedCSS:$('fonts').textContent,filter:n=>!(n.classList&&n.classList.contains('bgl'))});
   lastPng=url;const fn=((name||`${S.round}-${S.timer}`).replace(/[^\w-]+/g,'-').replace(/^-|-$/g,'')||'overlay')+'.png';
   const im=document.createElement('img');im.alt='Exported overlay preview';im.src=url;$('mdImgBox').replaceChildren(im);lastFn=fn;
   $('mdHint').textContent=`1920×1080, transparent centre · ${fn}. If Download is declined or unavailable, right-click the image and choose Save image as.`;
@@ -348,6 +364,7 @@ async function dlPng(){const blob=await (await fetch(lastPng)).blob();
  const a=document.createElement('a');a.href=lastPng;a.download=lastFn;document.body.appendChild(a);a.click();a.remove()}
 async function copyImg(){try{const blob=await (await fetch(lastPng)).blob();await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('PNG copied to clipboard')}catch(e){toast('Copy blocked here. Right-click the image to save it.')}}
 
+S.p.forEach(P=>[P.active,...P.bench].forEach(m=>{if(m.name&&m.img&&!LIB[norm(m.name)])remember(m)}));
 if(location.hash==='#broadcast')document.body.classList.add('bc');
 renderStage();renderDrawer();fit();
 if(document.fonts)document.fonts.ready.then(fit);
