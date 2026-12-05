@@ -111,7 +111,7 @@ body.bc .bg-check .ctr{background:none}
 .ttl{top:0;padding:8px 24px;font-size:28px;border-radius:0 0 var(--radius) var(--radius)}
 .rd{bottom:0;border-radius:var(--radius) var(--radius) 0 0;overflow:hidden}
 .rd b{padding:8px 24px;font-size:28px}
-.rd span{align-self:stretch;display:grid;place-items:center;padding:0 20px;background:var(--color-accent);color:var(--color-accent-ink);font:700 28px/1 var(--font-outlier);font-variant-numeric:tabular-nums}
+.rd span{align-self:stretch;display:grid;place-items:center;width:128px;background:var(--color-accent);color:var(--color-accent-ink);font:700 28px/1 var(--font-outlier);font-variant-numeric:tabular-nums}
 .ttl:empty{display:none}
 /* editor shell */
 .tb{position:fixed;left:0;top:0;right:420px;height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--color-paper);border-bottom:var(--rule-bar) solid var(--color-rule-2);overflow-x:auto}
@@ -267,7 +267,13 @@ function playerEd(i){const P=S.p[i],k='p.'+i;
 function matchEd(){return `<h2 class="disp">Match</h2>${inp('title','Event / match title')}<div class="g" style="margin-top:8px">${inp('round','Round label')}${inp('timer','Timer (mm:ss)')}</div>
  <div class="row"><button class="btn sm" data-act="tStart">${timerT?'Pause timer':'Start timer'}</button><button class="btn sm" data-act="swap">Swap sides</button></div>
  <h2 class="disp">Centre area</h2><div class="g"><label class="f">Behind overlay<select data-k="bg" data-rr><option value="check" ${S.bg==='check'?'selected':''}>Checkerboard (editing only)</option><option value="transparent" ${S.bg==='transparent'?'selected':''}>Transparent</option><option value="green" ${S.bg==='green'?'selected':''}>Green screen</option></select></label><label class="f">Video placement<select data-k="fit"><option value="center" ${S.fit==='center'?'selected':''}>Fill centre</option><option value="full" ${S.fit==='full'?'selected':''}>Full frame behind panels</option></select></label></div>
+ <h2 class="disp">Resolve clock</h2><p class="hint">Leave the clock blank in the PNG, then put a Fusion Text+ with this expression over the lime box so it ticks in your edit. Font: JetBrains Mono Bold (in the repo's resolve folder).</p>
+ <label class="chk"><input type="checkbox" data-k="blankClock" ${S.blankClock?'checked':''}>Leave clock blank in PNG export</label>
+ <div class="g"><label class="f">Timeline frame rate<select data-k="fps" data-rr>${['23.976','24','25','29.97','30','50','59.94','60'].map(f=>`<option ${String(S.fps||25)===f?'selected':''}>${f}</option>`).join('')}</select></label><label class="f">Direction<select data-k="clockDir" data-rr><option value="down" ${S.clockDir!=='up'?'selected':''}>Count down</option><option value="up" ${S.clockDir==='up'?'selected':''}>Count up</option></select></label></div>
+ <textarea id="rexpr" readonly style="margin-top:8px">${h(resolveExpr())}</textarea><div class="row"><button class="btn sm" data-act="copyExpr">Copy expression</button></div>
  <p class="hint">Export PNG always produces a 1920×1080 PNG with a transparent centre, for stacking above your footage in Resolve. Loaded videos are preview-only and not saved.</p>`}
+function resolveExpr(){const fps=parseFloat(S.fps||25),st=toSec(S.timer);
+ return `:local fps = ${fps}\nlocal start = ${st} -- ${S.timer}\nlocal t = math.floor(time / fps)\nlocal s = ${S.clockDir==='up'?'start + t':'math.max(0, start - t)'}\nreturn Text(string.format("%d:%02d", math.floor(s / 60), s % 60))`}
 function snapEd(){return `<h2 class="disp">Snapshots</h2><p class="hint">Save each game state, then export a PNG per state for your edit timeline.</p>
  <div class="row"><label class="f" style="flex:1">Name<input id="snName" type="text" placeholder="T3 after Bite KO"></label><button class="btn sm pri" data-act="snSave" style="align-self:flex-end">Save</button></div>
  ${SN.map((s,j)=>`<div class="snap"><span>${h(s.name)}</span><button class="btn sm" data-act="snLoad" data-i="${j}">Load</button><button class="btn sm" data-act="snPng" data-i="${j}">PNG</button><button class="btn sm x" data-act="snDel" data-i="${j}">Delete</button></div>`).join('')||'<p class="hint">No snapshots yet.</p>'}
@@ -281,7 +287,7 @@ const renderAll=()=>{renderStage();renderDrawer();save()};
 /* ---------- events ---------- */
 const dr=$('dr');
 dr.addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;let v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?0:+el.value):el.value;set(el.dataset.k,v);
- if(el.dataset.k==='timer'&&timerT)stopTimer(); renderStage();save()});
+ if(el.dataset.k==='timer'&&timerT)stopTimer(); if($('rexpr'))$('rexpr').value=resolveExpr(); renderStage();save()});
 dr.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.st){const m=get(el.dataset.st),v=el.value;m.status=m.status.filter(s=>s!==v&&!(el.checked&&EXCL.includes(v)&&EXCL.includes(s)));if(el.checked)m.status.push(v);renderAll();return}
  if(el.dataset.img){const f=el.files[0];if(f)loadImg(f,el.dataset.img);return}
@@ -307,6 +313,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   snLoad:()=>{S=clone(SN[i].state);renderAll();toast(`Loaded ${SN[i].name}`)},
   snPng:()=>{S=clone(SN[i].state);renderAll();exportPng(SN[i].name)},
   snDel:()=>{SN.splice(i,1);ls.set(SKEY,JSON.stringify(SN));renderDrawer();gc()},
+  copyExpr:()=>{const ta=$('rexpr');navigator.clipboard?.writeText(ta.value).then(()=>toast('Expression copied'),()=>{ta.select();toast('Copy blocked; the expression is selected, press Ctrl+C')})},
   copyJson:()=>{navigator.clipboard?.writeText(JSON.stringify(S,null,1)).then(()=>toast('State copied'),()=>{$('json').value=JSON.stringify(S,null,1);toast('Copy blocked; JSON placed in the box')})},
   importJson:()=>{try{const v=JSON.parse($('json').value);if(!v.p||v.p.length!==2)throw 0;S=v;renderAll();toast('Imported')}catch(err){toast('That JSON isn’t an overlay state.')}},
   reset:()=>{if(b.dataset.c){S=clone(DEFAULT);renderAll();toast('Reset to sample')}else{b.dataset.c=1;b.textContent='Click again to reset';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Reset to sample'}},3000)}}
@@ -333,12 +340,14 @@ let lastPng='',lastFn='overlay.png',DL=null;
 if(window.claude?.use)window.claude.use('downloads').then(n=>{DL=n}).catch(()=>{});
 async function exportPng(name){if(!window.htmlToImage){toast('Export library failed to load.');return}
  toast('Rendering PNG…');
+ const tm=$('tmr'),tOld=tm?tm.textContent:'';if(S.blankClock&&tm)tm.textContent='';
  try{const url=await htmlToImage.toPng($('cap'),{width:1920,height:1080,pixelRatio:1,cacheBust:false,fontEmbedCSS:$('fonts').textContent,filter:n=>!(n.classList&&n.classList.contains('bgl'))});
   lastPng=url;const fn=((name||`${S.round}-${S.timer}`).replace(/[^\w-]+/g,'-').replace(/^-|-$/g,'')||'overlay')+'.png';
   const im=document.createElement('img');im.alt='Exported overlay preview';im.src=url;$('mdImgBox').replaceChildren(im);lastFn=fn;
   $('mdHint').textContent=`1920×1080, transparent centre · ${fn}. If Download is declined or unavailable, right-click the image and choose Save image as.`;
   $('md').classList.add('on')}
- catch(err){console.error(err);toast('Export failed: an image from a URL may block it. Upload the image instead.')}}
+ catch(err){console.error(err);toast('Export failed: an image from a URL may block it. Upload the image instead.')}
+ finally{if(tm)tm.textContent=tOld}}
 async function dlPng(){const blob=await (await fetch(lastPng)).blob();
  if(DL){try{await DL.save({filename:lastFn,data:blob});toast('Saved '+lastFn)}catch(e){toast(e?.code==='declined'?'Download cancelled':'Download unavailable here. Right-click the image to save it.')}return}
  const a=document.createElement('a');a.href=lastPng;a.download=lastFn;document.body.appendChild(a);a.click();a.remove()}
