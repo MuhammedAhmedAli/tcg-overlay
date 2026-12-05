@@ -1,11 +1,13 @@
-"""Build fonts/TCGEnergy.otf: the black energy symbols traced from basic energy cards.
-Usage: python3 tools/energy_font.py G=card.png R=card.png ... out.otf
+"""Build fonts/TCGEnergy.ttf: the black energy symbols traced from basic energy cards.
+Usage: python3 tools/energy_font.py G=card.png R=card.png ... out.ttf
 Each glyph fills a 1em circle (ascent 800, descent 200); upper and lower case letters map to the same symbol."""
 import sys, math
 import numpy as np, potrace
 from PIL import Image
 from fontTools.fontBuilder import FontBuilder
-from fontTools.pens.t2CharStringPen import T2CharStringPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.reverseContourPen import ReverseContourPen
 
 CX, CY, D = 186, 186, 330          # orb centre and diameter in the 180,355 crop of a 736x1024 card
 def fx(x): return round((x - CX) / D * 1000 + 500)
@@ -36,19 +38,28 @@ def draw_star(pen):  # colorless: slim six-pointed star
 
 args = dict(a.split('=', 1) for a in sys.argv[1:-1]); out = sys.argv[-1]
 order = ['.notdef', 'space'] + [c for t in 'GRWLPFDMC' for c in (t, t.lower())]
-cmap = {32: 'space'}; strings = {}
+cmap = {32: 'space'}; glyphs = {}
 for name in order:
-    pen = T2CharStringPen(1000, None)
-    if name in ('.notdef', 'space'): pass
+    tt = TTGlyphPen(None)
+    # TrueType outlines run clockwise: reverse the PostScript-direction contours, cubic -> quadratic
+    pen = ReverseContourPen(Cu2QuPen(tt, 1.0))
+    if name == '.notdef': pen.moveTo((100, -200)); pen.lineTo((100, 800)); pen.lineTo((900, 800)); pen.lineTo((900, -200)); pen.closePath()
+    elif name == 'space': pass
     elif name.upper() == 'C': draw_star(pen)
     elif name.upper() in args: draw_trace(pen, trace(args[name.upper()]))
-    strings[name] = pen.getCharString()
+    glyphs[name] = tt.glyph()
     if len(name) == 1: cmap[ord(name)] = name
-fb = FontBuilder(1000, isTTF=False)
-fb.setupGlyphOrder(order); fb.setupCharacterMap(cmap)
-fb.setupCFF('TCGEnergy-Regular', {'FullName': 'TCG Energy'}, strings, {})
-fb.setupHorizontalMetrics({n: (1000 if n != 'space' else 250, 0) for n in order})
+fb = FontBuilder(1000, isTTF=True)
+fb.setupGlyphOrder(order); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs)
+fb.setupHorizontalMetrics({n: (250 if n == 'space' else 1000, glyphs[n].xMin if hasattr(glyphs[n], 'xMin') else 0) for n in order})
 fb.setupHorizontalHeader(ascent=800, descent=-200)
-fb.setupNameTable({'familyName': 'TCG Energy', 'styleName': 'Regular'})
-fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, sTypoLineGap=0, usWinAscent=800, usWinDescent=200, fsType=0)
-fb.setupPost(); fb.save(out); print('wrote', out)
+fb.setupNameTable({'familyName': 'TCG Energy', 'styleName': 'Regular', 'uniqueFontIdentifier': 'TCGEnergy-Regular;1.000',
+    'fullName': 'TCG Energy Regular', 'psName': 'TCGEnergy-Regular', 'version': 'Version 1.000'})
+fb.setupOS2(version=4, usWeightClass=400, usWidthClass=5, fsSelection=0x40, achVendID='NONE', sTypoAscender=800, sTypoDescender=-200, sTypoLineGap=0,
+    usWinAscent=800, usWinDescent=200, sxHeight=500, sCapHeight=700, fsType=0, ulUnicodeRange1=1, ulCodePageRange1=1)
+from fontTools.misc.timeTools import timestampNow
+fb.setupPost(); fb.setupHead(unitsPerEm=1000, fontRevision=1.0, created=timestampNow(), modified=timestampNow())
+g = fb.font['glyf']
+for n in order:
+    g[n].recalcBounds(g); fb.font['hmtx'][n] = (fb.font['hmtx'][n][0], getattr(g[n], 'xMin', 0))
+fb.save(out); print('wrote', out)
