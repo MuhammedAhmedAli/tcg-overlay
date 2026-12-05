@@ -26,7 +26,7 @@ There are two ways to use the overlay in Resolve:
   - **Player 1 and Player 2:** name, country code, record, games won, prizes left, player colour, and the Energy, Supporter and Retreat used-this-turn toggles.
   - **Active Pokémon and each bench slot:** name, image, image zoom and up/down shift, HP and max HP (the bar and its colour follow), status, tool, attached energy, and attacks with cost and damage.
   - Tick boxes show or hide each bench slot, the second attack, the status and the tool.
-- **Images:** import your Pokémon pictures into the Media Pool. Then choose each one from that slot's **image (Media Pool clip)** control. Each picture fills its box, and you can adjust it with zoom and shift.
+- **Images:** the template in the repo has no image slots, so it never shows Media Offline. The image boxes are plain panels. For pictures, tick **Include Pokémon image slots** in the web editor before downloading. Then every slot needs a Media Pool clip picked under that slot's **image (Media Pool clip)** control, because an empty slot shows Media Offline. Each picture fills its box, and you can adjust it with zoom and shift.
 - **Energy and costs** are typed as letters separated by spaces, such as `R P` or `C C C`. They show as letters, not coloured icons.
 - **Clock:** it counts from **Clock start** at the title's first frame, using the timeline frame rate. For a later segment, cut the title and set a new start time on the second piece.
 - **Changing the game state over time:** cut the title where the state changes, such as an attack or a knockout, and edit the values on the new piece. Each piece keeps its own values.
@@ -35,7 +35,7 @@ There are two ways to use the overlay in Resolve:
 
 I built this without being able to open Resolve, so check these first:
 
-- **Images:** choosing a Media Pool clip inside a title follows how Resolve's own Luma Wipe transition does it. If the image control doesn't appear or stays empty, say so and I'll switch images to file paths.
+- **Images:** an empty Media Pool image slot shows Media Offline, which is why images are opt-in.
 - **Fonts:** if a font shows the wrong weight, set it on the inner Text+ node in the Fusion page. Or tell me which name Resolve lists, and the generator can use it.
 - **Text size:** it's set from the web layout (font size ÷ 1920). If all text is uniformly too big or small, use **Text size** on the Match page.
 - **Timeline size:** it's designed for 1920×1080 timelines. Blocks scale with the timeline width.

@@ -122,6 +122,7 @@
       text(id + 'Text', txt, { expr: `Text(floor(Ctl.${hpC}).."/"..floor(Ctl.${maxC}))` , blend });
     };
     const image = (id, b, page, label, blend) => {
+      if (!opts.images) { rect(id + 'Box', b, b.c, { blend }); return; }
       // canvas the size of the box; the picked clip is centred, cover-fitted and cropped by the canvas
       add(id + 'Box', 'Background', { UseFrameFormatSettings: 0, Width: Math.round(b.w), Height: Math.round(b.h), TopLeftRed: b.c[0], TopLeftGreen: b.c[1], TopLeftBlue: b.c[2], TopLeftAlpha: 1 });
       add(id + 'Clip', 'MediaIn', { GlobalOut: 99999 });

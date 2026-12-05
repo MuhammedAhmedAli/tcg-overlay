@@ -266,6 +266,7 @@ function matchEd(){return `<h2 class="disp">Match</h2>${inp('title','Event / mat
  <div class="row"><button class="btn sm" data-act="tStart">${timerT?'Pause timer':'Start timer'}</button><button class="btn sm" data-act="swap">Swap sides</button></div>
  <h2 class="disp">Centre area</h2><div class="g"><label class="f">Behind overlay<select data-k="bg" data-rr><option value="check" ${S.bg==='check'?'selected':''}>Checkerboard (editing only)</option><option value="transparent" ${S.bg==='transparent'?'selected':''}>Transparent</option><option value="green" ${S.bg==='green'?'selected':''}>Green screen</option></select></label><label class="f">Video placement<select data-k="fit"><option value="center" ${S.fit==='center'?'selected':''}>Fill centre</option><option value="full" ${S.fit==='full'?'selected':''}>Full frame behind panels</option></select></label></div>
  <h2 class="disp">Resolve template</h2><p class="hint">A Fusion title for DaVinci Resolve with everything on this overlay editable in the Inspector, starting from what you see now. Install it as the README in the repo\u2019s resolve folder says.</p>
+ <label class="chk"><input type="checkbox" id="fxImg">Include Pok\u00e9mon image slots (picked from the Media Pool; every slot needs a picture or Resolve shows Media Offline)</label>
  <div class="row"><button class="btn sm pri" data-act="fusionDl">Download template</button><button class="btn sm" data-act="fusionCopy">Copy template text</button></div>
  <h2 class="disp">Resolve clock</h2><p class="hint">Leave the clock blank in the PNG, then put a Fusion Text+ with this expression over the lime box so it ticks in your edit. Font: JetBrains Mono Bold (in the repo's resolve folder).</p>
  <label class="chk"><input type="checkbox" data-k="blankClock" ${S.blankClock?'checked':''}>Leave clock blank in PNG export</label>
@@ -365,7 +366,7 @@ async function exportPng(name){if(!window.htmlToImage){toast('Export library fai
  finally{if(tm)tm.textContent=tOld}}
 function fusionSetting(){
  const real=clone(S),pad=m=>{if(!m.name)m.name='Pokémon';if(m.moves.length<2)while(m.moves.length<2)m.moves.push(atk('Attack',['C'],'10'));if(!m.status.length)m.status=['Poisoned'];if(!m.tool)m.tool='Tool';if(!m.energy.length)m.energy=['C'];return m};
- const opts={match:{title:S.title,round:S.round,clockStart:toSec(S.timer),clockUp:S.clockDir==='up'},players:S.p.map(P=>{const A=P.active,hx=P.accent.replace('#','');
+ const opts={images:!!$('fxImg')?.checked,match:{title:S.title,round:S.round,clockStart:toSec(S.timer),clockUp:S.clockDir==='up'},players:S.p.map(P=>{const A=P.active,hx=P.accent.replace('#','');
   const mv=m=>m?{cost:m.kind==='ability'?'Ability':m.cost.join(' '),name:m.name,dmg:m.dmg}:{};
   return {accent:[0,2,4].map(i=>parseInt(hx.slice(i,i+2),16)/255),prizes:P.prizes,used:[P.used.energy,P.used.supporter,P.used.retreat],tool:A.tool,status:A.status.join(' / '),energy:A.energy.join(' '),hp:+A.hp,max:+A.maxHp,moves:A.moves.map(mv),moves2:A.moves.length>1,
    bench:P.bench.map(b=>({on:!!b.name,name:b.name,energy:b.energy.join(' '),hp:+b.hp,max:+b.maxHp,moves:b.moves.map(mv),moves2:b.moves.length>1}))}})};
