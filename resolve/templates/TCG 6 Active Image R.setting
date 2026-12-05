@@ -5,9 +5,10 @@
 			NameSet = true,
 			CustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },
 			Inputs = ordered() {
-				Input1 = InstanceInput { SourceOp = "P2AClip", Source = "ClipName", Name = "Active image (Media Pool clip)", Page = "Controls", DefaultText = "", },
+				Input1 = InstanceInput { SourceOp = "P2AClip", Source = "Clip", Name = "Active image file", Page = "Controls", },
 				Input2 = InstanceInput { SourceOp = "Ctl", Source = "P2AZoom", Name = "Active image zoom", Page = "Controls", Default = 1, },
 				Input3 = InstanceInput { SourceOp = "Ctl", Source = "P2AOffY", Name = "Active image shift up/down", Page = "Controls", Default = 0, },
+				Input4 = InstanceInput { SourceOp = "Ctl", Source = "P2AArt", Name = "Full card: show only the artwork", Page = "Controls", Default = 1, },
 			},
 			Outputs = {
 				MainOutput1 = InstanceOutput { SourceOp = "Mx1", Source = "Output", },
@@ -24,12 +25,14 @@
 						PxScale = Input { Expression = "comp:GetPrefs(\"Comp.FrameFormat.Width\")/1920", },
 						P2AZoom = Input { Value = 1, },
 						P2AOffY = Input { Value = 0, },
+						P2AArt = Input { Value = 1, },
 					},
 					ViewInfo = OperatorInfo { Pos = { -220, 0 } },
 					UserControls = ordered() {
 						PxScale = { LINKS_Name = "PxScale", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", IC_Visible = false, ICS_ControlPage = "Controls", },
 						P2AZoom = { LINKS_Name = "Active image zoom", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 1, INP_MinScale = 0.2, INP_MaxScale = 4, INP_MinAllowed = 0.2, ICS_ControlPage = "Controls", },
 						P2AOffY = { LINKS_Name = "Active image shift up/down", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 0, INP_MinScale = -0.5, INP_MaxScale = 0.5, INP_MinAllowed = -0.5, ICS_ControlPage = "Controls", },
+						P2AArt = { LINKS_Name = "Full card: show only the artwork", LINKID_DataType = "Number", INPID_InputControl = "CheckboxControl", INP_Default = 1, INP_Integer = true, CBC_TriState = false, ICS_ControlPage = "Controls", },
 					},
 				},
 				Base = Background {
@@ -56,10 +59,10 @@
 					},
 					ViewInfo = OperatorInfo { Pos = { 0, 66 } },
 				},
-				P2AClip = MediaIn {
+				P2AClip = Loader {
 					NameSet = true,
 					Inputs = {
-						GlobalOut = Input { Value = 99999, },
+
 					},
 					ViewInfo = OperatorInfo { Pos = { 0, 99 } },
 				},
@@ -68,9 +71,9 @@
 					Inputs = {
 						Background = Input { SourceOp = "P2ABox", Source = "Output", },
 						Foreground = Input { SourceOp = "P2AClip", Source = "Output", },
-						Center = Input { Expression = "Point(0.5, 0.5 + Ctl.P2AOffY)", },
 						PerformDepthMerge = Input { Value = 0, },
-						Size = Input { Expression = ":local o = P2AClip.Output[0]\nif o == nil or o.Width == nil or o.Width == 0 then return Ctl.P2AZoom end\nreturn Ctl.P2AZoom*math.max(388/o.Width, 252/o.Height)", },
+						Size = Input { Expression = "Ctl.P2AZoom*max(388/(max(1, Foreground.Width)*iif(Ctl.P2AArt == 1 and Foreground.Height > 1.2*Foreground.Width, 0.91, 1)), 252/(max(1, Foreground.Height)*iif(Ctl.P2AArt == 1 and Foreground.Height > 1.2*Foreground.Width, 0.325, 1)))", },
+						Center = Input { Expression = "Point(0.5 - iif(Ctl.P2AArt == 1 and Foreground.Height > 1.2*Foreground.Width, 0.003*Foreground.Width*Size/388, 0), 0.5 + Ctl.P2AOffY - iif(Ctl.P2AArt == 1 and Foreground.Height > 1.2*Foreground.Width, 0.177*Foreground.Height*Size/252, 0))", },
 					},
 					ViewInfo = OperatorInfo { Pos = { 0, 132 } },
 				},

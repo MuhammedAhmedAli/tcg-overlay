@@ -70,6 +70,9 @@
     return L;
   }
 
+  /* artwork window of a standard card, as fractions of the card: centre x, centre y from the top, width, height */
+  const ART = { x: 0.503, y: 0.323, w: 0.91, h: 0.325 };
+
   /* ---------- writing Lua ---------- */
   const num = v => { const n = Math.round(v * 1e6) / 1e6; return String(Object.is(n, -0) ? 0 : n); };
   const str = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, '\\n') + '"';
@@ -130,14 +133,17 @@
       if (!opts.images && !force) { rect(id + 'Box', b, b.c, { blend }); return; }
       // canvas the size of the box; the picked clip is centred, cover-fitted and cropped by the canvas
       add(id + 'Box', 'Background', { UseFrameFormatSettings: 0, Width: Math.round(b.w), Height: Math.round(b.h), TopLeftRed: b.c[0], TopLeftGreen: b.c[1], TopLeftBlue: b.c[2], TopLeftAlpha: 1 });
-      add(id + 'Clip', 'MediaIn', { GlobalOut: 99999 });
+      add(id + 'Clip', 'Loader', {});
       ctrl(id + 'Zoom', { name: label + ' image zoom', type: 'slider', def: 1, min: 0.2, max: 4, page });
       ctrl(id + 'OffY', { name: label + ' image shift up/down', type: 'slider', def: 0, min: -0.5, max: 0.5, page });
-      add(id + 'Fit', 'Merge', { Background: { src: id + 'Box' }, Foreground: { src: id + 'Clip' },
-        Center: { expr: `Point(0.5, 0.5 + Ctl.${id}OffY)` }, PerformDepthMerge: 0,
-        Size: { expr: `:local o = ${id}Clip.Output[0]\nif o == nil or o.Width == nil or o.Width == 0 then return Ctl.${id}Zoom end\nreturn Ctl.${id}Zoom*math.max(${Math.round(b.w)}/o.Width, ${Math.round(b.h)}/o.Height)` } });
+      ctrl(id + 'Art', { name: 'Full card: show only the artwork', type: 'check', def: 1, page });
+      // a portrait image (a whole card) is cropped to its artwork window; anything wider is used as it is
+      const bw = Math.round(b.w), bh = Math.round(b.h), C = `Ctl.${id}Art == 1 and Foreground.Height > 1.2*Foreground.Width`;
+      add(id + 'Fit', 'Merge', { Background: { src: id + 'Box' }, Foreground: { src: id + 'Clip' }, PerformDepthMerge: 0,
+        Size: { expr: `Ctl.${id}Zoom*max(${bw}/(max(1, Foreground.Width)*iif(${C}, ${ART.w}, 1)), ${bh}/(max(1, Foreground.Height)*iif(${C}, ${ART.h}, 1)))` },
+        Center: { expr: `Point(0.5 - iif(${C}, ${num(ART.x - 0.5)}*Foreground.Width*Size/${bw}, 0), 0.5 + Ctl.${id}OffY - iif(${C}, ${num(0.5 - ART.y)}*Foreground.Height*Size/${bh}, 0))` } });
       merge(id + 'Fit', { center: [cxN(b.x + b.w / 2), cyN(b.y + b.h / 2)], px: true, blend });
-      expose(id + 'Clip', 'ClipName', label + ' image (Media Pool clip)', page, { DefaultText: '' });
+      expose(id + 'Clip', 'Clip', label + ' image file', page);
     };
 
     if (part === 'bench' || part === 'benchImage') ctrl('Slot', { name: 'Bench slot', type: 'combo', def: opts.slot ?? 0, items: ['1', '2', '3', '4', '5'], page: 'Match' });

@@ -22,11 +22,19 @@ Put lower numbers on lower tracks. L is the left player, R the right.
 | **TCG 3 Player L / R** | Name, country code, record, games won and player colour. | Rarely |
 | **TCG 4 Turn L / R** | Prizes left and the Energy, Supporter and Retreat used-this-turn lights. | Every turn |
 | **TCG 5 Active L / R** | Active Pokémon name, HP bar, attached energy, status, tool, two attacks with cost and damage, and a plain image box. | Often |
-| **TCG 6 Active Image L / R** | Just the active Pokémon's picture, from a Media Pool clip, with zoom and up/down shift. | Often |
+| **TCG 6 Active Image L / R** | Just the active Pokémon's picture, from an image file (a whole card is cropped to its artwork), with zoom and up/down shift. | Often |
 | **TCG 7 Bench L / R** | One bench Pokémon: name, energy, HP bar, two attacks. **Bench slot** (1 to 5) moves it to that row. Use one per occupied slot. | Often |
 | **TCG 8 Bench Image L / R** | One bench picture, with its own **Bench slot**. | Often |
 
-Each piece has a single **Controls** page in the Inspector. Because the picture is its own piece, a text piece never shows Media Offline. Only add an image piece once you have picked its clip under **image (Media Pool clip)**.
+Each piece has a single **Controls** page in the Inspector.
+
+### Pictures
+
+1. Save the card image somewhere on your computer. A whole card scan is fine.
+2. Put **TCG 6 Active Image** (or **TCG 8 Bench Image**, with its **Bench slot**) on a track above the matching Active or Bench piece.
+3. In the Inspector, click the browse button next to **Active image file** (or **Bench image file**) and pick the file.
+
+If the picture is a whole card (taller than it is wide), only the artwork window is shown, filling the box. Untick **Full card: show only the artwork** to show the whole picture instead. An image that is already cropped (wider than tall) is used as it is. **Image zoom** and **shift up/down** fine-tune the framing.
 
 A typical stack, bottom to top: both backgrounds, Match, both Players, both Turns, both Actives, their images, then one Bench (and Bench Image) per occupied slot. Extend the backgrounds, Match and Players over the whole game. Cut only the Turn, Active and Bench clips where the state changes.
 
@@ -46,13 +54,13 @@ A typical stack, bottom to top: both backgrounds, Match, both Players, both Turn
 - **Energy and costs** are typed as letters separated by spaces, such as `R P` or `C C C`. They show as letters, not coloured icons.
 - **Clock:** it counts from **Clock start** at the Match clip's first frame, using the timeline frame rate. For a later segment, cut the Match clip and set a new start time on the second piece.
 - **Changing the game state over time:** cut the clip where the state changes, such as an attack or a knockout, and edit the values on the new clip. Each clip keeps its own values.
-- **All-in-one title:** the same controls on Match, Player 1 and Player 2 pages, with tick boxes for each bench slot. It has no image slots unless you tick **Image slots in the all-in-one** in the web editor, and then every slot needs a clip or Resolve shows Media Offline.
+- **All-in-one title:** the same controls on Match, Player 1 and Player 2 pages, with tick boxes for each bench slot. It has no image slots unless you tick **Image slots in the all-in-one** in the web editor, and then pick an image file for each slot you use.
 
 ### Known limits of this first version
 
 I built this without being able to open Resolve, so check these first:
 
-- **Images:** an image piece with no clip picked shows Media Offline, so add it only once you have its picture.
+- **Images:** the image pieces load a file with a Fusion Loader and read its size to frame the artwork. If the framing is off or nothing shows, tell me what you see.
 - **Fonts:** if a font shows the wrong weight, set it on the inner Text+ node in the Fusion page. Or tell me which name Resolve lists, and the generator can use it.
 - **Text size:** it's set from the web layout (font size ÷ 1920). If all text is uniformly too big or small, use **Text size** in the Inspector.
 - **Timeline size:** it's designed for 1920×1080 timelines. Blocks scale with the timeline width.

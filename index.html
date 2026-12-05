@@ -257,6 +257,9 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
     return L;
   }
 
+  /* artwork window of a standard card, as fractions of the card: centre x, centre y from the top, width, height */
+  const ART = { x: 0.503, y: 0.323, w: 0.91, h: 0.325 };
+
   /* ---------- writing Lua ---------- */
   const num = v => { const n = Math.round(v * 1e6) / 1e6; return String(Object.is(n, -0) ? 0 : n); };
   const str = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, '\\n') + '"';
@@ -317,14 +320,17 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
       if (!opts.images && !force) { rect(id + 'Box', b, b.c, { blend }); return; }
       // canvas the size of the box; the picked clip is centred, cover-fitted and cropped by the canvas
       add(id + 'Box', 'Background', { UseFrameFormatSettings: 0, Width: Math.round(b.w), Height: Math.round(b.h), TopLeftRed: b.c[0], TopLeftGreen: b.c[1], TopLeftBlue: b.c[2], TopLeftAlpha: 1 });
-      add(id + 'Clip', 'MediaIn', { GlobalOut: 99999 });
+      add(id + 'Clip', 'Loader', {});
       ctrl(id + 'Zoom', { name: label + ' image zoom', type: 'slider', def: 1, min: 0.2, max: 4, page });
       ctrl(id + 'OffY', { name: label + ' image shift up/down', type: 'slider', def: 0, min: -0.5, max: 0.5, page });
-      add(id + 'Fit', 'Merge', { Background: { src: id + 'Box' }, Foreground: { src: id + 'Clip' },
-        Center: { expr: `Point(0.5, 0.5 + Ctl.${id}OffY)` }, PerformDepthMerge: 0,
-        Size: { expr: `:local o = ${id}Clip.Output[0]\nif o == nil or o.Width == nil or o.Width == 0 then return Ctl.${id}Zoom end\nreturn Ctl.${id}Zoom*math.max(${Math.round(b.w)}/o.Width, ${Math.round(b.h)}/o.Height)` } });
+      ctrl(id + 'Art', { name: 'Full card: show only the artwork', type: 'check', def: 1, page });
+      // a portrait image (a whole card) is cropped to its artwork window; anything wider is used as it is
+      const bw = Math.round(b.w), bh = Math.round(b.h), C = `Ctl.${id}Art == 1 and Foreground.Height > 1.2*Foreground.Width`;
+      add(id + 'Fit', 'Merge', { Background: { src: id + 'Box' }, Foreground: { src: id + 'Clip' }, PerformDepthMerge: 0,
+        Size: { expr: `Ctl.${id}Zoom*max(${bw}/(max(1, Foreground.Width)*iif(${C}, ${ART.w}, 1)), ${bh}/(max(1, Foreground.Height)*iif(${C}, ${ART.h}, 1)))` },
+        Center: { expr: `Point(0.5 - iif(${C}, ${num(ART.x - 0.5)}*Foreground.Width*Size/${bw}, 0), 0.5 + Ctl.${id}OffY - iif(${C}, ${num(0.5 - ART.y)}*Foreground.Height*Size/${bh}, 0))` } });
       merge(id + 'Fit', { center: [cxN(b.x + b.w / 2), cyN(b.y + b.h / 2)], px: true, blend });
-      expose(id + 'Clip', 'ClipName', label + ' image (Media Pool clip)', page, { DefaultText: '' });
+      expose(id + 'Clip', 'Clip', label + ' image file', page);
     };
 
     if (part === 'bench' || part === 'benchImage') ctrl('Slot', { name: 'Bench slot', type: 'combo', def: opts.slot ?? 0, items: ['1', '2', '3', '4', '5'], page: 'Match' });
@@ -548,7 +554,13 @@ function renderStage(){
  if(!stage.querySelector('.bgl')) stage.innerHTML=`<div id="cap" style="position:absolute;inset:0"><div class="bgl"><div class="ctr"></div></div><div id="ov"></div></div>`;
  const bgl=stage.querySelector('.bgl'); bgl.className=`bgl bg-${S.bg} ${S.fit==='full'?'full':''}`;
  $('ov').innerHTML=panel(0)+panel(1)+`<div class="ttl disp">${h(S.title)}</div><div class="rd"><b class="disp">${h(S.round)}</b><span id="tmr">${h(S.timer)}</span></div>`;
+ $('ov').querySelectorAll('.ai img,.bt img').forEach(i=>{if(i.complete)fitArt(i);else i.addEventListener('load',()=>fitArt(i),{once:true})});
 }
+/* a whole card (portrait image) is cropped to its artwork window; anything wider is shown as it is */
+const ART={x:0.503,y:0.323,w:0.91,h:0.325};
+function fitArt(img){const b=img.parentElement,nw=img.naturalWidth,nh=img.naturalHeight;img.removeAttribute('style');
+ if(S.cardArt===false||!nw||nh<1.2*nw)return;const bw=b.clientWidth,bh=b.clientHeight,s=Math.max(bw/(ART.w*nw),bh/(ART.h*nh));
+ img.style.cssText=`position:absolute;width:${nw*s}px;height:${nh*s}px;left:${bw/2-ART.x*nw*s}px;top:${bh/2-ART.y*nh*s}px;object-fit:fill`}
 function fit(){const vp=$('vp'),w=vp.clientWidth,hh=vp.clientHeight,s=Math.min(w/1920,hh/1080);stage.style.transform=`scale(${s})`;stage.style.left=(w-1920*s)/2+'px';stage.style.top=(hh-1080*s)/2+'px'}
 const ro=new ResizeObserver(fit); ro.observe($('vp'));
 
@@ -574,10 +586,11 @@ function playerEd(i){const P=S.p[i],k='p.'+i;
  <h2 class="disp">Bench</h2>${P.bench.map((m,j)=>{const bk=`${k}.bench.${j}`;return `<details class="bx" data-open="${bk}" ${openSet.has(bk)?'open':''}><summary>Bench ${j+1} · ${m.name?h(m.name):'<span class="hint">empty</span>'}<span class="sp"></span><button class="btn sm" data-act="promote" data-i="${i}" data-j="${j}" title="Swap with active">Promote</button><button class="btn sm x" data-act="clear" data-k="${bk}">Clear</button></summary><div>${monEd(bk)}</div></details>`}).join('')}`}
 function matchEd(){return `<h2 class="disp">Match</h2>${inp('title','Event / match title')}<div class="g" style="margin-top:8px">${inp('round','Round label')}${inp('timer','Timer (mm:ss)')}</div>
  <div class="row"><button class="btn sm" data-act="tStart">${timerT?'Pause timer':'Start timer'}</button><button class="btn sm" data-act="swap">Swap sides</button></div>
+ <label class="chk"><input type="checkbox" data-k="cardArt" data-rr ${S.cardArt!==false?'checked':''}>Full card images: show only the artwork</label>
  <h2 class="disp">Centre area</h2><div class="g"><label class="f">Behind overlay<select data-k="bg" data-rr><option value="check" ${S.bg==='check'?'selected':''}>Checkerboard (editing only)</option><option value="transparent" ${S.bg==='transparent'?'selected':''}>Transparent</option><option value="green" ${S.bg==='green'?'selected':''}>Green screen</option></select></label><label class="f">Video placement<select data-k="fit"><option value="center" ${S.fit==='center'?'selected':''}>Fill centre</option><option value="full" ${S.fit==='full'?'selected':''}>Full frame behind panels</option></select></label></div>
  <h2 class="disp">Resolve templates</h2><p class="hint">Fusion titles for DaVinci Resolve, editable in the Inspector and starting from what you see now. Stack the pieces on separate tracks (backgrounds lowest), or use the all-in-one title. Install them as the README in the repo\u2019s resolve folder says.</p>
  <label class="f">Piece<select id="fxPart">${TCGFusion.PARTS.map((x,i)=>`<option value="${i}" ${i===fxPart?'selected':''}>${h(x.file)}</option>`).join('')}</select></label>
- <label class="chk"><input type="checkbox" id="fxImg">Image slots in the all-in-one (each needs a clip)</label>
+ <label class="chk"><input type="checkbox" id="fxImg">Image slots in the all-in-one (pick a file for each)</label>
  <div class="row"><button class="btn sm pri" data-act="fusionDl">Download piece</button><button class="btn sm" data-act="fusionAll">Download all pieces</button><button class="btn sm" data-act="fusionCopy">Copy piece text</button></div>
  <h2 class="disp">Resolve clock</h2><p class="hint">Leave the clock blank in the PNG, then put a Fusion Text+ with this expression over the lime box so it ticks in your edit. Font: JetBrains Mono Bold (in the repo's resolve folder).</p>
  <label class="chk"><input type="checkbox" data-k="blankClock" ${S.blankClock?'checked':''}>Leave clock blank in PNG export</label>

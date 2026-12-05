@@ -5,10 +5,11 @@
 			NameSet = true,
 			CustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },
 			Inputs = ordered() {
-				Input1 = InstanceInput { SourceOp = "P1BClip", Source = "ClipName", Name = "Bench image (Media Pool clip)", Page = "Controls", DefaultText = "", },
+				Input1 = InstanceInput { SourceOp = "P1BClip", Source = "Clip", Name = "Bench image file", Page = "Controls", },
 				Input2 = InstanceInput { SourceOp = "Ctl", Source = "Slot", Name = "Bench slot", Page = "Controls", Default = 0, },
 				Input3 = InstanceInput { SourceOp = "Ctl", Source = "P1BZoom", Name = "Bench image zoom", Page = "Controls", Default = 1, },
 				Input4 = InstanceInput { SourceOp = "Ctl", Source = "P1BOffY", Name = "Bench image shift up/down", Page = "Controls", Default = 0, },
+				Input5 = InstanceInput { SourceOp = "Ctl", Source = "P1BArt", Name = "Full card: show only the artwork", Page = "Controls", Default = 1, },
 			},
 			Outputs = {
 				MainOutput1 = InstanceOutput { SourceOp = "SlotMove", Source = "Output", },
@@ -26,6 +27,7 @@
 						PxScale = Input { Expression = "comp:GetPrefs(\"Comp.FrameFormat.Width\")/1920", },
 						P1BZoom = Input { Value = 1, },
 						P1BOffY = Input { Value = 0, },
+						P1BArt = Input { Value = 1, },
 					},
 					ViewInfo = OperatorInfo { Pos = { -220, 0 } },
 					UserControls = ordered() {
@@ -33,6 +35,7 @@
 						PxScale = { LINKS_Name = "PxScale", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", IC_Visible = false, ICS_ControlPage = "Controls", },
 						P1BZoom = { LINKS_Name = "Bench image zoom", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 1, INP_MinScale = 0.2, INP_MaxScale = 4, INP_MinAllowed = 0.2, ICS_ControlPage = "Controls", },
 						P1BOffY = { LINKS_Name = "Bench image shift up/down", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 0, INP_MinScale = -0.5, INP_MaxScale = 0.5, INP_MinAllowed = -0.5, ICS_ControlPage = "Controls", },
+						P1BArt = { LINKS_Name = "Full card: show only the artwork", LINKID_DataType = "Number", INPID_InputControl = "CheckboxControl", INP_Default = 1, INP_Integer = true, CBC_TriState = false, ICS_ControlPage = "Controls", },
 					},
 				},
 				Base = Background {
@@ -59,10 +62,10 @@
 					},
 					ViewInfo = OperatorInfo { Pos = { 0, 66 } },
 				},
-				P1BClip = MediaIn {
+				P1BClip = Loader {
 					NameSet = true,
 					Inputs = {
-						GlobalOut = Input { Value = 99999, },
+
 					},
 					ViewInfo = OperatorInfo { Pos = { 0, 99 } },
 				},
@@ -71,9 +74,9 @@
 					Inputs = {
 						Background = Input { SourceOp = "P1BBox", Source = "Output", },
 						Foreground = Input { SourceOp = "P1BClip", Source = "Output", },
-						Center = Input { Expression = "Point(0.5, 0.5 + Ctl.P1BOffY)", },
 						PerformDepthMerge = Input { Value = 0, },
-						Size = Input { Expression = ":local o = P1BClip.Output[0]\nif o == nil or o.Width == nil or o.Width == 0 then return Ctl.P1BZoom end\nreturn Ctl.P1BZoom*math.max(112/o.Width, 83/o.Height)", },
+						Size = Input { Expression = "Ctl.P1BZoom*max(112/(max(1, Foreground.Width)*iif(Ctl.P1BArt == 1 and Foreground.Height > 1.2*Foreground.Width, 0.91, 1)), 83/(max(1, Foreground.Height)*iif(Ctl.P1BArt == 1 and Foreground.Height > 1.2*Foreground.Width, 0.325, 1)))", },
+						Center = Input { Expression = "Point(0.5 - iif(Ctl.P1BArt == 1 and Foreground.Height > 1.2*Foreground.Width, 0.003*Foreground.Width*Size/112, 0), 0.5 + Ctl.P1BOffY - iif(Ctl.P1BArt == 1 and Foreground.Height > 1.2*Foreground.Width, 0.177*Foreground.Height*Size/83, 0))", },
 					},
 					ViewInfo = OperatorInfo { Pos = { 0, 132 } },
 				},
