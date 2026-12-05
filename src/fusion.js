@@ -1,0 +1,255 @@
+/* Fusion title template generator.
+ * Measures the rendered overlay (1920x1080 stage) and writes a DaVinci Resolve
+ * Fusion .setting: a MacroOperator whose Inspector exposes every name, number,
+ * attack and image, with the current overlay as the defaults.
+ * Exposes window.TCGFusion = { measure(stage), build(layout, opts) }. */
+(function () {
+  const W = 1920, H = 1080;
+
+  /* ---------- measuring the DOM ---------- */
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1;
+  const cx = canvas.getContext('2d', { willReadFrequently: true });
+  function rgba(css) {
+    if (!css || css === 'transparent') return [0, 0, 0, 0];
+    cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = css; cx.fillRect(0, 0, 1, 1);
+    const d = cx.getImageData(0, 0, 1, 1).data;
+    return [d[0] / 255, d[1] / 255, d[2] / 255, d[3] / 255];
+  }
+  function measure(stage) {
+    const sr = stage.getBoundingClientRect(), k = sr.width / W;
+    const box = el => { const r = el.getBoundingClientRect(); return { x: (r.left - sr.left) / k, y: (r.top - sr.top) / k, w: r.width / k, h: r.height / k }; };
+    const fill = el => rgba(getComputedStyle(el).backgroundColor);
+    const rule = (el, side) => { const cs = getComputedStyle(el), b = box(el), t = parseFloat(cs['border' + side + 'Width']) || 0;
+      return { x: b.x, y: side === 'Top' ? b.y : b.y + b.h - t, w: b.w, h: t, c: rgba(cs['border' + side + 'Color']) }; };
+    const text = el => {
+      const cs = getComputedStyle(el), b = box(el), rg = document.createRange(); rg.selectNodeContents(el);
+      const r = rg.getBoundingClientRect(), t = { x: (r.left - sr.left) / k, y: (r.top - sr.top) / k, w: r.width / k, h: r.height / k };
+      let anchor = 0, ax = t.x + t.w / 2;
+      if (Math.abs(t.x - b.x) < 2 && t.w < b.w - 4) { anchor = -1; ax = t.x; }
+      else if (Math.abs(t.x + t.w - (b.x + b.w)) < 2 && t.w < b.w - 4) { anchor = 1; ax = t.x + t.w; }
+      else if (cs.textAlign === 'right' || cs.justifyContent === 'flex-end') { anchor = 1; ax = t.x + t.w; }
+      else if (t.w >= b.w - 4 && cs.textAlign !== 'center' && getComputedStyle(el).display !== 'grid') { anchor = -1; ax = t.x; }
+      const fam = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim();
+      return { x: ax, y: t.y + t.h / 2, anchor, px: parseFloat(cs.fontSize), fam, wt: +cs.fontWeight, upper: cs.textTransform === 'uppercase',
+        c: rgba(cs.color), text: el.textContent.trim() };
+    };
+    const q = (root, s) => root.querySelector(s), qa = (root, s) => [...root.querySelectorAll(s)];
+    const L = { panels: [] };
+    ['l', 'r'].forEach(side => {
+      const pn = q(stage, '.pn.' + side), pz = q(stage, '.pz.' + side), P = {};
+      P.bg = { ...box(pn), c: fill(pn) };
+      const hd = q(pn, '.hd'), cc = q(hd, '.cc'), sc = q(hd, '.sc');
+      P.hd = { ...box(hd), c: fill(hd) }; P.cc = { ...box(cc), c: fill(cc) };
+      const ccb = box(cc); P.ccBar = { x: ccb.x, y: ccb.y + ccb.h - 4, w: ccb.w, h: 4 };
+      P.sc = { ...box(sc), c: fill(sc) };
+      P.code = text(q(cc, 'b')); P.record = text(q(cc, 'small')); P.name = text(q(hd, '.nm')); P.score = text(sc);
+      const an = q(pn, '.an'); P.aname = text(q(an, 'span')); const tool = q(an, '.tool'); P.atool = tool ? text(tool) : null;
+      const ai = q(pn, '.ai'); P.ai = { ...box(ai), c: fill(ai) };
+      const st = q(ai, '.s'); P.astatus = st ? { ...box(st), c: fill(st), t: text(st) } : null;
+      const ea = q(ai, '.ea'); P.aenergy = ea ? { ...box(ea), c: fill(ea), t: text(ea), first: box(q(ea, '.e')) } : null;
+      const hpw = q(pn, '.hpw:not(.sm)'); P.ahp = { track: { ...box(q(hpw, '.hp')), c: fill(q(hpw, '.hp')) }, text: text(q(hpw, '.hpn')) };
+      P.mvRule = rule(q(pn, '.mv'), 'Top');
+      P.moves = qa(pn, '.mv .mr').slice(0, 2).map(mr => ({ rule: rule(mr, 'Bottom'), cost: { ...box(q(mr, '.cost')), t: text(q(mr, '.cost')) }, name: text(q(mr, '.mn')), dmg: text(q(mr, '.dm')) }));
+      P.bnRule = rule(q(pn, '.bn'), 'Top');
+      P.bench = qa(pn, '.bn .br').map(br => {
+        const bt = q(br, '.bt'), hs = q(br, '.hpw.sm'), e = q(bt, '.ea');
+        return { rule: rule(br, 'Bottom'), bt: { ...box(bt), c: fill(bt) }, name: text(q(br, '.bnm')),
+          energy: e ? { ...box(e), c: fill(e), t: text(e) } : null,
+          moves: qa(br, '.bmr').slice(0, 2).map(m => ({ cost: { ...box(q(m, '.cost')), t: text(q(m, '.cost')) }, name: text(q(m, '.mn')), dmg: text(q(m, '.dm')) })),
+          hp: { track: { ...box(q(hs, '.hp')), c: fill(q(hs, '.hp')) }, text: text(q(hs, '.hpn')) } };
+      });
+      const tu = q(pn, '.tu'); P.tuRule = rule(tu, 'Top'); P.turn = qa(tu, 'span').map(text);
+      P.pz = { ...box(pz), c: fill(pz) }; P.pips = qa(pz, 'i').map(i => ({ ...box(i), on: rgba(getComputedStyle(q(stage, '.pz i.on') || i).backgroundColor), off: rgba(getComputedStyle(i).borderColor) }));
+      L.panels.push(P);
+    });
+    const ttl = q(stage, '.ttl'), rd = q(stage, '.rd'), tm = q(rd, 'span');
+    L.title = { ...box(ttl), c: fill(ttl), t: text(ttl) }; L.round = { ...box(rd), c: fill(rd), t: text(q(rd, 'b')) };
+    L.clock = { ...box(tm), c: fill(tm), t: text(tm) };
+    L.colors = { ink: rgba(getComputedStyle(stage).getPropertyValue('--color-ink')), warn: rgba(getComputedStyle(stage).getPropertyValue('--color-warn')), err: rgba(getComputedStyle(stage).getPropertyValue('--color-error')), muted: rgba(getComputedStyle(stage).getPropertyValue('--color-rule-2')) };
+    return L;
+  }
+
+  /* ---------- writing Lua ---------- */
+  const num = v => { const n = Math.round(v * 1e6) / 1e6; return String(Object.is(n, -0) ? 0 : n); };
+  const str = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, '\\n') + '"';
+  const val = v => typeof v === 'string' ? str(v) : Array.isArray(v) ? '{ ' + v.map(num).join(', ') + ' }' : num(v);
+  const inputs = o => Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => {
+    if (v && v.expr) return `\t\t\t\t\t\t${k} = Input { Expression = ${str(v.expr)}, },`;
+    if (v && v.src) return `\t\t\t\t\t\t${k} = Input { SourceOp = ${str(v.src)}, Source = ${str(v.out || 'Output')}, },`;
+    return `\t\t\t\t\t\t${k} = Input { Value = ${val(v)}, },`;
+  }).join('\n');
+
+  const FONT = (fam, wt) => {
+    const s = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold' }[wt] || 'Regular';
+    return [fam, s];
+  };
+
+  function build(L, opts = {}) {
+    const nodes = [], chain = [], pub = [], ctl = [];
+    let n = 0, row = 0;
+    const pos = () => { n++; return [Math.floor(n / 40) * 110, (n % 40) * 33]; };
+    const cxN = (x) => x / W, cyN = (y) => 1 - y / H;
+    const add = (name, type, ins, extra = '') => { const [px, py] = pos(); nodes.push(`\t\t\t\t${name} = ${type} {\n\t\t\t\t\tNameSet = true,\n\t\t\t\t\tInputs = {\n${inputs(ins)}\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { ${px}, ${py} } },${extra}\n\t\t\t\t},`); };
+    const merge = (fg, o = {}) => chain.push({ fg, ...o });
+    const ctrl = (id, def) => { ctl.push({ id, ...def }); };
+    const expose = (op, src, name, page, extra = {}) => pub.push({ op, src, name, page, ...extra });
+
+    // a solid pixel-sized block; colour may be an array or {r,g,b} expressions
+    const rect = (name, b, c, o = {}) => {
+      const col = Array.isArray(c) ? { TopLeftRed: c[0], TopLeftGreen: c[1], TopLeftBlue: c[2], TopLeftAlpha: c[3] ?? 1 } : c;
+      add(name, 'Background', { UseFrameFormatSettings: 0, Width: o.wExpr ? { expr: o.wExpr } : Math.max(1, Math.round(b.w)), Height: Math.max(1, Math.round(b.h)), ...col });
+      merge(name, { center: o.centerExpr ? { expr: o.centerExpr } : [cxN(b.x + b.w / 2), cyN(b.y + b.h / 2)], px: true, blend: o.blend });
+    };
+    const text = (name, t, o = {}) => {
+      const [font, style] = FONT(t.fam, t.wt);
+      let value = String(o.value ?? t.text); if (t.upper) value = value.toUpperCase();
+      const c = o.color || { Red1: t.c[0], Green1: t.c[1], Blue1: t.c[2] };
+      add(name, 'TextPlus', { GlobalOut: 99999, UseFrameFormatSettings: 1, Width: W, Height: H,
+        StyledText: o.expr ? { expr: o.expr } : value, Font: font, Style: style,
+        Size: { expr: `${num(t.px / W)}*Ctl.TextScale` }, Center: [cxN(t.x), cyN(t.y)],
+        HorizontalLeftCenterRight: t.anchor, VerticalTopCenterBottom: 0, HorizontalJustificationNew: 3, VerticalJustificationNew: 3, ...c });
+      merge(name, { blend: o.blend });
+      if (o.label) expose(name, 'StyledText', o.label, o.page);
+    };
+    const hpBar = (id, tr, txt, hpC, maxC, page, label, defs, blend) => {
+      ctrl(hpC, { name: label + ' HP', type: 'slider', def: defs.hp, max: 340, int: true, page });
+      ctrl(maxC, { name: label + ' max HP', type: 'slider', def: defs.max, max: 340, int: true, page });
+      rect(id + 'Track', tr, tr.c, { blend });
+      const r = `min(1, max(0, Ctl.${hpC}/max(1, Ctl.${maxC})))`, K = L.colors;
+      const ce = (i) => `iif(${r} > 0.5, ${num(K.ink[i])}, iif(${r} > 0.25, ${num(K.warn[i])}, ${num(K.err[i])}))`;
+      rect(id + 'Fill', tr, { TopLeftRed: { expr: ce(0) }, TopLeftGreen: { expr: ce(1) }, TopLeftBlue: { expr: ce(2) }, TopLeftAlpha: 1 },
+        { wExpr: `max(1, floor(${num(tr.w)}*${r}))`, centerExpr: `Point((${num(tr.x)} + ${id}Fill.Width/2)/${W}, ${num(cyN(tr.y + tr.h / 2))})`, blend: `${blend || 1}*iif(Ctl.${hpC} > 0, 1, 0)` });
+      text(id + 'Text', txt, { expr: `Text(floor(Ctl.${hpC}).."/"..floor(Ctl.${maxC}))` , blend });
+    };
+    const image = (id, b, page, label, blend) => {
+      // canvas the size of the box; the picked clip is centred, cover-fitted and cropped by the canvas
+      add(id + 'Box', 'Background', { UseFrameFormatSettings: 0, Width: Math.round(b.w), Height: Math.round(b.h), TopLeftRed: b.c[0], TopLeftGreen: b.c[1], TopLeftBlue: b.c[2], TopLeftAlpha: 1 });
+      add(id + 'Clip', 'MediaIn', { GlobalOut: 99999 });
+      ctrl(id + 'Zoom', { name: label + ' image zoom', type: 'slider', def: 1, min: 0.2, max: 4, page });
+      ctrl(id + 'OffY', { name: label + ' image shift up/down', type: 'slider', def: 0, min: -0.5, max: 0.5, page });
+      add(id + 'Fit', 'Merge', { Background: { src: id + 'Box' }, Foreground: { src: id + 'Clip' },
+        Center: { expr: `Point(0.5, 0.5 + Ctl.${id}OffY)` }, PerformDepthMerge: 0,
+        Size: { expr: `:local o = ${id}Clip.Output[0]\nif o == nil or o.Width == nil or o.Width == 0 then return Ctl.${id}Zoom end\nreturn Ctl.${id}Zoom*math.max(${Math.round(b.w)}/o.Width, ${Math.round(b.h)}/o.Height)` } });
+      merge(id + 'Fit', { center: [cxN(b.x + b.w / 2), cyN(b.y + b.h / 2)], px: true, blend });
+      expose(id + 'Clip', 'ClipName', label + ' image (Media Pool clip)', page, { DefaultText: '' });
+    };
+
+    ctrl('TextScale', { name: 'Text size', type: 'slider', def: 1, min: 0.5, max: 1.5, page: 'Match' });
+    ctrl('PxScale', { name: 'PxScale', hidden: true, expr: `comp:GetPrefs("Comp.FrameFormat.Width")/${W}` });
+    add('Base', 'Background', { GlobalOut: 99999, UseFrameFormatSettings: 1, Width: W, Height: H, TopLeftAlpha: 0 });
+
+    L.panels.forEach((P, i) => {
+      const p = 'P' + (i + 1), page = 'Player ' + (i + 1), st = opts.players?.[i] || {};
+      rect(p + 'Bg', P.bg, P.bg.c); rect(p + 'Hd', P.hd, P.hd.c); rect(p + 'Cc', P.cc, P.cc.c);
+      const ac = st.accent || [0.8, 0.3, 0.2];
+      ctrl(p + 'Accent', { name: 'Player colour', type: 'color', def: ac, page });
+      rect(p + 'CcBar', P.ccBar, { TopLeftRed: { expr: `Ctl.${p}AccentRed` }, TopLeftGreen: { expr: `Ctl.${p}AccentGreen` }, TopLeftBlue: { expr: `Ctl.${p}AccentBlue` }, TopLeftAlpha: 1 });
+      rect(p + 'Sc', P.sc, P.sc.c);
+      text(p + 'Name', P.name, { label: 'Name', page }); text(p + 'Code', P.code, { label: 'Country code', page });
+      text(p + 'Record', P.record, { label: 'Record', page }); text(p + 'Score', P.score, { label: 'Games won', page });
+      ctrl(p + 'Prizes', { name: 'Prizes left', type: 'slider', def: st.prizes ?? 6, max: 6, int: true, page });
+      ['Energy', 'Supporter', 'Retreat'].forEach((t, j) => ctrl(p + t, { name: t + ' used this turn', type: 'check', def: st.used?.[j] ? 1 : 0, page }));
+      // active
+      text(p + 'AName', P.aname, { label: 'Active Pokémon', page });
+      if (P.atool) { ctrl(p + 'ATool', { name: 'Show tool', type: 'check', def: st.tool ? 1 : 0, page }); text(p + 'AToolT', P.atool, { label: 'Tool', page, blend: `Ctl.${p}ATool`, value: st.tool || P.atool.text }); }
+      image(p + 'A', P.ai, page, 'Active');
+      if (P.astatus) { ctrl(p + 'AStatus', { name: 'Show status', type: 'check', def: st.status ? 1 : 0, page });
+        rect(p + 'AStBg', P.astatus, P.astatus.c, { blend: `Ctl.${p}AStatus` }); text(p + 'AStT', P.astatus.t, { label: 'Status', page, blend: `Ctl.${p}AStatus`, value: st.status || P.astatus.t.text }); }
+      if (P.aenergy) { const e = P.aenergy; rect(p + 'AEnBg', e, e.c);
+        text(p + 'AEnT', { ...e.t, x: e.x + 8, anchor: -1 }, { label: 'Attached energy', page, value: st.energy ?? e.t.text }); }
+      hpBar(p + 'AHp', P.ahp.track, P.ahp.text, p + 'AHP', p + 'AMax', page, 'Active', { hp: st.hp ?? 60, max: st.max ?? 60 });
+      rect(p + 'MvRule', P.mvRule, P.mvRule.c);
+      P.moves.forEach((m, j) => {
+        const id = `${p}AM${j + 1}`, blend = j ? `Ctl.${p}AMove2` : undefined;
+        if (j) ctrl(p + 'AMove2', { name: 'Show attack 2', type: 'check', def: st.moves2 ? 1 : 0, page });
+        rect(id + 'Rule', m.rule, m.rule.c, { blend });
+        text(id + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, { label: `Attack ${j + 1} cost`, page, blend, value: st.moves?.[j]?.cost ?? m.cost.t.text });
+        text(id + 'Name', m.name, { label: `Attack ${j + 1}`, page, blend });
+        text(id + 'Dmg', m.dmg, { label: `Attack ${j + 1} damage`, page, blend });
+      });
+      rect(p + 'BnRule', P.bnRule, P.bnRule.c);
+      P.bench.forEach((B, b) => {
+        const id = `${p}B${b + 1}`, lab = `Bench ${b + 1}`, show = `Ctl.${id}On`, bs = st.bench?.[b] || {};
+        ctrl(id + 'On', { name: `Show bench ${b + 1}`, type: 'check', def: bs.on ? 1 : 0, page });
+        rect(id + 'Rule', B.rule, B.rule.c);
+        image(id, B.bt, page, lab, show);
+        if (B.energy) { rect(id + 'EnBg', B.energy, B.energy.c, { blend: show }); text(id + 'EnT', { ...B.energy.t, x: B.energy.x + 4, anchor: -1 }, { label: lab + ' energy', page, blend: show, value: bs.energy ?? B.energy.t.text }); }
+        text(id + 'Name', B.name, { label: lab, page, blend: show, value: bs.name });
+        B.moves.forEach((m, j) => {
+          const mid = `${id}M${j + 1}`, bl = j ? `${show}*Ctl.${id}Move2` : show;
+          if (j) ctrl(id + 'Move2', { name: `${lab}: show attack 2`, type: 'check', def: bs.moves2 ? 1 : 0, page });
+          text(mid + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, { label: `${lab} attack ${j + 1} cost`, page, blend: bl, value: bs.moves?.[j]?.cost ?? m.cost.t.text });
+          text(mid + 'Name', m.name, { label: `${lab} attack ${j + 1}`, page, blend: bl, value: bs.moves?.[j]?.name });
+          text(mid + 'Dmg', m.dmg, { label: `${lab} attack ${j + 1} damage`, page, blend: bl, value: bs.moves?.[j]?.dmg });
+        });
+        hpBar(id + 'Hp', B.hp.track, B.hp.text, id + 'HP', id + 'Max', page, lab, { hp: bs.hp ?? 60, max: bs.max ?? 60 }, show);
+      });
+      rect(p + 'TuRule', P.tuRule, P.tuRule.c);
+      P.turn.forEach((t, j) => { const k = ['Energy', 'Supporter', 'Retreat'][j], dim = L.colors.muted, on = t.c.slice();
+        const ce = c => `iif(Ctl.${p}${k} == 1, ${num(dim[c])}, ${num(on[c])})`;
+        text(`${p}Turn${k}`, t, { value: k, color: { Red1: { expr: ce(0) }, Green1: { expr: ce(1) }, Blue1: { expr: ce(2) } } }); });
+      rect(p + 'Pz', P.pz, P.pz.c);
+      P.pips.forEach((q, j) => { const ce = c => `iif(Ctl.${p}Prizes > ${j}, ${num(q.on[c])}, ${num(q.off[c])})`;
+        rect(`${p}Pip${j + 1}`, q, { TopLeftRed: { expr: ce(0) }, TopLeftGreen: { expr: ce(1) }, TopLeftBlue: { expr: ce(2) }, TopLeftAlpha: 1 }); });
+    });
+
+    const g = opts.match || {};
+    rect('TitleBg', L.title, L.title.c); text('TitleT', L.title.t, { label: 'Event title', page: 'Match', value: g.title });
+    rect('RoundBg', L.round, L.round.c); text('RoundT', L.round.t, { label: 'Round', page: 'Match', value: g.round });
+    rect('ClockBg', L.clock, L.clock.c);
+    ctrl('ClockStart', { name: 'Clock start (seconds)', type: 'slider', def: g.clockStart ?? 1500, max: 3600, int: true, page: 'Match' });
+    ctrl('ClockDir', { name: 'Clock direction', type: 'combo', def: g.clockUp ? 1 : 0, items: ['Count down', 'Count up'], page: 'Match' });
+    text('ClockT', L.clock.t, { expr: ':local fps = comp:GetPrefs("Comp.FrameFormat.Rate")\nif fps == nil or fps <= 0 then fps = 25 end\nlocal t = math.floor((time - comp.RenderStart)/fps)\nlocal s = Ctl.ClockStart - t\nif Ctl.ClockDir == 1 then s = Ctl.ClockStart + t end\nif s < 0 then s = 0 end\nreturn Text(string.format("%d:%02d", math.floor(s/60), s % 60))' });
+
+    /* the Ctl node holds every number control */
+    const ctlIns = {}; ctl.forEach(c => {
+      if (c.type === 'color') { ctlIns[c.id + 'Red'] = c.def[0]; ctlIns[c.id + 'Green'] = c.def[1]; ctlIns[c.id + 'Blue'] = c.def[2]; }
+      else if (c.expr) ctlIns[c.id] = { expr: c.expr }; else ctlIns[c.id] = c.def;
+    });
+    let grp = 10;
+    const uc = ctl.map(c => {
+      const page = `ICS_ControlPage = ${str(c.page || 'Match')}`;
+      if (c.hidden) return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "SliderControl", IC_Visible = false, ${page}, },`;
+      if (c.type === 'check') return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "CheckboxControl", INP_Default = ${c.def}, INP_Integer = true, CBC_TriState = false, ${page}, },`;
+      if (c.type === 'combo') return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "ComboControl", INP_Default = ${c.def}, INP_Integer = true, ${page}, CC_LabelPosition = "Horizontal", ${c.items.map(s => `{ CCS_AddString = ${str(s)} }`).join(', ')}, },`;
+      if (c.type === 'color') { c.grp = ++grp; return ['Red', 'Green', 'Blue'].map((ch, k) => `\t\t\t\t\t\t${c.id}${ch} = { LINKS_Name = ${str(k ? ch : c.name)}, LINKID_DataType = "Number", INPID_InputControl = "ColorControl", INP_Default = ${num(c.def[k])}, INP_MinScale = 0, INP_MaxScale = 1, IC_ControlGroup = ${c.grp}, IC_ControlID = ${k}, ${page}, },`).join('\n'); }
+      return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = ${num(c.def)}, INP_MinScale = ${num(c.min ?? 0)}, INP_MaxScale = ${num(c.max ?? 1)}, INP_MinAllowed = ${num(c.min ?? 0)},${c.int ? ' INP_Integer = true,' : ''} ${page}, },`;
+    }).join('\n');
+    nodes.unshift(`\t\t\t\tCtl = Background {\n\t\t\t\t\tNameSet = true,\n\t\t\t\t\tInputs = {\n${inputs({ UseFrameFormatSettings: 0, Width: 4, Height: 4, TopLeftAlpha: 0, ...ctlIns })}\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { -220, 0 } },\n\t\t\t\t\tUserControls = ordered() {\n${uc}\n\t\t\t\t\t},\n\t\t\t\t},`);
+
+    /* merge chain, bottom to top */
+    let prev = 'Base';
+    chain.forEach((m, k) => {
+      const name = 'Mx' + (k + 1);
+      add(name, 'Merge', { Background: { src: prev }, Foreground: { src: m.fg }, PerformDepthMerge: 0,
+        Center: m.center ? (m.center.expr ? m.center : m.center) : undefined,
+        Size: m.px ? { expr: 'Ctl.PxScale' } : undefined,
+        Blend: m.blend ? { expr: `min(1, max(0, ${m.blend}))` } : undefined });
+      prev = name;
+    });
+
+    /* Inspector: Match page first, then each player; numbers from Ctl interleaved by page */
+    const pages = ['Match', 'Player 1', 'Player 2'];
+    const items = [];
+    pages.forEach(pg => {
+      pub.filter(x => x.page === pg).forEach(x => items.push(x));
+      ctl.filter(c => !c.hidden && (c.page || 'Match') === pg).forEach(c => {
+        if (c.type === 'color') ['Red', 'Green', 'Blue'].forEach((ch, k) => items.push({ op: 'Ctl', src: c.id + ch, name: k ? undefined : c.name, page: pg, ControlGroup: c.grp, Default: c.def[k] }));
+        else items.push({ op: 'Ctl', src: c.id, name: c.name, page: pg, Default: c.def });
+      });
+    });
+    const insts = items.map((x, k) => {
+      const parts = [`SourceOp = ${str(x.op)}`, `Source = ${str(x.src)}`];
+      if (x.name) parts.push(`Name = ${str(x.name)}`);
+      parts.push(`Page = ${str(x.page)}`);
+      if (x.ControlGroup) parts.push(`ControlGroup = ${x.ControlGroup}`);
+      if (x.Default !== undefined) parts.push(`Default = ${num(x.Default)}`);
+      if (x.DefaultText !== undefined) parts.push(`DefaultText = ${str(x.DefaultText)}`);
+      return `\t\t\t\tInput${k + 1} = InstanceInput { ${parts.join(', ')}, },`;
+    }).join('\n');
+
+    const macro = opts.name || 'TCGOverlay';
+    return `{\n\tTools = ordered() {\n\t\t${macro} = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tNameSet = true,\n\t\t\tCustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },\n\t\t\tInputs = ordered() {\n${insts}\n\t\t\t},\n\t\t\tOutputs = {\n\t\t\t\tMainOutput1 = InstanceOutput { SourceOp = ${str(prev)}, Source = "Output", },\n\t\t\t},\n\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n${nodes.join('\n')}\n\t\t\t},\n\t\t},\n\t},\n\tActiveTool = ${str(macro)}\n}\n`;
+  }
+  window.TCGFusion = { measure, build };
+})();

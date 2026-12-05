@@ -15,6 +15,6 @@ for (fam, fn), ws in files.items():
     b = base64.b64encode((root / 'fonts' / fn).read_bytes()).decode()
     faces.append("@font-face{font-family:'%s';font-style:normal;font-weight:%s;font-display:block;src:url(data:font/woff2;base64,%s) format('woff2')}" % (fam, wr, b))
 lib = (root / 'vendor/html-to-image.js').read_text().replace('</script', '<\\/script')
-out = (root / 'src/template.html').read_text().replace('%%FONTS%%', '\n'.join(faces)).replace('%%LIB%%', lib)
+out = (root / 'src/template.html').read_text().replace('%%FONTS%%', '\n'.join(faces)).replace('%%LIB%%', lib).replace('%%FUSION%%', (root / 'src/fusion.js').read_text().replace('</script', '<\\/script'))
 (root / 'index.html').write_text(out)
 print('index.html', len(out), 'bytes')

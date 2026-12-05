@@ -183,6 +183,262 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
 <script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t="undefined"!=typeof globalThis?globalThis:t||self).htmlToImage={})}(this,(function(t){"use strict";function e(t,e,n,r){return new(n||(n=Promise))((function(i,o){function u(t){try{a(r.next(t))}catch(t){o(t)}}function c(t){try{a(r.throw(t))}catch(t){o(t)}}function a(t){var e;t.done?i(t.value):(e=t.value,e instanceof n?e:new n((function(t){t(e)}))).then(u,c)}a((r=r.apply(t,e||[])).next())}))}function n(t,e){var n,r,i,o,u={label:0,sent:function(){if(1&i[0])throw i[1];return i[1]},trys:[],ops:[]};return o={next:c(0),throw:c(1),return:c(2)},"function"==typeof Symbol&&(o[Symbol.iterator]=function(){return this}),o;function c(c){return function(a){return function(c){if(n)throw new TypeError("Generator is already executing.");for(;o&&(o=0,c[0]&&(u=0)),u;)try{if(n=1,r&&(i=2&c[0]?r.return:c[0]?r.throw||((i=r.return)&&i.call(r),0):r.next)&&!(i=i.call(r,c[1])).done)return i;switch(r=0,i&&(c=[2&c[0],i.value]),c[0]){case 0:case 1:i=c;break;case 4:return u.label++,{value:c[1],done:!1};case 5:u.label++,r=c[1],c=[0];continue;case 7:c=u.ops.pop(),u.trys.pop();continue;default:if(!(i=u.trys,(i=i.length>0&&i[i.length-1])||6!==c[0]&&2!==c[0])){u=0;continue}if(3===c[0]&&(!i||c[1]>i[0]&&c[1]<i[3])){u.label=c[1];break}if(6===c[0]&&u.label<i[1]){u.label=i[1],i=c;break}if(i&&u.label<i[2]){u.label=i[2],u.ops.push(c);break}i[2]&&u.ops.pop(),u.trys.pop();continue}c=e.call(t,u)}catch(t){c=[6,t],r=0}finally{n=i=0}if(5&c[0])throw c[1];return{value:c[0]?c[1]:void 0,done:!0}}([c,a])}}}var r,i=(r=0,function(){return r+=1,"u".concat("0000".concat((Math.random()*Math.pow(36,4)<<0).toString(36)).slice(-4)).concat(r)});function o(t){for(var e=[],n=0,r=t.length;n<r;n++)e.push(t[n]);return e}function u(t,e){var n=(t.ownerDocument.defaultView||window).getComputedStyle(t).getPropertyValue(e);return n?parseFloat(n.replace("px","")):0}function c(t,e){void 0===e&&(e={});var n,r,i,o=e.width||(r=u(n=t,"border-left-width"),i=u(n,"border-right-width"),n.clientWidth+r+i),c=e.height||function(t){var e=u(t,"border-top-width"),n=u(t,"border-bottom-width");return t.clientHeight+e+n}(t);return{width:o,height:c}}var a=16384;function s(t,e){return void 0===e&&(e={}),t.toBlob?new Promise((function(n){t.toBlob(n,e.type?e.type:"image/png",e.quality?e.quality:1)})):new Promise((function(n){for(var r=window.atob(t.toDataURL(e.type?e.type:void 0,e.quality?e.quality:void 0).split(",")[1]),i=r.length,o=new Uint8Array(i),u=0;u<i;u+=1)o[u]=r.charCodeAt(u);n(new Blob([o],{type:e.type?e.type:"image/png"}))}))}function l(t){return new Promise((function(e,n){var r=new Image;r.decode=function(){return e(r)},r.onload=function(){return e(r)},r.onerror=n,r.crossOrigin="anonymous",r.decoding="async",r.src=t}))}function f(t){return e(this,void 0,void 0,(function(){return n(this,(function(e){return[2,Promise.resolve().then((function(){return(new XMLSerializer).serializeToString(t)})).then(encodeURIComponent).then((function(t){return"data:image/svg+xml;charset=utf-8,".concat(t)}))]}))}))}function h(t,r,i){return e(this,void 0,void 0,(function(){var e,o,u;return n(this,(function(n){return e="http://www.w3.org/2000/svg",o=document.createElementNS(e,"svg"),u=document.createElementNS(e,"foreignObject"),o.setAttribute("width","".concat(r)),o.setAttribute("height","".concat(i)),o.setAttribute("viewBox","0 0 ".concat(r," ").concat(i)),u.setAttribute("width","100%"),u.setAttribute("height","100%"),u.setAttribute("x","0"),u.setAttribute("y","0"),u.setAttribute("externalResourcesRequired","true"),o.appendChild(u),u.appendChild(t),[2,f(o)]}))}))}var d=function(t,e){if(t instanceof e)return!0;var n=Object.getPrototypeOf(t);return null!==n&&(n.constructor.name===e.name||d(n,e))};function v(t,e,n){var r=".".concat(t,":").concat(e),i=n.cssText?function(t){var e=t.getPropertyValue("content");return"".concat(t.cssText," content: '").concat(e.replace(/'|"/g,""),"';")}(n):function(t){return o(t).map((function(e){var n=t.getPropertyValue(e),r=t.getPropertyPriority(e);return"".concat(e,": ").concat(n).concat(r?" !important":"",";")})).join(" ")}(n);return document.createTextNode("".concat(r,"{").concat(i,"}"))}function p(t,e,n){var r=window.getComputedStyle(t,n),o=r.getPropertyValue("content");if(""!==o&&"none"!==o){var u=i();try{e.className="".concat(e.className," ").concat(u)}catch(t){return}var c=document.createElement("style");c.appendChild(v(u,n,r)),e.appendChild(c)}}var g="application/font-woff",m="image/jpeg",w={woff:g,woff2:g,ttf:"application/font-truetype",eot:"application/vnd.ms-fontobject",png:"image/png",jpg:m,jpeg:m,gif:"image/gif",tiff:"image/tiff",svg:"image/svg+xml",webp:"image/webp"};function b(t){var e=function(t){var e=/\.([^./]*?)$/g.exec(t);return e?e[1]:""}(t).toLowerCase();return w[e]||""}function y(t){return-1!==t.search(/^(data:)/)}function x(t,e){return"data:".concat(e,";base64,").concat(t)}function S(t,r,i){return e(this,void 0,void 0,(function(){var e,o;return n(this,(function(n){switch(n.label){case 0:return[4,fetch(t,r)];case 1:if(404===(e=n.sent()).status)throw new Error('Resource "'.concat(e.url,'" not found'));return[4,e.blob()];case 2:return o=n.sent(),[2,new Promise((function(t,n){var r=new FileReader;r.onerror=n,r.onloadend=function(){try{t(i({res:e,result:r.result}))}catch(t){n(t)}},r.readAsDataURL(o)}))]}}))}))}var E={};function C(t,r,i){return e(this,void 0,void 0,(function(){var e,o,u,c,a;return n(this,(function(n){switch(n.label){case 0:if(e=function(t,e,n){var r=t.replace(/\?.*/,"");return n&&(r=t),/ttf|otf|eot|woff2?/i.test(r)&&(r=r.replace(/.*\//,"")),e?"[".concat(e,"]").concat(r):r}(t,r,i.includeQueryParams),null!=E[e])return[2,E[e]];i.cacheBust&&(t+=(/\?/.test(t)?"&":"?")+(new Date).getTime()),n.label=1;case 1:return n.trys.push([1,3,,4]),[4,S(t,i.fetchRequestInit,(function(t){var e=t.res,n=t.result;return r||(r=e.headers.get("Content-Type")||""),function(t){return t.split(/,/)[1]}(n)}))];case 2:return u=n.sent(),o=x(u,r),[3,4];case 3:return c=n.sent(),o=i.imagePlaceholder||"",a="Failed to fetch resource: ".concat(t),c&&(a="string"==typeof c?c:c.message),a&&console.warn(a),[3,4];case 4:return E[e]=o,[2,o]}}))}))}function P(t){return e(this,void 0,void 0,(function(){var e;return n(this,(function(n){return"data:,"===(e=t.toDataURL())?[2,t.cloneNode(!1)]:[2,l(e)]}))}))}function R(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return t.currentSrc?(e=document.createElement("canvas"),i=e.getContext("2d"),e.width=t.clientWidth,e.height=t.clientHeight,null==i||i.drawImage(t,0,0,e.width,e.height),[2,l(e.toDataURL())]):(o=t.poster,u=b(o),[4,C(o,u,r)]);case 1:return[2,l(n.sent())]}}))}))}function T(t){var r;return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return e.trys.push([0,3,,4]),(null===(r=null==t?void 0:t.contentDocument)||void 0===r?void 0:r.body)?[4,L(t.contentDocument.body,{},!0)]:[3,2];case 1:return[2,e.sent()];case 2:return[3,4];case 3:return e.sent(),[3,4];case 4:return[2,t.cloneNode(!1)]}}))}))}function A(t,e){return d(e,Element)&&(function(t,e){var n=e.style;if(n){var r=window.getComputedStyle(t);r.cssText?(n.cssText=r.cssText,n.transformOrigin=r.transformOrigin):o(r).forEach((function(i){var o=r.getPropertyValue(i);if("font-size"===i&&o.endsWith("px")){var u=Math.floor(parseFloat(o.substring(0,o.length-2)))-.1;o="".concat(u,"px")}d(t,HTMLIFrameElement)&&"display"===i&&"inline"===o&&(o="block"),"d"===i&&e.getAttribute("d")&&(o="path(".concat(e.getAttribute("d"),")")),n.setProperty(i,o,r.getPropertyPriority(i))}))}}(t,e),function(t,e){p(t,e,":before"),p(t,e,":after")}(t,e),function(t,e){d(t,HTMLTextAreaElement)&&(e.innerHTML=t.value),d(t,HTMLInputElement)&&e.setAttribute("value",t.value)}(t,e),function(t,e){if(d(t,HTMLSelectElement)){var n=e,r=Array.from(n.children).find((function(e){return t.value===e.getAttribute("value")}));r&&r.setAttribute("selected","")}}(t,e)),e}function L(t,r,i){return e(this,void 0,void 0,(function(){return n(this,(function(u){return i||!r.filter||r.filter(t)?[2,Promise.resolve(t).then((function(t){return function(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){return d(t,HTMLCanvasElement)?[2,P(t)]:d(t,HTMLVideoElement)?[2,R(t,r)]:d(t,HTMLIFrameElement)?[2,T(t)]:[2,t.cloneNode(!1)]}))}))}(t,r)})).then((function(i){return function(t,r,i){var u,c;return e(this,void 0,void 0,(function(){var e;return n(this,(function(n){switch(n.label){case 0:return e=[],0===(e=null!=(a=t).tagName&&"SLOT"===a.tagName.toUpperCase()&&t.assignedNodes?o(t.assignedNodes()):d(t,HTMLIFrameElement)&&(null===(u=t.contentDocument)||void 0===u?void 0:u.body)?o(t.contentDocument.body.childNodes):o((null!==(c=t.shadowRoot)&&void 0!==c?c:t).childNodes)).length||d(t,HTMLVideoElement)?[2,r]:[4,e.reduce((function(t,e){return t.then((function(){return L(e,i)})).then((function(t){t&&r.appendChild(t)}))}),Promise.resolve())];case 1:return n.sent(),[2,r]}var a}))}))}(t,i,r)})).then((function(e){return A(t,e)})).then((function(t){return function(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u,c,a,s,l,f,h,d,v,p;return n(this,(function(n){switch(n.label){case 0:if(0===(e=t.querySelectorAll?t.querySelectorAll("use"):[]).length)return[2,t];i={},p=0,n.label=1;case 1:return p<e.length?(o=e[p],(u=o.getAttribute("xlink:href"))?(c=t.querySelector(u),a=document.querySelector(u),c||!a||i[u]?[3,3]:(s=i,l=u,[4,L(a,r,!0)])):[3,3]):[3,4];case 2:s[l]=n.sent(),n.label=3;case 3:return p++,[3,1];case 4:if((f=Object.values(i)).length){for(h="http://www.w3.org/1999/xhtml",(d=document.createElementNS(h,"svg")).setAttribute("xmlns",h),d.style.position="absolute",d.style.width="0",d.style.height="0",d.style.overflow="hidden",d.style.display="none",v=document.createElementNS(h,"defs"),d.appendChild(v),p=0;p<f.length;p++)v.appendChild(f[p]);t.appendChild(d)}return[2,t]}}))}))}(t,r)}))]:[2,null]}))}))}var N=/url\((['"]?)([^'"]+?)\1\)/g,k=/url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g,I=/src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g;function D(t,r,i,o,u){return e(this,void 0,void 0,(function(){var e,c,a,s;return n(this,(function(n){switch(n.label){case 0:return n.trys.push([0,5,,6]),e=i?function(t,e){if(t.match(/^[a-z]+:\/\//i))return t;if(t.match(/^\/\//))return window.location.protocol+t;if(t.match(/^[a-z]+:/i))return t;var n=document.implementation.createHTMLDocument(),r=n.createElement("base"),i=n.createElement("a");return n.head.appendChild(r),n.body.appendChild(i),e&&(r.href=e),i.href=t,i.href}(r,i):r,c=b(r),a=void 0,u?[4,u(e)]:[3,2];case 1:return s=n.sent(),a=x(s,c),[3,4];case 2:return[4,C(e,c,o)];case 3:a=n.sent(),n.label=4;case 4:return[2,t.replace((l=r,f=l.replace(/([.*+?^${}()|\[\]\/\\])/g,"\\$1"),new RegExp("(url\\(['\"]?)(".concat(f,")(['\"]?\\))"),"g")),"$1".concat(a,"$3"))];case 5:return n.sent(),[3,6];case 6:return[2,t]}var l,f}))}))}function M(t){return-1!==t.search(N)}function H(t,r,i){return e(this,void 0,void 0,(function(){var e,o;return n(this,(function(n){return M(t)?(e=function(t,e){var n=e.preferredFontFormat;return n?t.replace(I,(function(t){for(;;){var e=k.exec(t)||[],r=e[0],i=e[2];if(!i)return"";if(i===n)return"src: ".concat(r,";")}})):t}(t,i),o=function(t){var e=[];return t.replace(N,(function(t,n,r){return e.push(r),t})),e.filter((function(t){return!y(t)}))}(e),[2,o.reduce((function(t,e){return t.then((function(t){return D(t,e,r,i)}))}),Promise.resolve(e))]):[2,t]}))}))}function V(t,r,i){var o;return e(this,void 0,void 0,(function(){var e,u;return n(this,(function(n){switch(n.label){case 0:return(e=null===(o=r.style)||void 0===o?void 0:o.getPropertyValue(t))?[4,H(e,null,i)]:[3,2];case 1:return u=n.sent(),r.style.setProperty(t,u,r.style.getPropertyPriority(t)),[2,!0];case 2:return[2,!1]}}))}))}function F(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,V("background",t,r)];case 1:return e.sent()?[3,3]:[4,V("background-image",t,r)];case 2:e.sent(),e.label=3;case 3:return[4,V("mask",t,r)];case 4:return e.sent()?[3,6]:[4,V("mask-image",t,r)];case 5:e.sent(),e.label=6;case 6:return[2]}}))}))}function j(t,r){return e(this,void 0,void 0,(function(){var e,i,o;return n(this,(function(n){switch(n.label){case 0:return(e=d(t,HTMLImageElement))&&!y(t.src)||d(t,SVGImageElement)&&!y(t.href.baseVal)?[4,C(i=e?t.src:t.href.baseVal,b(i),r)]:[2];case 1:return o=n.sent(),[4,new Promise((function(n,r){t.onload=n,t.onerror=r;var i=t;i.decode&&(i.decode=n),"lazy"===i.loading&&(i.loading="eager"),e?(t.srcset="",t.src=o):t.href.baseVal=o}))];case 2:return n.sent(),[2]}}))}))}function q(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){switch(n.label){case 0:return e=o(t.childNodes),i=e.map((function(t){return U(t,r)})),[4,Promise.all(i).then((function(){return t}))];case 1:return n.sent(),[2]}}))}))}function U(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return d(t,Element)?[4,F(t,r)]:[3,4];case 1:return e.sent(),[4,j(t,r)];case 2:return e.sent(),[4,q(t,r)];case 3:e.sent(),e.label=4;case 4:return[2]}}))}))}var O={};function B(t){return e(this,void 0,void 0,(function(){var e,r;return n(this,(function(n){switch(n.label){case 0:return null!=(e=O[t])?[2,e]:[4,fetch(t)];case 1:return[4,n.sent().text()];case 2:return r=n.sent(),e={url:t,cssText:r},O[t]=e,[2,e]}}))}))}function z(t,r){return e(this,void 0,void 0,(function(){var i,o,u,c,a=this;return n(this,(function(s){return i=t.cssText,o=/url\(["']?([^"')]+)["']?\)/g,u=i.match(/url\([^)]+\)/g)||[],c=u.map((function(u){return e(a,void 0,void 0,(function(){var e;return n(this,(function(n){return(e=u.replace(o,"$1")).startsWith("https://")||(e=new URL(e,t.url).href),[2,S(e,r.fetchRequestInit,(function(t){var e=t.result;return i=i.replace(u,"url(".concat(e,")")),[u,e]}))]}))}))})),[2,Promise.all(c).then((function(){return i}))]}))}))}function W(t){if(null==t)return[];for(var e=[],n=t.replace(/(\/\*[\s\S]*?\*\/)/gi,""),r=new RegExp("((@.*?keyframes [\\s\\S]*?){([\\s\\S]*?}\\s*?)})","gi");;){if(null===(u=r.exec(n)))break;e.push(u[0])}n=n.replace(r,"");for(var i=/@import[\s\S]*?url\([^)]*\)[\s\S]*?;/gi,o=new RegExp("((\\s*?(?:\\/\\*[\\s\\S]*?\\*\\/)?\\s*?@media[\\s\\S]*?){([\\s\\S]*?)}\\s*?})|(([\\s\\S]*?){([\\s\\S]*?)})","gi");;){var u;if(null===(u=i.exec(n))){if(null===(u=o.exec(n)))break;i.lastIndex=o.lastIndex}else o.lastIndex=i.lastIndex;e.push(u[0])}return e}function $(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){return e=[],i=[],t.forEach((function(e){if("cssRules"in e)try{o(e.cssRules||[]).forEach((function(t,n){if(t.type===CSSRule.IMPORT_RULE){var o=n+1,u=B(t.href).then((function(t){return z(t,r)})).then((function(t){return W(t).forEach((function(t){try{e.insertRule(t,t.startsWith("@import")?o+=1:e.cssRules.length)}catch(e){console.error("Error inserting rule from remote css",{rule:t,error:e})}}))})).catch((function(t){console.error("Error loading remote css",t.toString())}));i.push(u)}}))}catch(o){var n=t.find((function(t){return null==t.href}))||document.styleSheets[0];null!=e.href&&i.push(B(e.href).then((function(t){return z(t,r)})).then((function(t){return W(t).forEach((function(t){n.insertRule(t,e.cssRules.length)}))})).catch((function(t){console.error("Error loading remote stylesheet",t)}))),console.error("Error inlining remote css file",o)}})),[2,Promise.all(i).then((function(){return t.forEach((function(t){if("cssRules"in t)try{o(t.cssRules||[]).forEach((function(t){e.push(t)}))}catch(e){console.error("Error while reading CSS rules from ".concat(t.href),e)}})),e}))]}))}))}function _(t){return t.filter((function(t){return t.type===CSSRule.FONT_FACE_RULE})).filter((function(t){return M(t.style.getPropertyValue("src"))}))}function G(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:if(null==t.ownerDocument)throw new Error("Provided element is not within a Document");return[4,$(o(t.ownerDocument.styleSheets),r)];case 1:return[2,_(e.sent())]}}))}))}function J(t,r){return e(this,void 0,void 0,(function(){var e;return n(this,(function(n){switch(n.label){case 0:return[4,G(t,r)];case 1:return e=n.sent(),[4,Promise.all(e.map((function(t){var e=t.parentStyleSheet?t.parentStyleSheet.href:null;return H(t.cssText,e,r)})))];case 2:return[2,n.sent().join("\n")]}}))}))}function Q(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u,c;return n(this,(function(n){switch(n.label){case 0:return null==r.fontEmbedCSS?[3,1]:(i=r.fontEmbedCSS,[3,5]);case 1:return r.skipFonts?(o=null,[3,4]):[3,2];case 2:return[4,J(t,r)];case 3:o=n.sent(),n.label=4;case 4:i=o,n.label=5;case 5:return(e=i)&&(u=document.createElement("style"),c=document.createTextNode(e),u.appendChild(c),t.firstChild?t.insertBefore(u,t.firstChild):t.appendChild(u)),[2]}}))}))}function X(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return e=c(t,r),i=e.width,o=e.height,[4,L(t,r,!0)];case 1:return[4,Q(u=n.sent(),r)];case 2:return n.sent(),[4,U(u,r)];case 3:return n.sent(),function(t,e){var n=t.style;e.backgroundColor&&(n.backgroundColor=e.backgroundColor),e.width&&(n.width="".concat(e.width,"px")),e.height&&(n.height="".concat(e.height,"px"));var r=e.style;null!=r&&Object.keys(r).forEach((function(t){n[t]=r[t]}))}(u,r),[4,h(u,i,o)];case 4:return[2,n.sent()]}}))}))}function K(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u,s,f,h,d,v;return n(this,(function(n){switch(n.label){case 0:return e=c(t,r),i=e.width,o=e.height,[4,X(t,r)];case 1:return[4,l(n.sent())];case 2:return u=n.sent(),s=document.createElement("canvas"),f=s.getContext("2d"),h=r.pixelRatio||function(){var t,e;try{e=process}catch(t){}var n=e&&e.env?e.env.devicePixelRatio:null;return n&&(t=parseInt(n,10),Number.isNaN(t)&&(t=1)),t||window.devicePixelRatio||1}(),d=r.canvasWidth||i,v=r.canvasHeight||o,s.width=d*h,s.height=v*h,r.skipAutoScale||function(t){(t.width>a||t.height>a)&&(t.width>a&&t.height>a?t.width>t.height?(t.height*=a/t.width,t.width=a):(t.width*=a/t.height,t.height=a):t.width>a?(t.height*=a/t.width,t.width=a):(t.width*=a/t.height,t.height=a))}(s),s.style.width="".concat(d),s.style.height="".concat(v),r.backgroundColor&&(f.fillStyle=r.backgroundColor,f.fillRect(0,0,s.width,s.height)),f.drawImage(u,0,0,s.width,s.height),[2,s]}}))}))}t.getFontEmbedCSS=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){return[2,J(t,r)]}))}))},t.toBlob=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,K(t,r)];case 1:return[4,s(e.sent())];case 2:return[2,e.sent()]}}))}))},t.toCanvas=K,t.toJpeg=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,K(t,r)];case 1:return[2,e.sent().toDataURL("image/jpeg",r.quality||1)]}}))}))},t.toPixelData=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return e=c(t,r),i=e.width,o=e.height,[4,K(t,r)];case 1:return u=n.sent(),[2,u.getContext("2d").getImageData(0,0,i,o).data]}}))}))},t.toPng=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,K(t,r)];case 1:return[2,e.sent().toDataURL()]}}))}))},t.toSvg=X}));
 //# sourceMappingURL=html-to-image.js.map
 </script>
+<script>/* Fusion title template generator.
+ * Measures the rendered overlay (1920x1080 stage) and writes a DaVinci Resolve
+ * Fusion .setting: a MacroOperator whose Inspector exposes every name, number,
+ * attack and image, with the current overlay as the defaults.
+ * Exposes window.TCGFusion = { measure(stage), build(layout, opts) }. */
+(function () {
+  const W = 1920, H = 1080;
+
+  /* ---------- measuring the DOM ---------- */
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1;
+  const cx = canvas.getContext('2d', { willReadFrequently: true });
+  function rgba(css) {
+    if (!css || css === 'transparent') return [0, 0, 0, 0];
+    cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = css; cx.fillRect(0, 0, 1, 1);
+    const d = cx.getImageData(0, 0, 1, 1).data;
+    return [d[0] / 255, d[1] / 255, d[2] / 255, d[3] / 255];
+  }
+  function measure(stage) {
+    const sr = stage.getBoundingClientRect(), k = sr.width / W;
+    const box = el => { const r = el.getBoundingClientRect(); return { x: (r.left - sr.left) / k, y: (r.top - sr.top) / k, w: r.width / k, h: r.height / k }; };
+    const fill = el => rgba(getComputedStyle(el).backgroundColor);
+    const rule = (el, side) => { const cs = getComputedStyle(el), b = box(el), t = parseFloat(cs['border' + side + 'Width']) || 0;
+      return { x: b.x, y: side === 'Top' ? b.y : b.y + b.h - t, w: b.w, h: t, c: rgba(cs['border' + side + 'Color']) }; };
+    const text = el => {
+      const cs = getComputedStyle(el), b = box(el), rg = document.createRange(); rg.selectNodeContents(el);
+      const r = rg.getBoundingClientRect(), t = { x: (r.left - sr.left) / k, y: (r.top - sr.top) / k, w: r.width / k, h: r.height / k };
+      let anchor = 0, ax = t.x + t.w / 2;
+      if (Math.abs(t.x - b.x) < 2 && t.w < b.w - 4) { anchor = -1; ax = t.x; }
+      else if (Math.abs(t.x + t.w - (b.x + b.w)) < 2 && t.w < b.w - 4) { anchor = 1; ax = t.x + t.w; }
+      else if (cs.textAlign === 'right' || cs.justifyContent === 'flex-end') { anchor = 1; ax = t.x + t.w; }
+      else if (t.w >= b.w - 4 && cs.textAlign !== 'center' && getComputedStyle(el).display !== 'grid') { anchor = -1; ax = t.x; }
+      const fam = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim();
+      return { x: ax, y: t.y + t.h / 2, anchor, px: parseFloat(cs.fontSize), fam, wt: +cs.fontWeight, upper: cs.textTransform === 'uppercase',
+        c: rgba(cs.color), text: el.textContent.trim() };
+    };
+    const q = (root, s) => root.querySelector(s), qa = (root, s) => [...root.querySelectorAll(s)];
+    const L = { panels: [] };
+    ['l', 'r'].forEach(side => {
+      const pn = q(stage, '.pn.' + side), pz = q(stage, '.pz.' + side), P = {};
+      P.bg = { ...box(pn), c: fill(pn) };
+      const hd = q(pn, '.hd'), cc = q(hd, '.cc'), sc = q(hd, '.sc');
+      P.hd = { ...box(hd), c: fill(hd) }; P.cc = { ...box(cc), c: fill(cc) };
+      const ccb = box(cc); P.ccBar = { x: ccb.x, y: ccb.y + ccb.h - 4, w: ccb.w, h: 4 };
+      P.sc = { ...box(sc), c: fill(sc) };
+      P.code = text(q(cc, 'b')); P.record = text(q(cc, 'small')); P.name = text(q(hd, '.nm')); P.score = text(sc);
+      const an = q(pn, '.an'); P.aname = text(q(an, 'span')); const tool = q(an, '.tool'); P.atool = tool ? text(tool) : null;
+      const ai = q(pn, '.ai'); P.ai = { ...box(ai), c: fill(ai) };
+      const st = q(ai, '.s'); P.astatus = st ? { ...box(st), c: fill(st), t: text(st) } : null;
+      const ea = q(ai, '.ea'); P.aenergy = ea ? { ...box(ea), c: fill(ea), t: text(ea), first: box(q(ea, '.e')) } : null;
+      const hpw = q(pn, '.hpw:not(.sm)'); P.ahp = { track: { ...box(q(hpw, '.hp')), c: fill(q(hpw, '.hp')) }, text: text(q(hpw, '.hpn')) };
+      P.mvRule = rule(q(pn, '.mv'), 'Top');
+      P.moves = qa(pn, '.mv .mr').slice(0, 2).map(mr => ({ rule: rule(mr, 'Bottom'), cost: { ...box(q(mr, '.cost')), t: text(q(mr, '.cost')) }, name: text(q(mr, '.mn')), dmg: text(q(mr, '.dm')) }));
+      P.bnRule = rule(q(pn, '.bn'), 'Top');
+      P.bench = qa(pn, '.bn .br').map(br => {
+        const bt = q(br, '.bt'), hs = q(br, '.hpw.sm'), e = q(bt, '.ea');
+        return { rule: rule(br, 'Bottom'), bt: { ...box(bt), c: fill(bt) }, name: text(q(br, '.bnm')),
+          energy: e ? { ...box(e), c: fill(e), t: text(e) } : null,
+          moves: qa(br, '.bmr').slice(0, 2).map(m => ({ cost: { ...box(q(m, '.cost')), t: text(q(m, '.cost')) }, name: text(q(m, '.mn')), dmg: text(q(m, '.dm')) })),
+          hp: { track: { ...box(q(hs, '.hp')), c: fill(q(hs, '.hp')) }, text: text(q(hs, '.hpn')) } };
+      });
+      const tu = q(pn, '.tu'); P.tuRule = rule(tu, 'Top'); P.turn = qa(tu, 'span').map(text);
+      P.pz = { ...box(pz), c: fill(pz) }; P.pips = qa(pz, 'i').map(i => ({ ...box(i), on: rgba(getComputedStyle(q(stage, '.pz i.on') || i).backgroundColor), off: rgba(getComputedStyle(i).borderColor) }));
+      L.panels.push(P);
+    });
+    const ttl = q(stage, '.ttl'), rd = q(stage, '.rd'), tm = q(rd, 'span');
+    L.title = { ...box(ttl), c: fill(ttl), t: text(ttl) }; L.round = { ...box(rd), c: fill(rd), t: text(q(rd, 'b')) };
+    L.clock = { ...box(tm), c: fill(tm), t: text(tm) };
+    L.colors = { ink: rgba(getComputedStyle(stage).getPropertyValue('--color-ink')), warn: rgba(getComputedStyle(stage).getPropertyValue('--color-warn')), err: rgba(getComputedStyle(stage).getPropertyValue('--color-error')), muted: rgba(getComputedStyle(stage).getPropertyValue('--color-rule-2')) };
+    return L;
+  }
+
+  /* ---------- writing Lua ---------- */
+  const num = v => { const n = Math.round(v * 1e6) / 1e6; return String(Object.is(n, -0) ? 0 : n); };
+  const str = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, '\\n') + '"';
+  const val = v => typeof v === 'string' ? str(v) : Array.isArray(v) ? '{ ' + v.map(num).join(', ') + ' }' : num(v);
+  const inputs = o => Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => {
+    if (v && v.expr) return `\t\t\t\t\t\t${k} = Input { Expression = ${str(v.expr)}, },`;
+    if (v && v.src) return `\t\t\t\t\t\t${k} = Input { SourceOp = ${str(v.src)}, Source = ${str(v.out || 'Output')}, },`;
+    return `\t\t\t\t\t\t${k} = Input { Value = ${val(v)}, },`;
+  }).join('\n');
+
+  const FONT = (fam, wt) => {
+    const s = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold' }[wt] || 'Regular';
+    return [fam, s];
+  };
+
+  function build(L, opts = {}) {
+    const nodes = [], chain = [], pub = [], ctl = [];
+    let n = 0, row = 0;
+    const pos = () => { n++; return [Math.floor(n / 40) * 110, (n % 40) * 33]; };
+    const cxN = (x) => x / W, cyN = (y) => 1 - y / H;
+    const add = (name, type, ins, extra = '') => { const [px, py] = pos(); nodes.push(`\t\t\t\t${name} = ${type} {\n\t\t\t\t\tNameSet = true,\n\t\t\t\t\tInputs = {\n${inputs(ins)}\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { ${px}, ${py} } },${extra}\n\t\t\t\t},`); };
+    const merge = (fg, o = {}) => chain.push({ fg, ...o });
+    const ctrl = (id, def) => { ctl.push({ id, ...def }); };
+    const expose = (op, src, name, page, extra = {}) => pub.push({ op, src, name, page, ...extra });
+
+    // a solid pixel-sized block; colour may be an array or {r,g,b} expressions
+    const rect = (name, b, c, o = {}) => {
+      const col = Array.isArray(c) ? { TopLeftRed: c[0], TopLeftGreen: c[1], TopLeftBlue: c[2], TopLeftAlpha: c[3] ?? 1 } : c;
+      add(name, 'Background', { UseFrameFormatSettings: 0, Width: o.wExpr ? { expr: o.wExpr } : Math.max(1, Math.round(b.w)), Height: Math.max(1, Math.round(b.h)), ...col });
+      merge(name, { center: o.centerExpr ? { expr: o.centerExpr } : [cxN(b.x + b.w / 2), cyN(b.y + b.h / 2)], px: true, blend: o.blend });
+    };
+    const text = (name, t, o = {}) => {
+      const [font, style] = FONT(t.fam, t.wt);
+      let value = String(o.value ?? t.text); if (t.upper) value = value.toUpperCase();
+      const c = o.color || { Red1: t.c[0], Green1: t.c[1], Blue1: t.c[2] };
+      add(name, 'TextPlus', { GlobalOut: 99999, UseFrameFormatSettings: 1, Width: W, Height: H,
+        StyledText: o.expr ? { expr: o.expr } : value, Font: font, Style: style,
+        Size: { expr: `${num(t.px / W)}*Ctl.TextScale` }, Center: [cxN(t.x), cyN(t.y)],
+        HorizontalLeftCenterRight: t.anchor, VerticalTopCenterBottom: 0, HorizontalJustificationNew: 3, VerticalJustificationNew: 3, ...c });
+      merge(name, { blend: o.blend });
+      if (o.label) expose(name, 'StyledText', o.label, o.page);
+    };
+    const hpBar = (id, tr, txt, hpC, maxC, page, label, defs, blend) => {
+      ctrl(hpC, { name: label + ' HP', type: 'slider', def: defs.hp, max: 340, int: true, page });
+      ctrl(maxC, { name: label + ' max HP', type: 'slider', def: defs.max, max: 340, int: true, page });
+      rect(id + 'Track', tr, tr.c, { blend });
+      const r = `min(1, max(0, Ctl.${hpC}/max(1, Ctl.${maxC})))`, K = L.colors;
+      const ce = (i) => `iif(${r} > 0.5, ${num(K.ink[i])}, iif(${r} > 0.25, ${num(K.warn[i])}, ${num(K.err[i])}))`;
+      rect(id + 'Fill', tr, { TopLeftRed: { expr: ce(0) }, TopLeftGreen: { expr: ce(1) }, TopLeftBlue: { expr: ce(2) }, TopLeftAlpha: 1 },
+        { wExpr: `max(1, floor(${num(tr.w)}*${r}))`, centerExpr: `Point((${num(tr.x)} + ${id}Fill.Width/2)/${W}, ${num(cyN(tr.y + tr.h / 2))})`, blend: `${blend || 1}*iif(Ctl.${hpC} > 0, 1, 0)` });
+      text(id + 'Text', txt, { expr: `Text(floor(Ctl.${hpC}).."/"..floor(Ctl.${maxC}))` , blend });
+    };
+    const image = (id, b, page, label, blend) => {
+      // canvas the size of the box; the picked clip is centred, cover-fitted and cropped by the canvas
+      add(id + 'Box', 'Background', { UseFrameFormatSettings: 0, Width: Math.round(b.w), Height: Math.round(b.h), TopLeftRed: b.c[0], TopLeftGreen: b.c[1], TopLeftBlue: b.c[2], TopLeftAlpha: 1 });
+      add(id + 'Clip', 'MediaIn', { GlobalOut: 99999 });
+      ctrl(id + 'Zoom', { name: label + ' image zoom', type: 'slider', def: 1, min: 0.2, max: 4, page });
+      ctrl(id + 'OffY', { name: label + ' image shift up/down', type: 'slider', def: 0, min: -0.5, max: 0.5, page });
+      add(id + 'Fit', 'Merge', { Background: { src: id + 'Box' }, Foreground: { src: id + 'Clip' },
+        Center: { expr: `Point(0.5, 0.5 + Ctl.${id}OffY)` }, PerformDepthMerge: 0,
+        Size: { expr: `:local o = ${id}Clip.Output[0]\nif o == nil or o.Width == nil or o.Width == 0 then return Ctl.${id}Zoom end\nreturn Ctl.${id}Zoom*math.max(${Math.round(b.w)}/o.Width, ${Math.round(b.h)}/o.Height)` } });
+      merge(id + 'Fit', { center: [cxN(b.x + b.w / 2), cyN(b.y + b.h / 2)], px: true, blend });
+      expose(id + 'Clip', 'ClipName', label + ' image (Media Pool clip)', page, { DefaultText: '' });
+    };
+
+    ctrl('TextScale', { name: 'Text size', type: 'slider', def: 1, min: 0.5, max: 1.5, page: 'Match' });
+    ctrl('PxScale', { name: 'PxScale', hidden: true, expr: `comp:GetPrefs("Comp.FrameFormat.Width")/${W}` });
+    add('Base', 'Background', { GlobalOut: 99999, UseFrameFormatSettings: 1, Width: W, Height: H, TopLeftAlpha: 0 });
+
+    L.panels.forEach((P, i) => {
+      const p = 'P' + (i + 1), page = 'Player ' + (i + 1), st = opts.players?.[i] || {};
+      rect(p + 'Bg', P.bg, P.bg.c); rect(p + 'Hd', P.hd, P.hd.c); rect(p + 'Cc', P.cc, P.cc.c);
+      const ac = st.accent || [0.8, 0.3, 0.2];
+      ctrl(p + 'Accent', { name: 'Player colour', type: 'color', def: ac, page });
+      rect(p + 'CcBar', P.ccBar, { TopLeftRed: { expr: `Ctl.${p}AccentRed` }, TopLeftGreen: { expr: `Ctl.${p}AccentGreen` }, TopLeftBlue: { expr: `Ctl.${p}AccentBlue` }, TopLeftAlpha: 1 });
+      rect(p + 'Sc', P.sc, P.sc.c);
+      text(p + 'Name', P.name, { label: 'Name', page }); text(p + 'Code', P.code, { label: 'Country code', page });
+      text(p + 'Record', P.record, { label: 'Record', page }); text(p + 'Score', P.score, { label: 'Games won', page });
+      ctrl(p + 'Prizes', { name: 'Prizes left', type: 'slider', def: st.prizes ?? 6, max: 6, int: true, page });
+      ['Energy', 'Supporter', 'Retreat'].forEach((t, j) => ctrl(p + t, { name: t + ' used this turn', type: 'check', def: st.used?.[j] ? 1 : 0, page }));
+      // active
+      text(p + 'AName', P.aname, { label: 'Active Pokémon', page });
+      if (P.atool) { ctrl(p + 'ATool', { name: 'Show tool', type: 'check', def: st.tool ? 1 : 0, page }); text(p + 'AToolT', P.atool, { label: 'Tool', page, blend: `Ctl.${p}ATool`, value: st.tool || P.atool.text }); }
+      image(p + 'A', P.ai, page, 'Active');
+      if (P.astatus) { ctrl(p + 'AStatus', { name: 'Show status', type: 'check', def: st.status ? 1 : 0, page });
+        rect(p + 'AStBg', P.astatus, P.astatus.c, { blend: `Ctl.${p}AStatus` }); text(p + 'AStT', P.astatus.t, { label: 'Status', page, blend: `Ctl.${p}AStatus`, value: st.status || P.astatus.t.text }); }
+      if (P.aenergy) { const e = P.aenergy; rect(p + 'AEnBg', e, e.c);
+        text(p + 'AEnT', { ...e.t, x: e.x + 8, anchor: -1 }, { label: 'Attached energy', page, value: st.energy ?? e.t.text }); }
+      hpBar(p + 'AHp', P.ahp.track, P.ahp.text, p + 'AHP', p + 'AMax', page, 'Active', { hp: st.hp ?? 60, max: st.max ?? 60 });
+      rect(p + 'MvRule', P.mvRule, P.mvRule.c);
+      P.moves.forEach((m, j) => {
+        const id = `${p}AM${j + 1}`, blend = j ? `Ctl.${p}AMove2` : undefined;
+        if (j) ctrl(p + 'AMove2', { name: 'Show attack 2', type: 'check', def: st.moves2 ? 1 : 0, page });
+        rect(id + 'Rule', m.rule, m.rule.c, { blend });
+        text(id + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, { label: `Attack ${j + 1} cost`, page, blend, value: st.moves?.[j]?.cost ?? m.cost.t.text });
+        text(id + 'Name', m.name, { label: `Attack ${j + 1}`, page, blend });
+        text(id + 'Dmg', m.dmg, { label: `Attack ${j + 1} damage`, page, blend });
+      });
+      rect(p + 'BnRule', P.bnRule, P.bnRule.c);
+      P.bench.forEach((B, b) => {
+        const id = `${p}B${b + 1}`, lab = `Bench ${b + 1}`, show = `Ctl.${id}On`, bs = st.bench?.[b] || {};
+        ctrl(id + 'On', { name: `Show bench ${b + 1}`, type: 'check', def: bs.on ? 1 : 0, page });
+        rect(id + 'Rule', B.rule, B.rule.c);
+        image(id, B.bt, page, lab, show);
+        if (B.energy) { rect(id + 'EnBg', B.energy, B.energy.c, { blend: show }); text(id + 'EnT', { ...B.energy.t, x: B.energy.x + 4, anchor: -1 }, { label: lab + ' energy', page, blend: show, value: bs.energy ?? B.energy.t.text }); }
+        text(id + 'Name', B.name, { label: lab, page, blend: show, value: bs.name });
+        B.moves.forEach((m, j) => {
+          const mid = `${id}M${j + 1}`, bl = j ? `${show}*Ctl.${id}Move2` : show;
+          if (j) ctrl(id + 'Move2', { name: `${lab}: show attack 2`, type: 'check', def: bs.moves2 ? 1 : 0, page });
+          text(mid + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, { label: `${lab} attack ${j + 1} cost`, page, blend: bl, value: bs.moves?.[j]?.cost ?? m.cost.t.text });
+          text(mid + 'Name', m.name, { label: `${lab} attack ${j + 1}`, page, blend: bl, value: bs.moves?.[j]?.name });
+          text(mid + 'Dmg', m.dmg, { label: `${lab} attack ${j + 1} damage`, page, blend: bl, value: bs.moves?.[j]?.dmg });
+        });
+        hpBar(id + 'Hp', B.hp.track, B.hp.text, id + 'HP', id + 'Max', page, lab, { hp: bs.hp ?? 60, max: bs.max ?? 60 }, show);
+      });
+      rect(p + 'TuRule', P.tuRule, P.tuRule.c);
+      P.turn.forEach((t, j) => { const k = ['Energy', 'Supporter', 'Retreat'][j], dim = L.colors.muted, on = t.c.slice();
+        const ce = c => `iif(Ctl.${p}${k} == 1, ${num(dim[c])}, ${num(on[c])})`;
+        text(`${p}Turn${k}`, t, { value: k, color: { Red1: { expr: ce(0) }, Green1: { expr: ce(1) }, Blue1: { expr: ce(2) } } }); });
+      rect(p + 'Pz', P.pz, P.pz.c);
+      P.pips.forEach((q, j) => { const ce = c => `iif(Ctl.${p}Prizes > ${j}, ${num(q.on[c])}, ${num(q.off[c])})`;
+        rect(`${p}Pip${j + 1}`, q, { TopLeftRed: { expr: ce(0) }, TopLeftGreen: { expr: ce(1) }, TopLeftBlue: { expr: ce(2) }, TopLeftAlpha: 1 }); });
+    });
+
+    const g = opts.match || {};
+    rect('TitleBg', L.title, L.title.c); text('TitleT', L.title.t, { label: 'Event title', page: 'Match', value: g.title });
+    rect('RoundBg', L.round, L.round.c); text('RoundT', L.round.t, { label: 'Round', page: 'Match', value: g.round });
+    rect('ClockBg', L.clock, L.clock.c);
+    ctrl('ClockStart', { name: 'Clock start (seconds)', type: 'slider', def: g.clockStart ?? 1500, max: 3600, int: true, page: 'Match' });
+    ctrl('ClockDir', { name: 'Clock direction', type: 'combo', def: g.clockUp ? 1 : 0, items: ['Count down', 'Count up'], page: 'Match' });
+    text('ClockT', L.clock.t, { expr: ':local fps = comp:GetPrefs("Comp.FrameFormat.Rate")\nif fps == nil or fps <= 0 then fps = 25 end\nlocal t = math.floor((time - comp.RenderStart)/fps)\nlocal s = Ctl.ClockStart - t\nif Ctl.ClockDir == 1 then s = Ctl.ClockStart + t end\nif s < 0 then s = 0 end\nreturn Text(string.format("%d:%02d", math.floor(s/60), s % 60))' });
+
+    /* the Ctl node holds every number control */
+    const ctlIns = {}; ctl.forEach(c => {
+      if (c.type === 'color') { ctlIns[c.id + 'Red'] = c.def[0]; ctlIns[c.id + 'Green'] = c.def[1]; ctlIns[c.id + 'Blue'] = c.def[2]; }
+      else if (c.expr) ctlIns[c.id] = { expr: c.expr }; else ctlIns[c.id] = c.def;
+    });
+    let grp = 10;
+    const uc = ctl.map(c => {
+      const page = `ICS_ControlPage = ${str(c.page || 'Match')}`;
+      if (c.hidden) return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "SliderControl", IC_Visible = false, ${page}, },`;
+      if (c.type === 'check') return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "CheckboxControl", INP_Default = ${c.def}, INP_Integer = true, CBC_TriState = false, ${page}, },`;
+      if (c.type === 'combo') return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "ComboControl", INP_Default = ${c.def}, INP_Integer = true, ${page}, CC_LabelPosition = "Horizontal", ${c.items.map(s => `{ CCS_AddString = ${str(s)} }`).join(', ')}, },`;
+      if (c.type === 'color') { c.grp = ++grp; return ['Red', 'Green', 'Blue'].map((ch, k) => `\t\t\t\t\t\t${c.id}${ch} = { LINKS_Name = ${str(k ? ch : c.name)}, LINKID_DataType = "Number", INPID_InputControl = "ColorControl", INP_Default = ${num(c.def[k])}, INP_MinScale = 0, INP_MaxScale = 1, IC_ControlGroup = ${c.grp}, IC_ControlID = ${k}, ${page}, },`).join('\n'); }
+      return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = ${num(c.def)}, INP_MinScale = ${num(c.min ?? 0)}, INP_MaxScale = ${num(c.max ?? 1)}, INP_MinAllowed = ${num(c.min ?? 0)},${c.int ? ' INP_Integer = true,' : ''} ${page}, },`;
+    }).join('\n');
+    nodes.unshift(`\t\t\t\tCtl = Background {\n\t\t\t\t\tNameSet = true,\n\t\t\t\t\tInputs = {\n${inputs({ UseFrameFormatSettings: 0, Width: 4, Height: 4, TopLeftAlpha: 0, ...ctlIns })}\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { -220, 0 } },\n\t\t\t\t\tUserControls = ordered() {\n${uc}\n\t\t\t\t\t},\n\t\t\t\t},`);
+
+    /* merge chain, bottom to top */
+    let prev = 'Base';
+    chain.forEach((m, k) => {
+      const name = 'Mx' + (k + 1);
+      add(name, 'Merge', { Background: { src: prev }, Foreground: { src: m.fg }, PerformDepthMerge: 0,
+        Center: m.center ? (m.center.expr ? m.center : m.center) : undefined,
+        Size: m.px ? { expr: 'Ctl.PxScale' } : undefined,
+        Blend: m.blend ? { expr: `min(1, max(0, ${m.blend}))` } : undefined });
+      prev = name;
+    });
+
+    /* Inspector: Match page first, then each player; numbers from Ctl interleaved by page */
+    const pages = ['Match', 'Player 1', 'Player 2'];
+    const items = [];
+    pages.forEach(pg => {
+      pub.filter(x => x.page === pg).forEach(x => items.push(x));
+      ctl.filter(c => !c.hidden && (c.page || 'Match') === pg).forEach(c => {
+        if (c.type === 'color') ['Red', 'Green', 'Blue'].forEach((ch, k) => items.push({ op: 'Ctl', src: c.id + ch, name: k ? undefined : c.name, page: pg, ControlGroup: c.grp, Default: c.def[k] }));
+        else items.push({ op: 'Ctl', src: c.id, name: c.name, page: pg, Default: c.def });
+      });
+    });
+    const insts = items.map((x, k) => {
+      const parts = [`SourceOp = ${str(x.op)}`, `Source = ${str(x.src)}`];
+      if (x.name) parts.push(`Name = ${str(x.name)}`);
+      parts.push(`Page = ${str(x.page)}`);
+      if (x.ControlGroup) parts.push(`ControlGroup = ${x.ControlGroup}`);
+      if (x.Default !== undefined) parts.push(`Default = ${num(x.Default)}`);
+      if (x.DefaultText !== undefined) parts.push(`DefaultText = ${str(x.DefaultText)}`);
+      return `\t\t\t\tInput${k + 1} = InstanceInput { ${parts.join(', ')}, },`;
+    }).join('\n');
+
+    const macro = opts.name || 'TCGOverlay';
+    return `{\n\tTools = ordered() {\n\t\t${macro} = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tNameSet = true,\n\t\t\tCustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },\n\t\t\tInputs = ordered() {\n${insts}\n\t\t\t},\n\t\t\tOutputs = {\n\t\t\t\tMainOutput1 = InstanceOutput { SourceOp = ${str(prev)}, Source = "Output", },\n\t\t\t},\n\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n${nodes.join('\n')}\n\t\t\t},\n\t\t},\n\t},\n\tActiveTool = ${str(macro)}\n}\n`;
+  }
+  window.TCGFusion = { measure, build };
+})();
+</script>
 <script>
 {
 const KEY='tcgov.state', SKEY='tcgov.snaps', IKEY='tcgov.img.';
@@ -269,6 +525,8 @@ function playerEd(i){const P=S.p[i],k='p.'+i;
 function matchEd(){return `<h2 class="disp">Match</h2>${inp('title','Event / match title')}<div class="g" style="margin-top:8px">${inp('round','Round label')}${inp('timer','Timer (mm:ss)')}</div>
  <div class="row"><button class="btn sm" data-act="tStart">${timerT?'Pause timer':'Start timer'}</button><button class="btn sm" data-act="swap">Swap sides</button></div>
  <h2 class="disp">Centre area</h2><div class="g"><label class="f">Behind overlay<select data-k="bg" data-rr><option value="check" ${S.bg==='check'?'selected':''}>Checkerboard (editing only)</option><option value="transparent" ${S.bg==='transparent'?'selected':''}>Transparent</option><option value="green" ${S.bg==='green'?'selected':''}>Green screen</option></select></label><label class="f">Video placement<select data-k="fit"><option value="center" ${S.fit==='center'?'selected':''}>Fill centre</option><option value="full" ${S.fit==='full'?'selected':''}>Full frame behind panels</option></select></label></div>
+ <h2 class="disp">Resolve template</h2><p class="hint">A Fusion title for DaVinci Resolve with everything on this overlay editable in the Inspector, starting from what you see now. Install it as the README in the repo\u2019s resolve folder says.</p>
+ <div class="row"><button class="btn sm pri" data-act="fusionDl">Download template</button><button class="btn sm" data-act="fusionCopy">Copy template text</button></div>
  <h2 class="disp">Resolve clock</h2><p class="hint">Leave the clock blank in the PNG, then put a Fusion Text+ with this expression over the lime box so it ticks in your edit. Font: JetBrains Mono Bold (in the repo's resolve folder).</p>
  <label class="chk"><input type="checkbox" data-k="blankClock" ${S.blankClock?'checked':''}>Leave clock blank in PNG export</label>
  <div class="g"><label class="f">Timeline frame rate<select data-k="fps" data-rr>${['23.976','24','25','29.97','30','50','59.94','60'].map(f=>`<option ${String(S.fps||25)===f?'selected':''}>${f}</option>`).join('')}</select></label><label class="f">Direction<select data-k="clockDir" data-rr><option value="down" ${S.clockDir!=='up'?'selected':''}>Count down</option><option value="up" ${S.clockDir==='up'?'selected':''}>Count up</option></select></label></div>
@@ -320,6 +578,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   snPng:()=>{S=clone(SN[i].state);renderAll();exportPng(SN[i].name)},
   libDel:()=>{delete LIB[b.dataset.key];ls.set(LKEY,JSON.stringify(LIB));renderDrawer();gc()},
   snDel:()=>{SN.splice(i,1);ls.set(SKEY,JSON.stringify(SN));renderDrawer();gc()},
+  fusionDl:()=>fusionExport(true), fusionCopy:()=>fusionExport(false),
   copyExpr:()=>{const ta=$('rexpr');navigator.clipboard?.writeText(ta.value).then(()=>toast('Expression copied'),()=>{ta.select();toast('Copy blocked; the expression is selected, press Ctrl+C')})},
   copyJson:()=>{navigator.clipboard?.writeText(JSON.stringify(S,null,1)).then(()=>toast('State copied'),()=>{$('json').value=JSON.stringify(S,null,1);toast('Copy blocked; JSON placed in the box')})},
   importJson:()=>{try{const v=JSON.parse($('json').value);if(!v.p||v.p.length!==2)throw 0;S=v;renderAll();toast('Imported')}catch(err){toast('That JSON isn’t an overlay state.')}},
@@ -364,6 +623,20 @@ async function exportPng(name){if(!window.htmlToImage){toast('Export library fai
   $('md').classList.add('on')}
  catch(err){console.error(err);toast('Export failed: an image from a URL may block it. Upload the image instead.')}
  finally{if(tm)tm.textContent=tOld}}
+function fusionSetting(){
+ const real=clone(S),pad=m=>{if(!m.name)m.name='Pokémon';if(m.moves.length<2)while(m.moves.length<2)m.moves.push(atk('Attack',['C'],'10'));if(!m.status.length)m.status=['Poisoned'];if(!m.tool)m.tool='Tool';if(!m.energy.length)m.energy=['C'];return m};
+ const opts={match:{title:S.title,round:S.round,clockStart:toSec(S.timer),clockUp:S.clockDir==='up'},players:S.p.map(P=>{const A=P.active,hx=P.accent.replace('#','');
+  const mv=m=>m?{cost:m.kind==='ability'?'Ability':m.cost.join(' '),name:m.name,dmg:m.dmg}:{};
+  return {accent:[0,2,4].map(i=>parseInt(hx.slice(i,i+2),16)/255),prizes:P.prizes,used:[P.used.energy,P.used.supporter,P.used.retreat],tool:A.tool,status:A.status.join(' / '),energy:A.energy.join(' '),hp:+A.hp,max:+A.maxHp,moves:A.moves.map(mv),moves2:A.moves.length>1,
+   bench:P.bench.map(b=>({on:!!b.name,name:b.name,energy:b.energy.join(' '),hp:+b.hp,max:+b.maxHp,moves:b.moves.map(mv),moves2:b.moves.length>1}))}})};
+ S.p.forEach(P=>{pad(P.active);P.bench=P.bench.map(pad)});
+ renderStage();let out;try{out=TCGFusion.build(TCGFusion.measure(stage),opts)}finally{S=real;renderStage()}return out}
+async function fusionExport(download){let txt;try{txt=fusionSetting()}catch(e){console.error(e);toast('Couldn’t build the template.');return}
+ if(download){const fn='TCG Overlay.setting';
+  if(DL){try{await DL.save({filename:fn,data:txt});toast('Saved '+fn);return}catch(e){if(e?.code==='declined'){toast('Download cancelled');return}}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return}}
+ try{await navigator.clipboard.writeText(txt);toast(download?'This preview can’t save .setting files, so the template was copied. Paste it into a file named TCG Overlay.setting.':'Template copied')}catch(e){$('json')&&($('json').value=txt);toast('Copy blocked here. Open the overlay from your own site to download it.')}}
+window.__fusionSetting=fusionSetting;
 async function dlPng(){const blob=await (await fetch(lastPng)).blob();
  if(DL){try{await DL.save({filename:lastFn,data:blob});toast('Saved '+lastFn)}catch(e){toast(e?.code==='declined'?'Download cancelled':'Download unavailable here. Right-click the image to save it.')}return}
  const a=document.createElement('a');a.href=lastPng;a.download=lastFn;document.body.appendChild(a);a.click();a.remove()}
