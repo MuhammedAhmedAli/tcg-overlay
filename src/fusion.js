@@ -274,8 +274,8 @@
     rect('RoundBg', L.round, L.round.c); text('RoundT', L.round.t, { label: 'Round', page: 'Match', value: g.round });
     rect('ClockBg', L.clock, L.clock.c);
     ctrl('ClockStart', { name: 'Clock start (seconds)', type: 'slider', def: g.clockStart ?? 1500, max: 3600, int: true, page: 'Match' });
-    ctrl('ClockDir', { name: 'Clock direction', type: 'combo', def: g.clockUp ? 1 : 0, items: ['Count down', 'Count up'], page: 'Match' });
-    text('ClockT', L.clock.t, { expr: ':local fps = comp:GetPrefs("Comp.FrameFormat.Rate")\nif fps == nil or fps <= 0 then fps = 25 end\nlocal t = math.floor((time - comp.RenderStart)/fps)\nlocal s = Ctl.ClockStart - t\nif Ctl.ClockDir == 1 then s = Ctl.ClockStart + t end\nif s < 0 then s = 0 end\nreturn Text(string.format("%d:%02d", math.floor(s/60), s % 60))' });
+    ctrl('ClockDir', { name: 'Clock direction', type: 'combo', def: g.clockDir ?? 0, items: ['Count down', 'Count up', 'Stopped (hold Clock start)'], page: 'Match' });
+    text('ClockT', L.clock.t, { expr: ':local fps = comp:GetPrefs("Comp.FrameFormat.Rate")\nif fps == nil or fps <= 0 then fps = 25 end\nlocal t = math.floor((time - comp.RenderStart)/fps)\nlocal s = Ctl.ClockStart - t\nif Ctl.ClockDir == 1 then s = Ctl.ClockStart + t end\nif Ctl.ClockDir == 2 then s = Ctl.ClockStart end\nif s < 0 then s = 0 end\nreturn Text(string.format("%d:%02d", math.floor(s/60), s % 60))' });
     }
 
     /* the Ctl node holds every number control */
