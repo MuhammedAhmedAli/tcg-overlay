@@ -5,39 +5,56 @@ There are two ways to use the overlay in Resolve:
 - **Fusion title template**, recommended. Everything on the overlay is editable in Resolve's Inspector, and the clock ticks by itself.
 - **PNG plus a clock.** Export a PNG from the web editor and lay a Text+ clock over it. This is described at the end.
 
-## Fusion title template
+## Fusion title templates
 
-`TCG Overlay.setting` is a Fusion title. It starts from the sample match. To start from your own match, open the web editor, go to **Match → Resolve template**, and click **Download template**. That gives you a template whose defaults are everything currently on screen.
+The templates are in `templates/`. There is one all-in-one title, `TCG Overlay (all in one).setting`, and a set of pieces you stack on separate video tracks to build the overlay up. Use one or the other, not both.
+
+They start from the sample match. To start from your own match, open the web editor, go to **Match → Resolve templates**, pick a piece and click **Download piece**, or click **Download all pieces**. The downloaded defaults are everything currently on screen.
+
+### The pieces
+
+Put lower numbers on lower tracks. L is the left player, R the right.
+
+| Piece | What it draws | Changes |
+| --- | --- | --- |
+| **TCG 1 Background L / R** | That side's panel, header band, boxes, divider lines and prize strip. No controls. | Never |
+| **TCG 2 Match** | Event title, round and the ticking clock. | Rarely |
+| **TCG 3 Player L / R** | Name, country code, record, games won and player colour. | Rarely |
+| **TCG 4 Turn L / R** | Prizes left and the Energy, Supporter and Retreat used-this-turn lights. | Every turn |
+| **TCG 5 Active L / R** | Active Pokémon name, HP bar, attached energy, status, tool, two attacks with cost and damage, and a plain image box. | Often |
+| **TCG 6 Active Image L / R** | Just the active Pokémon's picture, from a Media Pool clip, with zoom and up/down shift. | Often |
+| **TCG 7 Bench L / R** | One bench Pokémon: name, energy, HP bar, two attacks. **Bench slot** (1 to 5) moves it to that row. Use one per occupied slot. | Often |
+| **TCG 8 Bench Image L / R** | One bench picture, with its own **Bench slot**. | Often |
+
+Each piece has a single **Controls** page in the Inspector. Because the picture is its own piece, a text piece never shows Media Offline. Only add an image piece once you have picked its clip under **image (Media Pool clip)**.
+
+A typical stack, bottom to top: both backgrounds, Match, both Players, both Turns, both Actives, their images, then one Bench (and Bench Image) per occupied slot. Extend the backgrounds, Match and Players over the whole game. Cut only the Turn, Active and Bench clips where the state changes.
 
 ### Install (once)
 
 1. Install every font in `fonts/` (SIL Open Font License), then restart Resolve.
-2. Copy `TCG Overlay.setting` into Resolve's title templates folder:
+2. Copy the `.setting` files from `templates/` into Resolve's title templates folder:
    - Windows: `%AppData%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Templates\Edit\Titles\`
    - macOS: `~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles/`
    - Linux: `~/.local/share/DaVinciResolve/Fusion/Templates/Edit/Titles/`
-3. Restart Resolve. On the Edit page the template is under **Effects → Titles → Fusion Titles → TCG Overlay**.
+3. Restart Resolve. On the Edit page they are under **Effects → Toolbox → Titles → Fusion Titles**.
 
 ### Use
 
-- Drag **TCG Overlay** onto a track above your footage. The centre is transparent.
-- Select the title and open the Inspector. The controls are grouped into pages:
-  - **Match:** event title, round, clock start in seconds, clock direction, and an overall text size.
-  - **Player 1 and Player 2:** name, country code, record, games won, prizes left, player colour, and the Energy, Supporter and Retreat used-this-turn toggles.
-  - **Active Pokémon and each bench slot:** name, image, image zoom and up/down shift, HP and max HP (the bar and its colour follow), status, tool, attached energy, and attacks with cost and damage.
-  - Tick boxes show or hide each bench slot, the second attack, the status and the tool.
-- **Images:** the template in the repo has no image slots, so it never shows Media Offline. The image boxes are plain panels. For pictures, tick **Include Pokémon image slots** in the web editor before downloading. Then every slot needs a Media Pool clip picked under that slot's **image (Media Pool clip)** control, because an empty slot shows Media Offline. Each picture fills its box, and you can adjust it with zoom and shift.
+- Drag a piece onto a track above your footage, then select it and open the Inspector.
+- **HP:** set HP and max HP. The bar length and colour follow.
 - **Energy and costs** are typed as letters separated by spaces, such as `R P` or `C C C`. They show as letters, not coloured icons.
-- **Clock:** it counts from **Clock start** at the title's first frame, using the timeline frame rate. For a later segment, cut the title and set a new start time on the second piece.
-- **Changing the game state over time:** cut the title where the state changes, such as an attack or a knockout, and edit the values on the new piece. Each piece keeps its own values.
+- **Clock:** it counts from **Clock start** at the Match clip's first frame, using the timeline frame rate. For a later segment, cut the Match clip and set a new start time on the second piece.
+- **Changing the game state over time:** cut the clip where the state changes, such as an attack or a knockout, and edit the values on the new clip. Each clip keeps its own values.
+- **All-in-one title:** the same controls on Match, Player 1 and Player 2 pages, with tick boxes for each bench slot. It has no image slots unless you tick **Image slots in the all-in-one** in the web editor, and then every slot needs a clip or Resolve shows Media Offline.
 
 ### Known limits of this first version
 
 I built this without being able to open Resolve, so check these first:
 
-- **Images:** an empty Media Pool image slot shows Media Offline, which is why images are opt-in.
+- **Images:** an image piece with no clip picked shows Media Offline, so add it only once you have its picture.
 - **Fonts:** if a font shows the wrong weight, set it on the inner Text+ node in the Fusion page. Or tell me which name Resolve lists, and the generator can use it.
-- **Text size:** it's set from the web layout (font size ÷ 1920). If all text is uniformly too big or small, use **Text size** on the Match page.
+- **Text size:** it's set from the web layout (font size ÷ 1920). If all text is uniformly too big or small, use **Text size** in the Inspector.
 - **Timeline size:** it's designed for 1920×1080 timelines. Blocks scale with the timeline width.
 
 ## PNG plus a clock

@@ -271,13 +271,16 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
 
   function build(L, opts = {}) {
     const nodes = [], chain = [], pub = [], ctl = [];
+    // part: 'all' or one stackable piece; side: 0 left, 1 right (per-side pieces)
+    const part = opts.part || 'all', has = (g) => part === 'all' || part === g;
+    const PG = (pg) => part === 'all' ? pg : 'Controls';
     let n = 0, row = 0;
     const pos = () => { n++; return [Math.floor(n / 40) * 110, (n % 40) * 33]; };
     const cxN = (x) => x / W, cyN = (y) => 1 - y / H;
     const add = (name, type, ins, extra = '') => { const [px, py] = pos(); nodes.push(`\t\t\t\t${name} = ${type} {\n\t\t\t\t\tNameSet = true,\n\t\t\t\t\tInputs = {\n${inputs(ins)}\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { ${px}, ${py} } },${extra}\n\t\t\t\t},`); };
     const merge = (fg, o = {}) => chain.push({ fg, ...o });
-    const ctrl = (id, def) => { ctl.push({ id, ...def }); };
-    const expose = (op, src, name, page, extra = {}) => pub.push({ op, src, name, page, ...extra });
+    const ctrl = (id, def) => { ctl.push({ id, ...def, page: def.page && PG(def.page) }); };
+    const expose = (op, src, name, page, extra = {}) => pub.push({ op, src, name, page: PG(page), ...extra });
 
     // a solid pixel-sized block; colour may be an array or {r,g,b} expressions
     const rect = (name, b, c, o = {}) => {
@@ -306,8 +309,8 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
         { wExpr: `max(1, floor(${num(tr.w)}*${r}))`, centerExpr: `Point((${num(tr.x)} + ${id}Fill.Width/2)/${W}, ${num(cyN(tr.y + tr.h / 2))})`, blend: `${blend || 1}*iif(Ctl.${hpC} > 0, 1, 0)` });
       text(id + 'Text', txt, { expr: `Text(floor(Ctl.${hpC}).."/"..floor(Ctl.${maxC}))` , blend });
     };
-    const image = (id, b, page, label, blend) => {
-      if (!opts.images) { rect(id + 'Box', b, b.c, { blend }); return; }
+    const image = (id, b, page, label, blend, force) => {
+      if (!opts.images && !force) { rect(id + 'Box', b, b.c, { blend }); return; }
       // canvas the size of the box; the picked clip is centred, cover-fitted and cropped by the canvas
       add(id + 'Box', 'Background', { UseFrameFormatSettings: 0, Width: Math.round(b.w), Height: Math.round(b.h), TopLeftRed: b.c[0], TopLeftGreen: b.c[1], TopLeftBlue: b.c[2], TopLeftAlpha: 1 });
       add(id + 'Clip', 'MediaIn', { GlobalOut: 99999 });
@@ -320,22 +323,37 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
       expose(id + 'Clip', 'ClipName', label + ' image (Media Pool clip)', page, { DefaultText: '' });
     };
 
-    ctrl('TextScale', { name: 'Text size', type: 'slider', def: 1, min: 0.5, max: 1.5, page: 'Match' });
+    if (part === 'bench' || part === 'benchImage') ctrl('Slot', { name: 'Bench slot', type: 'combo', def: opts.slot ?? 0, items: ['1', '2', '3', '4', '5'], page: 'Match' });
+    if (!['background', 'activeImage', 'benchImage'].includes(part)) ctrl('TextScale', { name: 'Text size', type: 'slider', def: 1, min: 0.5, max: 1.5, page: 'Match' });
     ctrl('PxScale', { name: 'PxScale', hidden: true, expr: `comp:GetPrefs("Comp.FrameFormat.Width")/${W}` });
     add('Base', 'Background', { GlobalOut: 99999, UseFrameFormatSettings: 1, Width: W, Height: H, TopLeftAlpha: 0 });
 
     L.panels.forEach((P, i) => {
+      if (part !== 'all' && opts.side !== undefined && opts.side !== i) return;
       const p = 'P' + (i + 1), page = 'Player ' + (i + 1), st = opts.players?.[i] || {};
-      rect(p + 'Bg', P.bg, P.bg.c); rect(p + 'Hd', P.hd, P.hd.c); rect(p + 'Cc', P.cc, P.cc.c);
-      const ac = st.accent || [0.8, 0.3, 0.2];
-      ctrl(p + 'Accent', { name: 'Player colour', type: 'color', def: ac, page });
-      rect(p + 'CcBar', P.ccBar, { TopLeftRed: { expr: `Ctl.${p}AccentRed` }, TopLeftGreen: { expr: `Ctl.${p}AccentGreen` }, TopLeftBlue: { expr: `Ctl.${p}AccentBlue` }, TopLeftAlpha: 1 });
-      rect(p + 'Sc', P.sc, P.sc.c);
-      text(p + 'Name', P.name, { label: 'Name', page }); text(p + 'Code', P.code, { label: 'Country code', page });
-      text(p + 'Record', P.record, { label: 'Record', page }); text(p + 'Score', P.score, { label: 'Games won', page });
-      ctrl(p + 'Prizes', { name: 'Prizes left', type: 'slider', def: st.prizes ?? 6, max: 6, int: true, page });
-      ['Energy', 'Supporter', 'Retreat'].forEach((t, j) => ctrl(p + t, { name: t + ' used this turn', type: 'check', def: st.used?.[j] ? 1 : 0, page }));
-      // active
+      if (has('background')) {
+        // everything that never changes: panel, header band, boxes and divider rules
+        rect(p + 'Bg', P.bg, P.bg.c); rect(p + 'Hd', P.hd, P.hd.c); rect(p + 'Cc', P.cc, P.cc.c); rect(p + 'Sc', P.sc, P.sc.c);
+        if (part === 'background') {
+          rect(p + 'MvRule', P.mvRule, P.mvRule.c); rect(p + 'BnRule', P.bnRule, P.bnRule.c);
+          P.bench.forEach((B, b) => rect(`${p}B${b + 1}Rule`, B.rule, B.rule.c));
+          rect(p + 'TuRule', P.tuRule, P.tuRule.c); rect(p + 'Pz', P.pz, P.pz.c);
+        }
+      }
+      if (has('player')) {
+        const ac = st.accent || [0.8, 0.3, 0.2];
+        ctrl(p + 'Accent', { name: 'Player colour', type: 'color', def: ac, page });
+        rect(p + 'CcBar', P.ccBar, { TopLeftRed: { expr: `Ctl.${p}AccentRed` }, TopLeftGreen: { expr: `Ctl.${p}AccentGreen` }, TopLeftBlue: { expr: `Ctl.${p}AccentBlue` }, TopLeftAlpha: 1 });
+        text(p + 'Name', P.name, { label: 'Name', page }); text(p + 'Code', P.code, { label: 'Country code', page });
+        text(p + 'Record', P.record, { label: 'Record', page }); text(p + 'Score', P.score, { label: 'Games won', page });
+      }
+      if (has('turn')) {
+        ctrl(p + 'Prizes', { name: 'Prizes left', type: 'slider', def: st.prizes ?? 6, max: 6, int: true, page });
+        ['Energy', 'Supporter', 'Retreat'].forEach((t, j) => ctrl(p + t, { name: t + ' used this turn', type: 'check', def: st.used?.[j] ? 1 : 0, page }));
+      }
+      if (part === 'activeImage') image(p + 'A', P.ai, page, 'Active', undefined, true);
+      if (part === 'benchImage') image(p + 'B', P.bench[0].bt, page, 'Bench', undefined, true);
+      if (has('active')) {
       text(p + 'AName', P.aname, { label: 'Active Pokémon', page });
       if (P.atool) { ctrl(p + 'ATool', { name: 'Show tool', type: 'check', def: st.tool ? 1 : 0, page }); text(p + 'AToolT', P.atool, { label: 'Tool', page, blend: `Ctl.${p}ATool`, value: st.tool || P.atool.text }); }
       image(p + 'A', P.ai, page, 'Active');
@@ -344,7 +362,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
       if (P.aenergy) { const e = P.aenergy; rect(p + 'AEnBg', e, e.c);
         text(p + 'AEnT', { ...e.t, x: e.x + 8, anchor: -1 }, { label: 'Attached energy', page, value: st.energy ?? e.t.text }); }
       hpBar(p + 'AHp', P.ahp.track, P.ahp.text, p + 'AHP', p + 'AMax', page, 'Active', { hp: st.hp ?? 60, max: st.max ?? 60 });
-      rect(p + 'MvRule', P.mvRule, P.mvRule.c);
+      if (part === 'all') rect(p + 'MvRule', P.mvRule, P.mvRule.c);
       P.moves.forEach((m, j) => {
         const id = `${p}AM${j + 1}`, blend = j ? `Ctl.${p}AMove2` : undefined;
         if (j) ctrl(p + 'AMove2', { name: 'Show attack 2', type: 'check', def: st.moves2 ? 1 : 0, page });
@@ -353,11 +371,16 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
         text(id + 'Name', m.name, { label: `Attack ${j + 1}`, page, blend });
         text(id + 'Dmg', m.dmg, { label: `Attack ${j + 1} damage`, page, blend });
       });
-      rect(p + 'BnRule', P.bnRule, P.bnRule.c);
-      P.bench.forEach((B, b) => {
-        const id = `${p}B${b + 1}`, lab = `Bench ${b + 1}`, show = `Ctl.${id}On`, bs = st.bench?.[b] || {};
-        ctrl(id + 'On', { name: `Show bench ${b + 1}`, type: 'check', def: bs.on ? 1 : 0, page });
-        rect(id + 'Rule', B.rule, B.rule.c);
+      }
+      if (part === 'all') rect(p + 'BnRule', P.bnRule, P.bnRule.c);
+      if (has('bench')) P.bench.forEach((B, b) => {
+        // the bench piece is one slot drawn in row 1; a Transform moves it to the chosen row
+        const one = part === 'bench';
+        if (one && b > 0) return;
+        const bi = one ? (opts.slot ?? 0) : b;
+        const id = one ? `${p}B` : `${p}B${b + 1}`, lab = one ? 'Bench' : `Bench ${b + 1}`, bs = st.bench?.[bi] || {};
+        const show = one ? undefined : `Ctl.${id}On`;
+        if (!one) { ctrl(id + 'On', { name: `Show bench ${b + 1}`, type: 'check', def: bs.on ? 1 : 0, page }); rect(id + 'Rule', B.rule, B.rule.c); }
         image(id, B.bt, page, lab, show);
         if (B.energy) { rect(id + 'EnBg', B.energy, B.energy.c, { blend: show }); text(id + 'EnT', { ...B.energy.t, x: B.energy.x + 4, anchor: -1 }, { label: lab + ' energy', page, blend: show, value: bs.energy ?? B.energy.t.text }); }
         text(id + 'Name', B.name, { label: lab, page, blend: show, value: bs.name });
@@ -370,22 +393,24 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
         });
         hpBar(id + 'Hp', B.hp.track, B.hp.text, id + 'HP', id + 'Max', page, lab, { hp: bs.hp ?? 60, max: bs.max ?? 60 }, show);
       });
-      rect(p + 'TuRule', P.tuRule, P.tuRule.c);
-      P.turn.forEach((t, j) => { const k = ['Energy', 'Supporter', 'Retreat'][j], dim = L.colors.muted, on = t.c.slice();
+      if (part === 'all') rect(p + 'TuRule', P.tuRule, P.tuRule.c);
+      if (has('turn')) P.turn.forEach((t, j) => { const k = ['Energy', 'Supporter', 'Retreat'][j], dim = L.colors.muted, on = t.c.slice();
         const ce = c => `iif(Ctl.${p}${k} == 1, ${num(dim[c])}, ${num(on[c])})`;
         text(`${p}Turn${k}`, t, { value: k, color: { Red1: { expr: ce(0) }, Green1: { expr: ce(1) }, Blue1: { expr: ce(2) } } }); });
-      rect(p + 'Pz', P.pz, P.pz.c);
-      P.pips.forEach((q, j) => { const ce = c => `iif(Ctl.${p}Prizes > ${j}, ${num(q.on[c])}, ${num(q.off[c])})`;
+      if (part === 'all') rect(p + 'Pz', P.pz, P.pz.c);
+      if (has('turn')) P.pips.forEach((q, j) => { const ce = c => `iif(Ctl.${p}Prizes > ${j}, ${num(q.on[c])}, ${num(q.off[c])})`;
         rect(`${p}Pip${j + 1}`, q, { TopLeftRed: { expr: ce(0) }, TopLeftGreen: { expr: ce(1) }, TopLeftBlue: { expr: ce(2) }, TopLeftAlpha: 1 }); });
     });
 
     const g = opts.match || {};
+    if (has('match')) {
     rect('TitleBg', L.title, L.title.c); text('TitleT', L.title.t, { label: 'Event title', page: 'Match', value: g.title });
     rect('RoundBg', L.round, L.round.c); text('RoundT', L.round.t, { label: 'Round', page: 'Match', value: g.round });
     rect('ClockBg', L.clock, L.clock.c);
     ctrl('ClockStart', { name: 'Clock start (seconds)', type: 'slider', def: g.clockStart ?? 1500, max: 3600, int: true, page: 'Match' });
     ctrl('ClockDir', { name: 'Clock direction', type: 'combo', def: g.clockUp ? 1 : 0, items: ['Count down', 'Count up'], page: 'Match' });
     text('ClockT', L.clock.t, { expr: ':local fps = comp:GetPrefs("Comp.FrameFormat.Rate")\nif fps == nil or fps <= 0 then fps = 25 end\nlocal t = math.floor((time - comp.RenderStart)/fps)\nlocal s = Ctl.ClockStart - t\nif Ctl.ClockDir == 1 then s = Ctl.ClockStart + t end\nif s < 0 then s = 0 end\nreturn Text(string.format("%d:%02d", math.floor(s/60), s % 60))' });
+    }
 
     /* the Ctl node holds every number control */
     const ctlIns = {}; ctl.forEach(c => {
@@ -394,7 +419,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
     });
     let grp = 10;
     const uc = ctl.map(c => {
-      const page = `ICS_ControlPage = ${str(c.page || 'Match')}`;
+      const page = `ICS_ControlPage = ${str(c.page || PG('Match'))}`;
       if (c.hidden) return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "SliderControl", IC_Visible = false, ${page}, },`;
       if (c.type === 'check') return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "CheckboxControl", INP_Default = ${c.def}, INP_Integer = true, CBC_TriState = false, ${page}, },`;
       if (c.type === 'combo') return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "ComboControl", INP_Default = ${c.def}, INP_Integer = true, ${page}, CC_LabelPosition = "Horizontal", ${c.items.map(s => `{ CCS_AddString = ${str(s)} }`).join(', ')}, },`;
@@ -413,13 +438,18 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
         Blend: m.blend ? { expr: `min(1, max(0, ${m.blend}))` } : undefined });
       prev = name;
     });
+    if (part === 'bench' || part === 'benchImage') {
+      const P0 = L.panels[opts.side ?? 0], pitch = P0.bench[1].rule.y - P0.bench[0].rule.y;
+      add('SlotMove', 'Transform', { Input: { src: prev }, Center: { expr: `Point(0.5, 0.5 - Ctl.Slot*${num(pitch / H)})` } });
+      prev = 'SlotMove';
+    }
 
     /* Inspector: Match page first, then each player; numbers from Ctl interleaved by page */
-    const pages = ['Match', 'Player 1', 'Player 2'];
+    const pages = part === 'all' ? ['Match', 'Player 1', 'Player 2'] : ['Controls'];
     const items = [];
     pages.forEach(pg => {
       pub.filter(x => x.page === pg).forEach(x => items.push(x));
-      ctl.filter(c => !c.hidden && (c.page || 'Match') === pg).forEach(c => {
+      ctl.filter(c => !c.hidden && (c.page || PG('Match')) === pg).forEach(c => {
         if (c.type === 'color') ['Red', 'Green', 'Blue'].forEach((ch, k) => items.push({ op: 'Ctl', src: c.id + ch, name: k ? undefined : c.name, page: pg, ControlGroup: c.grp, Default: c.def[k] }));
         else items.push({ op: 'Ctl', src: c.id, name: c.name, page: pg, Default: c.def });
       });
@@ -437,7 +467,11 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
     const macro = opts.name || 'TCGOverlay';
     return `{\n\tTools = ordered() {\n\t\t${macro} = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tNameSet = true,\n\t\t\tCustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },\n\t\t\tInputs = ordered() {\n${insts}\n\t\t\t},\n\t\t\tOutputs = {\n\t\t\t\tMainOutput1 = InstanceOutput { SourceOp = ${str(prev)}, Source = "Output", },\n\t\t\t},\n\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n${nodes.join('\n')}\n\t\t\t},\n\t\t},\n\t},\n\tActiveTool = ${str(macro)}\n}\n`;
   }
-  window.TCGFusion = { measure, build };
+  /* the stackable pieces, bottom track first */
+  const PARTS = [{ file: 'TCG Overlay (all in one)', part: 'all' }];
+  [['background', '1 Background'], ['match', '2 Match'], ['player', '3 Player'], ['turn', '4 Turn'], ['active', '5 Active'], ['activeImage', '6 Active Image'], ['bench', '7 Bench'], ['benchImage', '8 Bench Image']]
+    .forEach(([part, nm]) => { if (part === 'match') PARTS.push({ file: 'TCG ' + nm, part }); else [0, 1].forEach(side => PARTS.push({ file: `TCG ${nm} ${side ? 'R' : 'L'}`, part, side })); });
+  window.TCGFusion = { measure, build, PARTS };
 })();
 </script>
 <script>
@@ -526,9 +560,10 @@ function playerEd(i){const P=S.p[i],k='p.'+i;
 function matchEd(){return `<h2 class="disp">Match</h2>${inp('title','Event / match title')}<div class="g" style="margin-top:8px">${inp('round','Round label')}${inp('timer','Timer (mm:ss)')}</div>
  <div class="row"><button class="btn sm" data-act="tStart">${timerT?'Pause timer':'Start timer'}</button><button class="btn sm" data-act="swap">Swap sides</button></div>
  <h2 class="disp">Centre area</h2><div class="g"><label class="f">Behind overlay<select data-k="bg" data-rr><option value="check" ${S.bg==='check'?'selected':''}>Checkerboard (editing only)</option><option value="transparent" ${S.bg==='transparent'?'selected':''}>Transparent</option><option value="green" ${S.bg==='green'?'selected':''}>Green screen</option></select></label><label class="f">Video placement<select data-k="fit"><option value="center" ${S.fit==='center'?'selected':''}>Fill centre</option><option value="full" ${S.fit==='full'?'selected':''}>Full frame behind panels</option></select></label></div>
- <h2 class="disp">Resolve template</h2><p class="hint">A Fusion title for DaVinci Resolve with everything on this overlay editable in the Inspector, starting from what you see now. Install it as the README in the repo\u2019s resolve folder says.</p>
- <label class="chk"><input type="checkbox" id="fxImg">Include Pok\u00e9mon image slots (picked from the Media Pool; every slot needs a picture or Resolve shows Media Offline)</label>
- <div class="row"><button class="btn sm pri" data-act="fusionDl">Download template</button><button class="btn sm" data-act="fusionCopy">Copy template text</button></div>
+ <h2 class="disp">Resolve templates</h2><p class="hint">Fusion titles for DaVinci Resolve, editable in the Inspector and starting from what you see now. Stack the pieces on separate tracks (backgrounds lowest), or use the all-in-one title. Install them as the README in the repo\u2019s resolve folder says.</p>
+ <label class="f">Piece<select id="fxPart">${TCGFusion.PARTS.map((x,i)=>`<option value="${i}" ${i===fxPart?'selected':''}>${h(x.file)}</option>`).join('')}</select></label>
+ <label class="chk"><input type="checkbox" id="fxImg">Image slots in the all-in-one (each needs a clip)</label>
+ <div class="row"><button class="btn sm pri" data-act="fusionDl">Download piece</button><button class="btn sm" data-act="fusionAll">Download all pieces</button><button class="btn sm" data-act="fusionCopy">Copy piece text</button></div>
  <h2 class="disp">Resolve clock</h2><p class="hint">Leave the clock blank in the PNG, then put a Fusion Text+ with this expression over the lime box so it ticks in your edit. Font: JetBrains Mono Bold (in the repo's resolve folder).</p>
  <label class="chk"><input type="checkbox" data-k="blankClock" ${S.blankClock?'checked':''}>Leave clock blank in PNG export</label>
  <div class="g"><label class="f">Timeline frame rate<select data-k="fps" data-rr>${['23.976','24','25','29.97','30','50','59.94','60'].map(f=>`<option ${String(S.fps||25)===f?'selected':''}>${f}</option>`).join('')}</select></label><label class="f">Direction<select data-k="clockDir" data-rr><option value="down" ${S.clockDir!=='up'?'selected':''}>Count down</option><option value="up" ${S.clockDir==='up'?'selected':''}>Count up</option></select></label></div>
@@ -580,7 +615,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   snPng:()=>{S=clone(SN[i].state);renderAll();exportPng(SN[i].name)},
   libDel:()=>{delete LIB[b.dataset.key];ls.set(LKEY,JSON.stringify(LIB));renderDrawer();gc()},
   snDel:()=>{SN.splice(i,1);ls.set(SKEY,JSON.stringify(SN));renderDrawer();gc()},
-  fusionDl:()=>fusionExport(true), fusionCopy:()=>fusionExport(false),
+  fusionDl:()=>fusionExport(true), fusionCopy:()=>fusionExport(false), fusionAll:()=>fusionAll(),
   copyExpr:()=>{const ta=$('rexpr');navigator.clipboard?.writeText(ta.value).then(()=>toast('Expression copied'),()=>{ta.select();toast('Copy blocked; the expression is selected, press Ctrl+C')})},
   copyJson:()=>{navigator.clipboard?.writeText(JSON.stringify(S,null,1)).then(()=>toast('State copied'),()=>{$('json').value=JSON.stringify(S,null,1);toast('Copy blocked; JSON placed in the box')})},
   importJson:()=>{try{const v=JSON.parse($('json').value);if(!v.p||v.p.length!==2)throw 0;S=v;renderAll();toast('Imported')}catch(err){toast('That JSON isn’t an overlay state.')}},
@@ -625,19 +660,24 @@ async function exportPng(name){if(!window.htmlToImage){toast('Export library fai
   $('md').classList.add('on')}
  catch(err){console.error(err);toast('Export failed: an image from a URL may block it. Upload the image instead.')}
  finally{if(tm)tm.textContent=tOld}}
-function fusionSetting(){
+let fxPart=0;document.addEventListener('change',e=>{if(e.target.id==='fxPart')fxPart=+e.target.value});
+function fusionSetting(pi=fxPart){const X=TCGFusion.PARTS[pi];
  const real=clone(S),pad=m=>{if(!m.name)m.name='Pokémon';if(m.moves.length<2)while(m.moves.length<2)m.moves.push(atk('Attack',['C'],'10'));if(!m.status.length)m.status=['Poisoned'];if(!m.tool)m.tool='Tool';if(!m.energy.length)m.energy=['C'];return m};
- const opts={images:!!$('fxImg')?.checked,match:{title:S.title,round:S.round,clockStart:toSec(S.timer),clockUp:S.clockDir==='up'},players:S.p.map(P=>{const A=P.active,hx=P.accent.replace('#','');
+ const opts={part:X.part,side:X.side,name:X.file.replace(/[^A-Za-z0-9]/g,''),images:X.part==='all'&&!!$('fxImg')?.checked,match:{title:S.title,round:S.round,clockStart:toSec(S.timer),clockUp:S.clockDir==='up'},players:S.p.map(P=>{const A=P.active,hx=P.accent.replace('#','');
   const mv=m=>m?{cost:m.kind==='ability'?'Ability':m.cost.join(' '),name:m.name,dmg:m.dmg}:{};
   return {accent:[0,2,4].map(i=>parseInt(hx.slice(i,i+2),16)/255),prizes:P.prizes,used:[P.used.energy,P.used.supporter,P.used.retreat],tool:A.tool,status:A.status.join(' / '),energy:A.energy.join(' '),hp:+A.hp,max:+A.maxHp,moves:A.moves.map(mv),moves2:A.moves.length>1,
    bench:P.bench.map(b=>({on:!!b.name,name:b.name,energy:b.energy.join(' '),hp:+b.hp,max:+b.maxHp,moves:b.moves.map(mv),moves2:b.moves.length>1}))}})};
  S.p.forEach(P=>{pad(P.active);P.bench=P.bench.map(pad)});
  renderStage();let out;try{out=TCGFusion.build(TCGFusion.measure(stage),opts)}finally{S=real;renderStage()}return out}
+async function fusionAll(){let n=0;for(let i=0;i<TCGFusion.PARTS.length;i++){const fn=TCGFusion.PARTS[i].file+'.setting',txt=fusionSetting(i);
+  if(DL){try{await DL.save({filename:fn,data:txt});n++}catch(e){if(e?.code==='declined'){toast('Download cancelled');return}toast('This preview can’t save .setting files. Download them from your own site or the repo.');return}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);n++;await new Promise(r=>setTimeout(r,250))}}
+ toast(`Saved ${n} templates`)}
 async function fusionExport(download){let txt;try{txt=fusionSetting()}catch(e){console.error(e);toast('Couldn’t build the template.');return}
- if(download){const fn='TCG Overlay.setting';
+ if(download){const fn=TCGFusion.PARTS[fxPart].file+'.setting';
   if(DL){try{await DL.save({filename:fn,data:txt});toast('Saved '+fn);return}catch(e){if(e?.code==='declined'){toast('Download cancelled');return}}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return}}
- try{await navigator.clipboard.writeText(txt);toast(download?'This preview can’t save .setting files, so the template was copied. Paste it into a file named TCG Overlay.setting.':'Template copied')}catch(e){$('json')&&($('json').value=txt);toast('Copy blocked here. Open the overlay from your own site to download it.')}}
+ try{await navigator.clipboard.writeText(txt);toast(download?'This preview can’t save .setting files, so the template was copied. Paste it into a file named '+TCGFusion.PARTS[fxPart].file+'.setting.':'Template copied')}catch(e){$('json')&&($('json').value=txt);toast('Copy blocked here. Open the overlay from your own site to download it.')}}
 window.__fusionSetting=fusionSetting;
 async function dlPng(){const blob=await (await fetch(lastPng)).blob();
  if(DL){try{await DL.save({filename:lastFn,data:blob});toast('Saved '+lastFn)}catch(e){toast(e?.code==='declined'?'Download cancelled':'Download unavailable here. Right-click the image to save it.')}return}

@@ -1,6 +1,6 @@
 {
 	Tools = ordered() {
-		TCGOverlay = MacroOperator {
+		TCGOverlayallinone = MacroOperator {
 			CtrlWZoom = false,
 			NameSet = true,
 			CustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },
@@ -386,19 +386,6 @@
 					},
 					ViewInfo = OperatorInfo { Pos = { 0, 132 } },
 				},
-				P1CcBar = Background {
-					NameSet = true,
-					Inputs = {
-						UseFrameFormatSettings = Input { Value = 0, },
-						Width = Input { Value = 80, },
-						Height = Input { Value = 4, },
-						TopLeftRed = Input { Expression = "Ctl.P1AccentRed", },
-						TopLeftGreen = Input { Expression = "Ctl.P1AccentGreen", },
-						TopLeftBlue = Input { Expression = "Ctl.P1AccentBlue", },
-						TopLeftAlpha = Input { Value = 1, },
-					},
-					ViewInfo = OperatorInfo { Pos = { 0, 165 } },
-				},
 				P1Sc = Background {
 					NameSet = true,
 					Inputs = {
@@ -408,6 +395,19 @@
 						TopLeftRed = Input { Value = 0.784314, },
 						TopLeftGreen = Input { Value = 0.913725, },
 						TopLeftBlue = Input { Value = 0.156863, },
+						TopLeftAlpha = Input { Value = 1, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 165 } },
+				},
+				P1CcBar = Background {
+					NameSet = true,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 0, },
+						Width = Input { Value = 80, },
+						Height = Input { Value = 4, },
+						TopLeftRed = Input { Expression = "Ctl.P1AccentRed", },
+						TopLeftGreen = Input { Expression = "Ctl.P1AccentGreen", },
+						TopLeftBlue = Input { Expression = "Ctl.P1AccentBlue", },
 						TopLeftAlpha = Input { Value = 1, },
 					},
 					ViewInfo = OperatorInfo { Pos = { 0, 198 } },
@@ -2383,19 +2383,6 @@
 					},
 					ViewInfo = OperatorInfo { Pos = { 220, 1122 } },
 				},
-				P2CcBar = Background {
-					NameSet = true,
-					Inputs = {
-						UseFrameFormatSettings = Input { Value = 0, },
-						Width = Input { Value = 80, },
-						Height = Input { Value = 4, },
-						TopLeftRed = Input { Expression = "Ctl.P2AccentRed", },
-						TopLeftGreen = Input { Expression = "Ctl.P2AccentGreen", },
-						TopLeftBlue = Input { Expression = "Ctl.P2AccentBlue", },
-						TopLeftAlpha = Input { Value = 1, },
-					},
-					ViewInfo = OperatorInfo { Pos = { 220, 1155 } },
-				},
 				P2Sc = Background {
 					NameSet = true,
 					Inputs = {
@@ -2405,6 +2392,19 @@
 						TopLeftRed = Input { Value = 0.784314, },
 						TopLeftGreen = Input { Value = 0.913725, },
 						TopLeftBlue = Input { Value = 0.156863, },
+						TopLeftAlpha = Input { Value = 1, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 220, 1155 } },
+				},
+				P2CcBar = Background {
+					NameSet = true,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 0, },
+						Width = Input { Value = 80, },
+						Height = Input { Value = 4, },
+						TopLeftRed = Input { Expression = "Ctl.P2AccentRed", },
+						TopLeftGreen = Input { Expression = "Ctl.P2AccentGreen", },
+						TopLeftBlue = Input { Expression = "Ctl.P2AccentBlue", },
 						TopLeftAlpha = Input { Value = 1, },
 					},
 					ViewInfo = OperatorInfo { Pos = { 220, 1188 } },
@@ -4483,9 +4483,9 @@
 					NameSet = true,
 					Inputs = {
 						Background = Input { SourceOp = "Mx3", Source = "Output", },
-						Foreground = Input { SourceOp = "P1CcBar", Source = "Output", },
+						Foreground = Input { SourceOp = "P1Sc", Source = "Output", },
 						PerformDepthMerge = Input { Value = 0, },
-						Center = Input { Value = { 0.020833, 0.927778 }, },
+						Center = Input { Value = { 0.197917, 0.962963 }, },
 						Size = Input { Expression = "Ctl.PxScale", },
 					},
 					ViewInfo = OperatorInfo { Pos = { 550, 1023 } },
@@ -4494,9 +4494,9 @@
 					NameSet = true,
 					Inputs = {
 						Background = Input { SourceOp = "Mx4", Source = "Output", },
-						Foreground = Input { SourceOp = "P1Sc", Source = "Output", },
+						Foreground = Input { SourceOp = "P1CcBar", Source = "Output", },
 						PerformDepthMerge = Input { Value = 0, },
-						Center = Input { Value = { 0.197917, 0.962963 }, },
+						Center = Input { Value = { 0.020833, 0.927778 }, },
 						Size = Input { Expression = "Ctl.PxScale", },
 					},
 					ViewInfo = OperatorInfo { Pos = { 550, 1056 } },
@@ -5640,9 +5640,9 @@
 					NameSet = true,
 					Inputs = {
 						Background = Input { SourceOp = "Mx113", Source = "Output", },
-						Foreground = Input { SourceOp = "P2CcBar", Source = "Output", },
+						Foreground = Input { SourceOp = "P2Sc", Source = "Output", },
 						PerformDepthMerge = Input { Value = 0, },
-						Center = Input { Value = { 0.979167, 0.927778 }, },
+						Center = Input { Value = { 0.802083, 0.962963 }, },
 						Size = Input { Expression = "Ctl.PxScale", },
 					},
 					ViewInfo = OperatorInfo { Pos = { 880, 693 } },
@@ -5651,9 +5651,9 @@
 					NameSet = true,
 					Inputs = {
 						Background = Input { SourceOp = "Mx114", Source = "Output", },
-						Foreground = Input { SourceOp = "P2Sc", Source = "Output", },
+						Foreground = Input { SourceOp = "P2CcBar", Source = "Output", },
 						PerformDepthMerge = Input { Value = 0, },
-						Center = Input { Value = { 0.802083, 0.962963 }, },
+						Center = Input { Value = { 0.979167, 0.927778 }, },
 						Size = Input { Expression = "Ctl.PxScale", },
 					},
 					ViewInfo = OperatorInfo { Pos = { 880, 726 } },
@@ -6823,5 +6823,5 @@
 			},
 		},
 	},
-	ActiveTool = "TCGOverlay"
+	ActiveTool = "TCGOverlayallinone"
 }

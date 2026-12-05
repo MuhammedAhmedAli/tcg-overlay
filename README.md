@@ -5,7 +5,7 @@ An editable 1920×1080 broadcast overlay for trading card game matches. The two 
 - Open `index.html` in a browser. It is fully self-contained and works offline.
 - Edit everything in the right-hand drawer. The state is saved in localStorage.
 - **Export PNG** renders a 1920×1080 PNG with a transparent centre, ready to layer over footage in DaVinci Resolve. Use Snapshots to save each game state and export one PNG per state.
-- For DaVinci Resolve there is a Fusion title template, [resolve/TCG Overlay.setting](resolve/), in which every field is editable in the Inspector and the clock ticks. The web editor can export one with your current match. See [resolve/README.md](resolve/README.md).
+- For DaVinci Resolve there are Fusion title templates in [resolve/templates](resolve/templates/): an all-in-one title, or pieces (backgrounds, match, players, turn, active, bench, images) you stack on tracks. Every field is editable in the Inspector and the clock ticks. The web editor can export them with your current match. See [resolve/README.md](resolve/README.md).
 - Pokémon images are remembered by name. Upload a file or paste a link once, and typing that name on any active or bench slot reuses the image. The Saved tab lists them.
 - For OBS, add `index.html#broadcast` as a browser source at 1920×1080.
 

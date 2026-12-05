@@ -86,13 +86,16 @@
 
   function build(L, opts = {}) {
     const nodes = [], chain = [], pub = [], ctl = [];
+    // part: 'all' or one stackable piece; side: 0 left, 1 right (per-side pieces)
+    const part = opts.part || 'all', has = (g) => part === 'all' || part === g;
+    const PG = (pg) => part === 'all' ? pg : 'Controls';
     let n = 0, row = 0;
     const pos = () => { n++; return [Math.floor(n / 40) * 110, (n % 40) * 33]; };
     const cxN = (x) => x / W, cyN = (y) => 1 - y / H;
     const add = (name, type, ins, extra = '') => { const [px, py] = pos(); nodes.push(`\t\t\t\t${name} = ${type} {\n\t\t\t\t\tNameSet = true,\n\t\t\t\t\tInputs = {\n${inputs(ins)}\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { ${px}, ${py} } },${extra}\n\t\t\t\t},`); };
     const merge = (fg, o = {}) => chain.push({ fg, ...o });
-    const ctrl = (id, def) => { ctl.push({ id, ...def }); };
-    const expose = (op, src, name, page, extra = {}) => pub.push({ op, src, name, page, ...extra });
+    const ctrl = (id, def) => { ctl.push({ id, ...def, page: def.page && PG(def.page) }); };
+    const expose = (op, src, name, page, extra = {}) => pub.push({ op, src, name, page: PG(page), ...extra });
 
     // a solid pixel-sized block; colour may be an array or {r,g,b} expressions
     const rect = (name, b, c, o = {}) => {
@@ -121,8 +124,8 @@
         { wExpr: `max(1, floor(${num(tr.w)}*${r}))`, centerExpr: `Point((${num(tr.x)} + ${id}Fill.Width/2)/${W}, ${num(cyN(tr.y + tr.h / 2))})`, blend: `${blend || 1}*iif(Ctl.${hpC} > 0, 1, 0)` });
       text(id + 'Text', txt, { expr: `Text(floor(Ctl.${hpC}).."/"..floor(Ctl.${maxC}))` , blend });
     };
-    const image = (id, b, page, label, blend) => {
-      if (!opts.images) { rect(id + 'Box', b, b.c, { blend }); return; }
+    const image = (id, b, page, label, blend, force) => {
+      if (!opts.images && !force) { rect(id + 'Box', b, b.c, { blend }); return; }
       // canvas the size of the box; the picked clip is centred, cover-fitted and cropped by the canvas
       add(id + 'Box', 'Background', { UseFrameFormatSettings: 0, Width: Math.round(b.w), Height: Math.round(b.h), TopLeftRed: b.c[0], TopLeftGreen: b.c[1], TopLeftBlue: b.c[2], TopLeftAlpha: 1 });
       add(id + 'Clip', 'MediaIn', { GlobalOut: 99999 });
@@ -135,22 +138,37 @@
       expose(id + 'Clip', 'ClipName', label + ' image (Media Pool clip)', page, { DefaultText: '' });
     };
 
-    ctrl('TextScale', { name: 'Text size', type: 'slider', def: 1, min: 0.5, max: 1.5, page: 'Match' });
+    if (part === 'bench' || part === 'benchImage') ctrl('Slot', { name: 'Bench slot', type: 'combo', def: opts.slot ?? 0, items: ['1', '2', '3', '4', '5'], page: 'Match' });
+    if (!['background', 'activeImage', 'benchImage'].includes(part)) ctrl('TextScale', { name: 'Text size', type: 'slider', def: 1, min: 0.5, max: 1.5, page: 'Match' });
     ctrl('PxScale', { name: 'PxScale', hidden: true, expr: `comp:GetPrefs("Comp.FrameFormat.Width")/${W}` });
     add('Base', 'Background', { GlobalOut: 99999, UseFrameFormatSettings: 1, Width: W, Height: H, TopLeftAlpha: 0 });
 
     L.panels.forEach((P, i) => {
+      if (part !== 'all' && opts.side !== undefined && opts.side !== i) return;
       const p = 'P' + (i + 1), page = 'Player ' + (i + 1), st = opts.players?.[i] || {};
-      rect(p + 'Bg', P.bg, P.bg.c); rect(p + 'Hd', P.hd, P.hd.c); rect(p + 'Cc', P.cc, P.cc.c);
-      const ac = st.accent || [0.8, 0.3, 0.2];
-      ctrl(p + 'Accent', { name: 'Player colour', type: 'color', def: ac, page });
-      rect(p + 'CcBar', P.ccBar, { TopLeftRed: { expr: `Ctl.${p}AccentRed` }, TopLeftGreen: { expr: `Ctl.${p}AccentGreen` }, TopLeftBlue: { expr: `Ctl.${p}AccentBlue` }, TopLeftAlpha: 1 });
-      rect(p + 'Sc', P.sc, P.sc.c);
-      text(p + 'Name', P.name, { label: 'Name', page }); text(p + 'Code', P.code, { label: 'Country code', page });
-      text(p + 'Record', P.record, { label: 'Record', page }); text(p + 'Score', P.score, { label: 'Games won', page });
-      ctrl(p + 'Prizes', { name: 'Prizes left', type: 'slider', def: st.prizes ?? 6, max: 6, int: true, page });
-      ['Energy', 'Supporter', 'Retreat'].forEach((t, j) => ctrl(p + t, { name: t + ' used this turn', type: 'check', def: st.used?.[j] ? 1 : 0, page }));
-      // active
+      if (has('background')) {
+        // everything that never changes: panel, header band, boxes and divider rules
+        rect(p + 'Bg', P.bg, P.bg.c); rect(p + 'Hd', P.hd, P.hd.c); rect(p + 'Cc', P.cc, P.cc.c); rect(p + 'Sc', P.sc, P.sc.c);
+        if (part === 'background') {
+          rect(p + 'MvRule', P.mvRule, P.mvRule.c); rect(p + 'BnRule', P.bnRule, P.bnRule.c);
+          P.bench.forEach((B, b) => rect(`${p}B${b + 1}Rule`, B.rule, B.rule.c));
+          rect(p + 'TuRule', P.tuRule, P.tuRule.c); rect(p + 'Pz', P.pz, P.pz.c);
+        }
+      }
+      if (has('player')) {
+        const ac = st.accent || [0.8, 0.3, 0.2];
+        ctrl(p + 'Accent', { name: 'Player colour', type: 'color', def: ac, page });
+        rect(p + 'CcBar', P.ccBar, { TopLeftRed: { expr: `Ctl.${p}AccentRed` }, TopLeftGreen: { expr: `Ctl.${p}AccentGreen` }, TopLeftBlue: { expr: `Ctl.${p}AccentBlue` }, TopLeftAlpha: 1 });
+        text(p + 'Name', P.name, { label: 'Name', page }); text(p + 'Code', P.code, { label: 'Country code', page });
+        text(p + 'Record', P.record, { label: 'Record', page }); text(p + 'Score', P.score, { label: 'Games won', page });
+      }
+      if (has('turn')) {
+        ctrl(p + 'Prizes', { name: 'Prizes left', type: 'slider', def: st.prizes ?? 6, max: 6, int: true, page });
+        ['Energy', 'Supporter', 'Retreat'].forEach((t, j) => ctrl(p + t, { name: t + ' used this turn', type: 'check', def: st.used?.[j] ? 1 : 0, page }));
+      }
+      if (part === 'activeImage') image(p + 'A', P.ai, page, 'Active', undefined, true);
+      if (part === 'benchImage') image(p + 'B', P.bench[0].bt, page, 'Bench', undefined, true);
+      if (has('active')) {
       text(p + 'AName', P.aname, { label: 'Active Pokémon', page });
       if (P.atool) { ctrl(p + 'ATool', { name: 'Show tool', type: 'check', def: st.tool ? 1 : 0, page }); text(p + 'AToolT', P.atool, { label: 'Tool', page, blend: `Ctl.${p}ATool`, value: st.tool || P.atool.text }); }
       image(p + 'A', P.ai, page, 'Active');
@@ -159,7 +177,7 @@
       if (P.aenergy) { const e = P.aenergy; rect(p + 'AEnBg', e, e.c);
         text(p + 'AEnT', { ...e.t, x: e.x + 8, anchor: -1 }, { label: 'Attached energy', page, value: st.energy ?? e.t.text }); }
       hpBar(p + 'AHp', P.ahp.track, P.ahp.text, p + 'AHP', p + 'AMax', page, 'Active', { hp: st.hp ?? 60, max: st.max ?? 60 });
-      rect(p + 'MvRule', P.mvRule, P.mvRule.c);
+      if (part === 'all') rect(p + 'MvRule', P.mvRule, P.mvRule.c);
       P.moves.forEach((m, j) => {
         const id = `${p}AM${j + 1}`, blend = j ? `Ctl.${p}AMove2` : undefined;
         if (j) ctrl(p + 'AMove2', { name: 'Show attack 2', type: 'check', def: st.moves2 ? 1 : 0, page });
@@ -168,11 +186,16 @@
         text(id + 'Name', m.name, { label: `Attack ${j + 1}`, page, blend });
         text(id + 'Dmg', m.dmg, { label: `Attack ${j + 1} damage`, page, blend });
       });
-      rect(p + 'BnRule', P.bnRule, P.bnRule.c);
-      P.bench.forEach((B, b) => {
-        const id = `${p}B${b + 1}`, lab = `Bench ${b + 1}`, show = `Ctl.${id}On`, bs = st.bench?.[b] || {};
-        ctrl(id + 'On', { name: `Show bench ${b + 1}`, type: 'check', def: bs.on ? 1 : 0, page });
-        rect(id + 'Rule', B.rule, B.rule.c);
+      }
+      if (part === 'all') rect(p + 'BnRule', P.bnRule, P.bnRule.c);
+      if (has('bench')) P.bench.forEach((B, b) => {
+        // the bench piece is one slot drawn in row 1; a Transform moves it to the chosen row
+        const one = part === 'bench';
+        if (one && b > 0) return;
+        const bi = one ? (opts.slot ?? 0) : b;
+        const id = one ? `${p}B` : `${p}B${b + 1}`, lab = one ? 'Bench' : `Bench ${b + 1}`, bs = st.bench?.[bi] || {};
+        const show = one ? undefined : `Ctl.${id}On`;
+        if (!one) { ctrl(id + 'On', { name: `Show bench ${b + 1}`, type: 'check', def: bs.on ? 1 : 0, page }); rect(id + 'Rule', B.rule, B.rule.c); }
         image(id, B.bt, page, lab, show);
         if (B.energy) { rect(id + 'EnBg', B.energy, B.energy.c, { blend: show }); text(id + 'EnT', { ...B.energy.t, x: B.energy.x + 4, anchor: -1 }, { label: lab + ' energy', page, blend: show, value: bs.energy ?? B.energy.t.text }); }
         text(id + 'Name', B.name, { label: lab, page, blend: show, value: bs.name });
@@ -185,22 +208,24 @@
         });
         hpBar(id + 'Hp', B.hp.track, B.hp.text, id + 'HP', id + 'Max', page, lab, { hp: bs.hp ?? 60, max: bs.max ?? 60 }, show);
       });
-      rect(p + 'TuRule', P.tuRule, P.tuRule.c);
-      P.turn.forEach((t, j) => { const k = ['Energy', 'Supporter', 'Retreat'][j], dim = L.colors.muted, on = t.c.slice();
+      if (part === 'all') rect(p + 'TuRule', P.tuRule, P.tuRule.c);
+      if (has('turn')) P.turn.forEach((t, j) => { const k = ['Energy', 'Supporter', 'Retreat'][j], dim = L.colors.muted, on = t.c.slice();
         const ce = c => `iif(Ctl.${p}${k} == 1, ${num(dim[c])}, ${num(on[c])})`;
         text(`${p}Turn${k}`, t, { value: k, color: { Red1: { expr: ce(0) }, Green1: { expr: ce(1) }, Blue1: { expr: ce(2) } } }); });
-      rect(p + 'Pz', P.pz, P.pz.c);
-      P.pips.forEach((q, j) => { const ce = c => `iif(Ctl.${p}Prizes > ${j}, ${num(q.on[c])}, ${num(q.off[c])})`;
+      if (part === 'all') rect(p + 'Pz', P.pz, P.pz.c);
+      if (has('turn')) P.pips.forEach((q, j) => { const ce = c => `iif(Ctl.${p}Prizes > ${j}, ${num(q.on[c])}, ${num(q.off[c])})`;
         rect(`${p}Pip${j + 1}`, q, { TopLeftRed: { expr: ce(0) }, TopLeftGreen: { expr: ce(1) }, TopLeftBlue: { expr: ce(2) }, TopLeftAlpha: 1 }); });
     });
 
     const g = opts.match || {};
+    if (has('match')) {
     rect('TitleBg', L.title, L.title.c); text('TitleT', L.title.t, { label: 'Event title', page: 'Match', value: g.title });
     rect('RoundBg', L.round, L.round.c); text('RoundT', L.round.t, { label: 'Round', page: 'Match', value: g.round });
     rect('ClockBg', L.clock, L.clock.c);
     ctrl('ClockStart', { name: 'Clock start (seconds)', type: 'slider', def: g.clockStart ?? 1500, max: 3600, int: true, page: 'Match' });
     ctrl('ClockDir', { name: 'Clock direction', type: 'combo', def: g.clockUp ? 1 : 0, items: ['Count down', 'Count up'], page: 'Match' });
     text('ClockT', L.clock.t, { expr: ':local fps = comp:GetPrefs("Comp.FrameFormat.Rate")\nif fps == nil or fps <= 0 then fps = 25 end\nlocal t = math.floor((time - comp.RenderStart)/fps)\nlocal s = Ctl.ClockStart - t\nif Ctl.ClockDir == 1 then s = Ctl.ClockStart + t end\nif s < 0 then s = 0 end\nreturn Text(string.format("%d:%02d", math.floor(s/60), s % 60))' });
+    }
 
     /* the Ctl node holds every number control */
     const ctlIns = {}; ctl.forEach(c => {
@@ -209,7 +234,7 @@
     });
     let grp = 10;
     const uc = ctl.map(c => {
-      const page = `ICS_ControlPage = ${str(c.page || 'Match')}`;
+      const page = `ICS_ControlPage = ${str(c.page || PG('Match'))}`;
       if (c.hidden) return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "SliderControl", IC_Visible = false, ${page}, },`;
       if (c.type === 'check') return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "CheckboxControl", INP_Default = ${c.def}, INP_Integer = true, CBC_TriState = false, ${page}, },`;
       if (c.type === 'combo') return `\t\t\t\t\t\t${c.id} = { LINKS_Name = ${str(c.name)}, LINKID_DataType = "Number", INPID_InputControl = "ComboControl", INP_Default = ${c.def}, INP_Integer = true, ${page}, CC_LabelPosition = "Horizontal", ${c.items.map(s => `{ CCS_AddString = ${str(s)} }`).join(', ')}, },`;
@@ -228,13 +253,18 @@
         Blend: m.blend ? { expr: `min(1, max(0, ${m.blend}))` } : undefined });
       prev = name;
     });
+    if (part === 'bench' || part === 'benchImage') {
+      const P0 = L.panels[opts.side ?? 0], pitch = P0.bench[1].rule.y - P0.bench[0].rule.y;
+      add('SlotMove', 'Transform', { Input: { src: prev }, Center: { expr: `Point(0.5, 0.5 - Ctl.Slot*${num(pitch / H)})` } });
+      prev = 'SlotMove';
+    }
 
     /* Inspector: Match page first, then each player; numbers from Ctl interleaved by page */
-    const pages = ['Match', 'Player 1', 'Player 2'];
+    const pages = part === 'all' ? ['Match', 'Player 1', 'Player 2'] : ['Controls'];
     const items = [];
     pages.forEach(pg => {
       pub.filter(x => x.page === pg).forEach(x => items.push(x));
-      ctl.filter(c => !c.hidden && (c.page || 'Match') === pg).forEach(c => {
+      ctl.filter(c => !c.hidden && (c.page || PG('Match')) === pg).forEach(c => {
         if (c.type === 'color') ['Red', 'Green', 'Blue'].forEach((ch, k) => items.push({ op: 'Ctl', src: c.id + ch, name: k ? undefined : c.name, page: pg, ControlGroup: c.grp, Default: c.def[k] }));
         else items.push({ op: 'Ctl', src: c.id, name: c.name, page: pg, Default: c.def });
       });
@@ -252,5 +282,9 @@
     const macro = opts.name || 'TCGOverlay';
     return `{\n\tTools = ordered() {\n\t\t${macro} = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tNameSet = true,\n\t\t\tCustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },\n\t\t\tInputs = ordered() {\n${insts}\n\t\t\t},\n\t\t\tOutputs = {\n\t\t\t\tMainOutput1 = InstanceOutput { SourceOp = ${str(prev)}, Source = "Output", },\n\t\t\t},\n\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n${nodes.join('\n')}\n\t\t\t},\n\t\t},\n\t},\n\tActiveTool = ${str(macro)}\n}\n`;
   }
-  window.TCGFusion = { measure, build };
+  /* the stackable pieces, bottom track first */
+  const PARTS = [{ file: 'TCG Overlay (all in one)', part: 'all' }];
+  [['background', '1 Background'], ['match', '2 Match'], ['player', '3 Player'], ['turn', '4 Turn'], ['active', '5 Active'], ['activeImage', '6 Active Image'], ['bench', '7 Bench'], ['benchImage', '8 Bench Image']]
+    .forEach(([part, nm]) => { if (part === 'match') PARTS.push({ file: 'TCG ' + nm, part }); else [0, 1].forEach(side => PARTS.push({ file: `TCG ${nm} ${side ? 'R' : 'L'}`, part, side })); });
+  window.TCGFusion = { measure, build, PARTS };
 })();

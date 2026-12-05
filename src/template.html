@@ -265,9 +265,10 @@ function playerEd(i){const P=S.p[i],k='p.'+i;
 function matchEd(){return `<h2 class="disp">Match</h2>${inp('title','Event / match title')}<div class="g" style="margin-top:8px">${inp('round','Round label')}${inp('timer','Timer (mm:ss)')}</div>
  <div class="row"><button class="btn sm" data-act="tStart">${timerT?'Pause timer':'Start timer'}</button><button class="btn sm" data-act="swap">Swap sides</button></div>
  <h2 class="disp">Centre area</h2><div class="g"><label class="f">Behind overlay<select data-k="bg" data-rr><option value="check" ${S.bg==='check'?'selected':''}>Checkerboard (editing only)</option><option value="transparent" ${S.bg==='transparent'?'selected':''}>Transparent</option><option value="green" ${S.bg==='green'?'selected':''}>Green screen</option></select></label><label class="f">Video placement<select data-k="fit"><option value="center" ${S.fit==='center'?'selected':''}>Fill centre</option><option value="full" ${S.fit==='full'?'selected':''}>Full frame behind panels</option></select></label></div>
- <h2 class="disp">Resolve template</h2><p class="hint">A Fusion title for DaVinci Resolve with everything on this overlay editable in the Inspector, starting from what you see now. Install it as the README in the repo\u2019s resolve folder says.</p>
- <label class="chk"><input type="checkbox" id="fxImg">Include Pok\u00e9mon image slots (picked from the Media Pool; every slot needs a picture or Resolve shows Media Offline)</label>
- <div class="row"><button class="btn sm pri" data-act="fusionDl">Download template</button><button class="btn sm" data-act="fusionCopy">Copy template text</button></div>
+ <h2 class="disp">Resolve templates</h2><p class="hint">Fusion titles for DaVinci Resolve, editable in the Inspector and starting from what you see now. Stack the pieces on separate tracks (backgrounds lowest), or use the all-in-one title. Install them as the README in the repo\u2019s resolve folder says.</p>
+ <label class="f">Piece<select id="fxPart">${TCGFusion.PARTS.map((x,i)=>`<option value="${i}" ${i===fxPart?'selected':''}>${h(x.file)}</option>`).join('')}</select></label>
+ <label class="chk"><input type="checkbox" id="fxImg">Image slots in the all-in-one (each needs a clip)</label>
+ <div class="row"><button class="btn sm pri" data-act="fusionDl">Download piece</button><button class="btn sm" data-act="fusionAll">Download all pieces</button><button class="btn sm" data-act="fusionCopy">Copy piece text</button></div>
  <h2 class="disp">Resolve clock</h2><p class="hint">Leave the clock blank in the PNG, then put a Fusion Text+ with this expression over the lime box so it ticks in your edit. Font: JetBrains Mono Bold (in the repo's resolve folder).</p>
  <label class="chk"><input type="checkbox" data-k="blankClock" ${S.blankClock?'checked':''}>Leave clock blank in PNG export</label>
  <div class="g"><label class="f">Timeline frame rate<select data-k="fps" data-rr>${['23.976','24','25','29.97','30','50','59.94','60'].map(f=>`<option ${String(S.fps||25)===f?'selected':''}>${f}</option>`).join('')}</select></label><label class="f">Direction<select data-k="clockDir" data-rr><option value="down" ${S.clockDir!=='up'?'selected':''}>Count down</option><option value="up" ${S.clockDir==='up'?'selected':''}>Count up</option></select></label></div>
@@ -319,7 +320,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   snPng:()=>{S=clone(SN[i].state);renderAll();exportPng(SN[i].name)},
   libDel:()=>{delete LIB[b.dataset.key];ls.set(LKEY,JSON.stringify(LIB));renderDrawer();gc()},
   snDel:()=>{SN.splice(i,1);ls.set(SKEY,JSON.stringify(SN));renderDrawer();gc()},
-  fusionDl:()=>fusionExport(true), fusionCopy:()=>fusionExport(false),
+  fusionDl:()=>fusionExport(true), fusionCopy:()=>fusionExport(false), fusionAll:()=>fusionAll(),
   copyExpr:()=>{const ta=$('rexpr');navigator.clipboard?.writeText(ta.value).then(()=>toast('Expression copied'),()=>{ta.select();toast('Copy blocked; the expression is selected, press Ctrl+C')})},
   copyJson:()=>{navigator.clipboard?.writeText(JSON.stringify(S,null,1)).then(()=>toast('State copied'),()=>{$('json').value=JSON.stringify(S,null,1);toast('Copy blocked; JSON placed in the box')})},
   importJson:()=>{try{const v=JSON.parse($('json').value);if(!v.p||v.p.length!==2)throw 0;S=v;renderAll();toast('Imported')}catch(err){toast('That JSON isn’t an overlay state.')}},
@@ -364,19 +365,24 @@ async function exportPng(name){if(!window.htmlToImage){toast('Export library fai
   $('md').classList.add('on')}
  catch(err){console.error(err);toast('Export failed: an image from a URL may block it. Upload the image instead.')}
  finally{if(tm)tm.textContent=tOld}}
-function fusionSetting(){
+let fxPart=0;document.addEventListener('change',e=>{if(e.target.id==='fxPart')fxPart=+e.target.value});
+function fusionSetting(pi=fxPart){const X=TCGFusion.PARTS[pi];
  const real=clone(S),pad=m=>{if(!m.name)m.name='Pokémon';if(m.moves.length<2)while(m.moves.length<2)m.moves.push(atk('Attack',['C'],'10'));if(!m.status.length)m.status=['Poisoned'];if(!m.tool)m.tool='Tool';if(!m.energy.length)m.energy=['C'];return m};
- const opts={images:!!$('fxImg')?.checked,match:{title:S.title,round:S.round,clockStart:toSec(S.timer),clockUp:S.clockDir==='up'},players:S.p.map(P=>{const A=P.active,hx=P.accent.replace('#','');
+ const opts={part:X.part,side:X.side,name:X.file.replace(/[^A-Za-z0-9]/g,''),images:X.part==='all'&&!!$('fxImg')?.checked,match:{title:S.title,round:S.round,clockStart:toSec(S.timer),clockUp:S.clockDir==='up'},players:S.p.map(P=>{const A=P.active,hx=P.accent.replace('#','');
   const mv=m=>m?{cost:m.kind==='ability'?'Ability':m.cost.join(' '),name:m.name,dmg:m.dmg}:{};
   return {accent:[0,2,4].map(i=>parseInt(hx.slice(i,i+2),16)/255),prizes:P.prizes,used:[P.used.energy,P.used.supporter,P.used.retreat],tool:A.tool,status:A.status.join(' / '),energy:A.energy.join(' '),hp:+A.hp,max:+A.maxHp,moves:A.moves.map(mv),moves2:A.moves.length>1,
    bench:P.bench.map(b=>({on:!!b.name,name:b.name,energy:b.energy.join(' '),hp:+b.hp,max:+b.maxHp,moves:b.moves.map(mv),moves2:b.moves.length>1}))}})};
  S.p.forEach(P=>{pad(P.active);P.bench=P.bench.map(pad)});
  renderStage();let out;try{out=TCGFusion.build(TCGFusion.measure(stage),opts)}finally{S=real;renderStage()}return out}
+async function fusionAll(){let n=0;for(let i=0;i<TCGFusion.PARTS.length;i++){const fn=TCGFusion.PARTS[i].file+'.setting',txt=fusionSetting(i);
+  if(DL){try{await DL.save({filename:fn,data:txt});n++}catch(e){if(e?.code==='declined'){toast('Download cancelled');return}toast('This preview can’t save .setting files. Download them from your own site or the repo.');return}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);n++;await new Promise(r=>setTimeout(r,250))}}
+ toast(`Saved ${n} templates`)}
 async function fusionExport(download){let txt;try{txt=fusionSetting()}catch(e){console.error(e);toast('Couldn’t build the template.');return}
- if(download){const fn='TCG Overlay.setting';
+ if(download){const fn=TCGFusion.PARTS[fxPart].file+'.setting';
   if(DL){try{await DL.save({filename:fn,data:txt});toast('Saved '+fn);return}catch(e){if(e?.code==='declined'){toast('Download cancelled');return}}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return}}
- try{await navigator.clipboard.writeText(txt);toast(download?'This preview can’t save .setting files, so the template was copied. Paste it into a file named TCG Overlay.setting.':'Template copied')}catch(e){$('json')&&($('json').value=txt);toast('Copy blocked here. Open the overlay from your own site to download it.')}}
+ try{await navigator.clipboard.writeText(txt);toast(download?'This preview can’t save .setting files, so the template was copied. Paste it into a file named '+TCGFusion.PARTS[fxPart].file+'.setting.':'Template copied')}catch(e){$('json')&&($('json').value=txt);toast('Copy blocked here. Open the overlay from your own site to download it.')}}
 window.__fusionSetting=fusionSetting;
 async function dlPng(){const blob=await (await fetch(lastPng)).blob();
  if(DL){try{await DL.save({filename:lastFn,data:blob});toast('Saved '+lastFn)}catch(e){toast(e?.code==='declined'?'Download cancelled':'Download unavailable here. Right-click the image to save it.')}return}
