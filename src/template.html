@@ -18,7 +18,7 @@
   --color-rule:oklch(33% 0.035 255);--color-rule-2:oklch(58% 0.04 255);
   --color-band:oklch(12% 0.065 262);--color-on-band:oklch(95% 0.006 250);--color-dark:oklch(16% 0.080 260);
   --color-accent:oklch(88% 0.200 120);--color-accent-ink:oklch(16% 0.080 260);--color-accent-deep:oklch(58% 0.145 125);
-  --color-focus:oklch(58% 0.145 125);--color-error:oklch(52% 0.19 27);--color-warn:oklch(72% 0.15 70);
+  --color-focus:oklch(58% 0.145 125);--color-error:oklch(52% 0.19 27);--color-prize:oklch(58% 0.2 27);--color-warn:oklch(72% 0.15 70);
   --color-key:oklch(64% 0.20 145);--color-scrim:oklch(10% 0.06 262 / 0.82);--color-on-ink-muted:oklch(78% 0.02 250);
   --t-g:oklch(78% 0.17 135);--t-r:oklch(55% 0.19 35);--t-w:oklch(52% 0.14 245);--t-l:oklch(86% 0.16 95);--t-p:oklch(50% 0.16 310);
   --t-f:oklch(50% 0.11 55);--t-d:oklch(42% 0.035 265);--t-m:oklch(76% 0.02 250);--t-n:oklch(56% 0.10 85);--t-c:oklch(93% 0.005 250);
@@ -52,8 +52,10 @@ body.bc .bg-check .ctr{background:none}
 .pn.l{left:0}.pn.r{right:0}
 .pz{position:absolute;top:0;bottom:0;width:24px;background:var(--color-band);display:flex;flex-direction:column;align-items:center;padding-top:16px;gap:8px}
 .pz.l{left:420px}.pz.r{right:420px}
-.pz i{width:12px;height:16px;border-radius:2px;border:var(--rule-bar) solid var(--color-rule-2)}
-.pz i.on{background:var(--color-on-band);border-color:var(--color-on-band)}
+.pz i{position:relative;width:16px;height:16px;border-radius:50%;color:var(--color-rule);--top:currentColor;background:linear-gradient(var(--top) 50%,currentColor 50%)}
+.pz i::before{content:'';position:absolute;left:0;right:0;top:7px;height:2px;background:var(--color-band)}
+.pz i::after{content:'';position:absolute;left:5px;top:5px;width:6px;height:6px;box-sizing:border-box;border-radius:50%;border:2px solid var(--color-band);background:currentColor}
+.pz i.on{color:var(--color-on-band);--top:var(--color-prize)}
 .hd{display:flex;height:80px;flex:none;background:var(--color-band);color:var(--color-on-band)}
 .r .hd{flex-direction:row-reverse}
 .cc{width:80px;display:grid;place-content:center;text-align:center;background:var(--color-ink-2);box-shadow:inset 0 -4px 0 var(--a)}

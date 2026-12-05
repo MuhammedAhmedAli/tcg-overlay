@@ -59,7 +59,8 @@
           hp: { track: { ...box(q(hs, '.hp')), c: fill(q(hs, '.hp')) }, text: text(q(hs, '.hpn')) } };
       });
       const tu = q(pn, '.tu'); P.tuRule = rule(tu, 'Top'); P.turn = qa(tu, 'span').map(text);
-      P.pz = { ...box(pz), c: fill(pz) }; P.pips = qa(pz, 'i').map(i => ({ ...box(i), on: rgba(getComputedStyle(q(stage, '.pz i.on') || i).backgroundColor), off: rgba(getComputedStyle(i).borderColor) }));
+      P.pz = { ...box(pz), c: fill(pz) }; const cs = getComputedStyle(stage);
+      P.pips = qa(pz, 'i').map(i => ({ ...box(i), top: rgba(cs.getPropertyValue('--color-prize')), on: rgba(cs.getPropertyValue('--color-on-band')), off: rgba(cs.getPropertyValue('--color-rule')) }));
       L.panels.push(P);
     });
     const ttl = q(stage, '.ttl'), rd = q(stage, '.rd'), tm = q(rd, 'span');
@@ -100,7 +101,8 @@
     // a solid pixel-sized block; colour may be an array or {r,g,b} expressions
     const rect = (name, b, c, o = {}) => {
       const col = Array.isArray(c) ? { TopLeftRed: c[0], TopLeftGreen: c[1], TopLeftBlue: c[2], TopLeftAlpha: c[3] ?? 1 } : c;
-      add(name, 'Background', { UseFrameFormatSettings: 0, Width: o.wExpr ? { expr: o.wExpr } : Math.max(1, Math.round(b.w)), Height: Math.max(1, Math.round(b.h)), ...col });
+      if (o.round) add(name + 'Round', 'EllipseMask', { Width: 1, Height: 1, Center: [0.5, 0.5] });
+      add(name, 'Background', { UseFrameFormatSettings: 0, Width: o.wExpr ? { expr: o.wExpr } : Math.max(1, Math.round(b.w)), Height: Math.max(1, Math.round(b.h)), ...col, EffectMask: o.round ? { src: name + 'Round', out: 'Mask' } : undefined });
       merge(name, { center: o.centerExpr ? { expr: o.centerExpr } : [cxN(b.x + b.w / 2), cyN(b.y + b.h / 2)], px: true, blend: o.blend });
     };
     const text = (name, t, o = {}) => {
@@ -214,7 +216,18 @@
         text(`${p}Turn${k}`, t, { value: k, color: { Red1: { expr: ce(0) }, Green1: { expr: ce(1) }, Blue1: { expr: ce(2) } } }); });
       if (part === 'all') rect(p + 'Pz', P.pz, P.pz.c);
       if (has('turn')) P.pips.forEach((q, j) => { const ce = c => `iif(Ctl.${p}Prizes > ${j}, ${num(q.on[c])}, ${num(q.off[c])})`;
-        rect(`${p}Pip${j + 1}`, q, { TopLeftRed: { expr: ce(0) }, TopLeftGreen: { expr: ce(1) }, TopLeftBlue: { expr: ce(2) }, TopLeftAlpha: 1 }); });
+        // a ball: round body, band across the middle, round button in the centre
+        const id = `${p}Pip${j + 1}`, body = { TopLeftRed: { expr: ce(0) }, TopLeftGreen: { expr: ce(1) }, TopLeftBlue: { expr: ce(2) }, TopLeftAlpha: 1 }, cx = q.x + q.w / 2, cy = q.y + q.h / 2, band = P.pz.c;
+        // top half in the prize colour: a full ball in that colour, then the lower half of a ball in the body colour over it
+        const ct = c => `iif(Ctl.${p}Prizes > ${j}, ${num(q.top[c])}, ${num(q.off[c])})`, w = Math.round(q.w), h = Math.round(q.h);
+        rect(id, q, { TopLeftRed: { expr: ct(0) }, TopLeftGreen: { expr: ct(1) }, TopLeftBlue: { expr: ct(2) }, TopLeftAlpha: 1 }, { round: true });
+        add(id + 'LowRound', 'EllipseMask', { Width: 1, Height: 1, Center: [0.5, 0.5] });
+        add(id + 'Low', 'Background', { UseFrameFormatSettings: 0, Width: w, Height: h, ...body, EffectMask: { src: id + 'LowRound', out: 'Mask' } });
+        add(id + 'LowCrop', 'Crop', { Input: { src: id + 'Low' }, XOffset: 0, YOffset: 0, XSize: w, YSize: Math.floor(h / 2) });
+        merge(id + 'LowCrop', { center: [cxN(cx), cyN(q.y + h - Math.floor(h / 2) / 2)], px: true });
+        rect(id + 'Band', { x: q.x, y: cy - 1, w: q.w, h: 2 }, band);
+        rect(id + 'Btn', { x: cx - 3, y: cy - 3, w: 6, h: 6 }, band, { round: true });
+        rect(id + 'Dot', { x: cx - 1, y: cy - 1, w: 2, h: 2 }, body); });
     });
 
     const g = opts.match || {};
