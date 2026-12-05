@@ -34,6 +34,9 @@
         c: rgba(cs.color), text: el.textContent.trim() };
     };
     const q = (root, s) => root.querySelector(s), qa = (root, s) => [...root.querySelectorAll(s)];
+    // an icon row: first icon's left edge, centre line, diameter and pitch
+    const eg = el => { const es = el ? qa(el, '.e') : []; if (!es.length) return null; const a = box(es[0]);
+      return { x: a.x, cy: a.y + a.h / 2, d: a.w, step: es[1] ? box(es[1]).x - a.x : a.w + 4 }; };
     const L = { panels: [] };
     ['l', 'r'].forEach(side => {
       const pn = q(stage, '.pn.' + side), pz = q(stage, '.pz.' + side), P = {};
@@ -46,16 +49,16 @@
       const an = q(pn, '.an'); P.aname = text(q(an, 'span')); const tool = q(an, '.tool'); P.atool = tool ? text(tool) : null;
       const ai = q(pn, '.ai'); P.ai = { ...box(ai), c: fill(ai) };
       const st = q(ai, '.s'); P.astatus = st ? { ...box(st), c: fill(st), t: text(st) } : null;
-      const ea = q(ai, '.ea'); P.aenergy = ea ? { ...box(ea), c: fill(ea), t: text(ea), first: box(q(ea, '.e')) } : null;
+      const ea = q(ai, '.ea'); P.aenergy = ea ? { ...box(ea), c: fill(ea), t: text(ea), g: eg(ea), pad: parseFloat(getComputedStyle(ea).paddingLeft) } : null;
       const hpw = q(pn, '.hpw:not(.sm)'); P.ahp = { track: { ...box(q(hpw, '.hp')), c: fill(q(hpw, '.hp')) }, text: text(q(hpw, '.hpn')) };
       P.mvRule = rule(q(pn, '.mv'), 'Top');
-      P.moves = qa(pn, '.mv .mr').slice(0, 2).map(mr => ({ rule: rule(mr, 'Bottom'), cost: { ...box(q(mr, '.cost')), t: text(q(mr, '.cost')) }, name: text(q(mr, '.mn')), dmg: text(q(mr, '.dm')) }));
+      P.moves = qa(pn, '.mv .mr').slice(0, 2).map(mr => ({ rule: rule(mr, 'Bottom'), cost: { ...box(q(mr, '.cost')), t: text(q(mr, '.cost')), g: eg(q(mr, '.cost')) }, name: text(q(mr, '.mn')), dmg: text(q(mr, '.dm')) }));
       P.bnRule = rule(q(pn, '.bn'), 'Top');
       P.bench = qa(pn, '.bn .br').map(br => {
         const bt = q(br, '.bt'), hs = q(br, '.hpw.sm'), e = q(bt, '.ea');
         return { rule: rule(br, 'Bottom'), bt: { ...box(bt), c: fill(bt) }, name: text(q(br, '.bnm')),
-          energy: e ? { ...box(e), c: fill(e), t: text(e) } : null,
-          moves: qa(br, '.bmr').slice(0, 2).map(m => ({ cost: { ...box(q(m, '.cost')), t: text(q(m, '.cost')) }, name: text(q(m, '.mn')), dmg: text(q(m, '.dm')) })),
+          energy: e ? { ...box(e), c: fill(e), t: text(e), g: eg(e), pad: parseFloat(getComputedStyle(e).paddingLeft) } : null,
+          moves: qa(br, '.bmr').slice(0, 2).map(m => ({ cost: { ...box(q(m, '.cost')), t: text(q(m, '.cost')), g: eg(q(m, '.cost')) }, name: text(q(m, '.mn')), dmg: text(q(m, '.dm')) })),
           hp: { track: { ...box(q(hs, '.hp')), c: fill(q(hs, '.hp')) }, text: text(q(hs, '.hpn')) } };
       });
       const tu = q(pn, '.tu'); P.tuRule = rule(tu, 'Top'); P.turn = qa(tu, 'span').map(text);
@@ -66,7 +69,8 @@
     const ttl = q(stage, '.ttl'), rd = q(stage, '.rd'), tm = q(rd, 'span');
     L.title = { ...box(ttl), c: fill(ttl), t: text(ttl) }; L.round = { ...box(rd), c: fill(rd), t: text(q(rd, 'b')) };
     L.clock = { ...box(tm), c: fill(tm), t: text(tm) };
-    L.colors = { ink: rgba(getComputedStyle(stage).getPropertyValue('--color-ink')), warn: rgba(getComputedStyle(stage).getPropertyValue('--color-warn')), err: rgba(getComputedStyle(stage).getPropertyValue('--color-error')), muted: rgba(getComputedStyle(stage).getPropertyValue('--color-rule-2')) };
+    L.colors = { ink: rgba(getComputedStyle(stage).getPropertyValue('--color-ink')), warn: rgba(getComputedStyle(stage).getPropertyValue('--color-warn')), err: rgba(getComputedStyle(stage).getPropertyValue('--color-error')), muted: rgba(getComputedStyle(stage).getPropertyValue('--color-rule-2')),
+      types: 'grwlpfdmcn'.split('').map(t => rgba(getComputedStyle(stage).getPropertyValue('--t-' + t))), glyph: rgba(getComputedStyle(stage).getPropertyValue('--color-dark')) };
     return L;
   }
 
@@ -109,7 +113,7 @@
       merge(name, { center: o.centerExpr ? { expr: o.centerExpr } : [cxN(b.x + b.w / 2), cyN(b.y + b.h / 2)], px: true, blend: o.blend });
     };
     const text = (name, t, o = {}) => {
-      const [font, style] = FONT(t.fam, t.wt);
+      const [font, style] = t.fam === 'TCG Energy' ? ['TCG Energy', 'Regular'] : FONT(t.fam, t.wt);
       let value = String(o.value ?? t.text); if (t.upper) value = value.toUpperCase();
       const c = o.color || { Red1: t.c[0], Green1: t.c[1], Blue1: t.c[2] };
       add(name, 'TextPlus', { GlobalOut: 99999, UseFrameFormatSettings: 1, Width: W, Height: H,
@@ -128,6 +132,34 @@
       rect(id + 'Fill', tr, { TopLeftRed: { expr: ce(0) }, TopLeftGreen: { expr: ce(1) }, TopLeftBlue: { expr: ce(2) }, TopLeftAlpha: 1 },
         { wExpr: `max(1, floor(${num(tr.w)}*${r}))`, centerExpr: `Point((${num(tr.x)} + ${id}Fill.Width/2)/${W}, ${num(cyN(tr.y + tr.h / 2))})`, blend: `${blend || 1}*iif(Ctl.${hpC} > 0, 1, 0)` });
       text(id + 'Text', txt, { expr: `Text(floor(Ctl.${hpC}).."/"..floor(Ctl.${maxC}))` , blend });
+    };
+    /* energy icons: the typed text ("R P C") becomes coloured circles with the symbol from the TCG Energy font.
+       Anything that isn't single letters (such as "Ability") is shown as plain text instead. */
+    const ORDER = 'GRWLPFDMCN';
+    const eGeo = (cost, sibs, d) => {
+      if (cost.g) return cost.g;
+      const o = sibs.map(m => m.cost.g).find(Boolean);
+      return { x: cost.x, cy: cost.y + cost.h / 2, d: o ? o.d : d, step: o ? o.step : d + 4 };
+    };
+    const energy = (id, t, g, slots, o) => {
+      const { label, page, blend, value, bg } = o, B = blend || '1';
+      // Lua that reads the typed text: ok (all single energy letters), n (how many), r (type index of slot K, 1-based in ORDER)
+      const parse = K => `local v = ${id}Txt.StyledText\nif type(v) ~= "string" then v = v and v.Value end\nlocal ok, n, r = true, 0, 0\nfor w in tostring(v or ""):gmatch("%S+") do n = n + 1\nlocal f = #w == 1 and ("${ORDER}"):find(w:upper(), 1, true)\nif not f then ok = false end\nif n == ${K} then r = f or 0 end end\nif not ok then r = 0 end`;
+      if (bg) { // backing strip sized to the number of icons
+        add(id + 'Bg', 'Background', { UseFrameFormatSettings: 0, Height: Math.max(1, Math.round(bg.h)), TopLeftRed: bg.c[0], TopLeftGreen: bg.c[1], TopLeftBlue: bg.c[2], TopLeftAlpha: bg.c[3] ?? 1,
+          Width: { expr: `:${parse(0)}\nif not ok then return ${Math.round(bg.w)} end\nreturn math.floor(${num(2 * bg.pad + g.d)} + (math.max(1, math.min(n, ${slots})) - 1)*${num(g.step)} + 0.5)` } });
+        merge(id + 'Bg', { center: { expr: `Point((${num(bg.x)} + ${id}Bg.Width/2)/${W}, ${num(cyN(bg.y + bg.h / 2))})` }, px: true,
+          blend: `:${parse(0)}\nif ok and n == 0 then return 0 end\nreturn ${B}` });
+      }
+      text(id + 'Txt', t, { label, page, value, blend: `:${parse(0)}\nif ok then return 0 end\nreturn ${B}` });
+      const K = L.colors.types, G = L.colors.glyph;
+      for (let k = 0; k < slots; k++) {
+        const sid = `${id}E${k + 1}`, cx = g.x + g.d / 2 + k * g.step, on = `:${parse(k + 1)}\nif r < 1 then return 0 end\nreturn ${B}`;
+        const col = c => ({ expr: `:${parse(k + 1)}\nlocal t = { ${K.map(v => num(v[c])).join(', ')} }\nreturn t[r] or 0` });
+        rect(sid + 'C', { x: cx - g.d / 2, y: g.cy - g.d / 2, w: g.d, h: g.d }, { TopLeftRed: col(0), TopLeftGreen: col(1), TopLeftBlue: col(2), TopLeftAlpha: 1 }, { round: true, blend: on });
+        text(sid + 'S', { x: cx, y: g.cy, anchor: 0, px: g.d, fam: 'TCG Energy', wt: 400, c: G, text: '' },
+          { expr: `:${parse(k + 1)}\nif r < 1 or r > 9 then return Text("") end\nreturn Text(("${ORDER}"):sub(r, r))`, blend: on });
+      }
     };
     const image = (id, b, page, label, blend, force) => {
       if (!opts.images && !force) { rect(id + 'Box', b, b.c, { blend }); return; }
@@ -182,15 +214,15 @@
       image(p + 'A', P.ai, page, 'Active');
       if (P.astatus) { ctrl(p + 'AStatus', { name: 'Show status', type: 'check', def: st.status ? 1 : 0, page });
         rect(p + 'AStBg', P.astatus, P.astatus.c, { blend: `Ctl.${p}AStatus` }); text(p + 'AStT', P.astatus.t, { label: 'Status', page, blend: `Ctl.${p}AStatus`, value: st.status || P.astatus.t.text }); }
-      if (P.aenergy) { const e = P.aenergy; rect(p + 'AEnBg', e, e.c);
-        text(p + 'AEnT', { ...e.t, x: e.x + 8, anchor: -1 }, { label: 'Attached energy', page, value: st.energy ?? e.t.text }); }
+      if (P.aenergy) { const e = P.aenergy;
+        energy(p + 'AEn', { ...e.t, x: e.x + e.pad, anchor: -1 }, e.g, 6, { label: 'Attached energy', page, value: st.energy ?? e.t.text, bg: e }); }
       hpBar(p + 'AHp', P.ahp.track, P.ahp.text, p + 'AHP', p + 'AMax', page, 'Active', { hp: st.hp ?? 60, max: st.max ?? 60 });
       if (part === 'all') rect(p + 'MvRule', P.mvRule, P.mvRule.c);
       P.moves.forEach((m, j) => {
         const id = `${p}AM${j + 1}`, blend = j ? `Ctl.${p}AMove2` : undefined;
         if (j) ctrl(p + 'AMove2', { name: 'Show attack 2', type: 'check', def: st.moves2 ? 1 : 0, page });
         rect(id + 'Rule', m.rule, m.rule.c, { blend });
-        text(id + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, { label: `Attack ${j + 1} cost`, page, blend, value: st.moves?.[j]?.cost ?? m.cost.t.text });
+        energy(id + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, eGeo(m.cost, P.moves, 24), 4, { label: `Attack ${j + 1} cost`, page, blend, value: st.moves?.[j]?.cost ?? m.cost.t.text });
         text(id + 'Name', m.name, { label: `Attack ${j + 1}`, page, blend });
         text(id + 'Dmg', m.dmg, { label: `Attack ${j + 1} damage`, page, blend });
       });
@@ -205,12 +237,12 @@
         const show = one ? undefined : `Ctl.${id}On`;
         if (!one) { ctrl(id + 'On', { name: `Show bench ${b + 1}`, type: 'check', def: bs.on ? 1 : 0, page }); rect(id + 'Rule', B.rule, B.rule.c); }
         image(id, B.bt, page, lab, show);
-        if (B.energy) { rect(id + 'EnBg', B.energy, B.energy.c, { blend: show }); text(id + 'EnT', { ...B.energy.t, x: B.energy.x + 4, anchor: -1 }, { label: lab + ' energy', page, blend: show, value: bs.energy ?? B.energy.t.text }); }
+        if (B.energy) energy(id + 'En', { ...B.energy.t, x: B.energy.x + B.energy.pad, anchor: -1 }, B.energy.g, 4, { label: lab + ' energy', page, blend: show, value: bs.energy ?? B.energy.t.text, bg: B.energy });
         text(id + 'Name', B.name, { label: lab, page, blend: show, value: bs.name });
         B.moves.forEach((m, j) => {
           const mid = `${id}M${j + 1}`, bl = j ? `${show}*Ctl.${id}Move2` : show;
           if (j) ctrl(id + 'Move2', { name: `${lab}: show attack 2`, type: 'check', def: bs.moves2 ? 1 : 0, page });
-          text(mid + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, { label: `${lab} attack ${j + 1} cost`, page, blend: bl, value: bs.moves?.[j]?.cost ?? m.cost.t.text });
+          energy(mid + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, eGeo(m.cost, P.bench.flatMap(x => x.moves), 16), 3, { label: `${lab} attack ${j + 1} cost`, page, blend: bl, value: bs.moves?.[j]?.cost ?? m.cost.t.text });
           text(mid + 'Name', m.name, { label: `${lab} attack ${j + 1}`, page, blend: bl, value: bs.moves?.[j]?.name });
           text(mid + 'Dmg', m.dmg, { label: `${lab} attack ${j + 1} damage`, page, blend: bl, value: bs.moves?.[j]?.dmg });
         });
@@ -269,7 +301,7 @@
       add(name, 'Merge', { Background: { src: prev }, Foreground: { src: m.fg }, PerformDepthMerge: 0,
         Center: m.center ? (m.center.expr ? m.center : m.center) : undefined,
         Size: m.px ? { expr: 'Ctl.PxScale' } : undefined,
-        Blend: m.blend ? { expr: `min(1, max(0, ${m.blend}))` } : undefined });
+        Blend: m.blend ? { expr: m.blend[0] === ':' ? m.blend : `min(1, max(0, ${m.blend}))` } : undefined });
       prev = name;
     });
     if (part === 'bench' || part === 'benchImage') {

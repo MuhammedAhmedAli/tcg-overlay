@@ -20,8 +20,8 @@
   --color-accent:oklch(88% 0.200 120);--color-accent-ink:oklch(16% 0.080 260);--color-accent-deep:oklch(58% 0.145 125);
   --color-focus:oklch(58% 0.145 125);--color-error:oklch(52% 0.19 27);--color-prize:oklch(58% 0.2 27);--color-warn:oklch(72% 0.15 70);
   --color-key:oklch(64% 0.20 145);--color-scrim:oklch(10% 0.06 262 / 0.82);--color-on-ink-muted:oklch(78% 0.02 250);
-  --t-g:oklch(78% 0.17 135);--t-r:oklch(55% 0.19 35);--t-w:oklch(52% 0.14 245);--t-l:oklch(86% 0.16 95);--t-p:oklch(50% 0.16 310);
-  --t-f:oklch(50% 0.11 55);--t-d:oklch(42% 0.035 265);--t-m:oklch(76% 0.02 250);--t-n:oklch(56% 0.10 85);--t-c:oklch(93% 0.005 250);
+  --t-g:oklch(71% 0.162 143);--t-r:oklch(68% 0.170 32);--t-w:oklch(75% 0.113 234);--t-l:oklch(86% 0.151 84);--t-p:oklch(62% 0.114 324);
+  --t-f:oklch(71% 0.173 51);--t-d:oklch(60% 0.097 207);--t-m:oklch(72% 0.006 197);--t-n:oklch(56% 0.10 85);--t-c:oklch(93% 0.005 250);
   --font-display:"Saira Condensed",sans-serif;--font-body:"Albert Sans",ui-sans-serif,sans-serif;--font-outlier:"JetBrains Mono",ui-monospace,monospace;
   --radius:4px;--rule-hair:1px;--rule-bar:2px;--tracking-display:-0.015em;
   --dur-micro:120ms;--dur-short:220ms;
@@ -75,10 +75,11 @@ body.bc .bg-check .ctr{background:none}
 .st{position:absolute;left:0;top:0;display:flex;flex-wrap:wrap}
 .s{font:700 16px/1.2 var(--font-body);padding:4px 8px;background:var(--color-band);color:var(--color-on-band)}
 .ea{position:absolute;left:0;bottom:0;display:flex;gap:4px;padding:4px 8px;background:var(--color-scrim);border-top-right-radius:var(--radius);flex-wrap:wrap;max-width:100%}
-.e{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c);color:var(--on,var(--color-on-band));font:800 15px/1 var(--font-display);font-style:normal;flex:none}
-.e[data-t=G]{--c:var(--t-g);--on:var(--color-dark)}.e[data-t=R]{--c:var(--t-r)}.e[data-t=W]{--c:var(--t-w)}.e[data-t=L]{--c:var(--t-l);--on:var(--color-dark)}.e[data-t=P]{--c:var(--t-p)}
-.e[data-t=F]{--c:var(--t-f)}.e[data-t=D]{--c:var(--t-d);box-shadow:inset 0 0 0 1.5px var(--color-rule-2)}.e[data-t=M]{--c:var(--t-m);--on:var(--color-dark)}.e[data-t=N]{--c:var(--t-n)}.e[data-t=C]{--c:var(--t-c);--on:var(--color-dark);box-shadow:inset 0 0 0 1px var(--color-rule)}
-.e.sm{width:16px;height:16px;font-size:11px}
+.e{position:relative;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c);color:var(--color-dark);font-style:normal;flex:none}.e .eh{display:none}
+.e::before{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:no-repeat center/100% 100%;mask:no-repeat center/100% 100%}
+.e[data-t=G]{--c:var(--t-g)}.e[data-t=R]{--c:var(--t-r)}.e[data-t=W]{--c:var(--t-w)}.e[data-t=L]{--c:var(--t-l)}.e[data-t=P]{--c:var(--t-p)}
+.e[data-t=F]{--c:var(--t-f)}.e[data-t=D]{--c:var(--t-d)}.e[data-t=M]{--c:var(--t-m)}.e[data-t=N]{--c:var(--t-n);color:var(--color-on-band);font:800 15px/1 var(--font-display)}.e[data-t=N]::before{content:none}.e[data-t=C]{--c:var(--t-c);box-shadow:inset 0 0 0 1px var(--color-rule)}
+.e.sm{width:16px;height:16px}.e.sm[data-t=N]{font-size:11px}
 .hpw{flex:none;display:flex;align-items:center;gap:12px;margin:12px 16px 0}
 .hp{position:relative;flex:1;height:8px;background:var(--color-paper-3)}
 .hpf{position:absolute;inset:0 auto 0 0;background:var(--hc)}
@@ -214,7 +215,7 @@ const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>ls.set(KEY,JSON.stringi
 let toastT; function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 
 /* ---------- stage ---------- */
-const eIcon=(t,c='')=>`<i class="e ${c}" data-t="${TYPES[t]?t:'C'}" title="${(TYPES[t]||TYPES.C)[0]}">${TYPES[t]?t:'C'}</i>`;
+const eIcon=(t,c='')=>{const k=TYPES[t]?t:'C';return `<i class="e ${c}" data-t="${k}" title="${TYPES[k][0]}">${k==='N'?k:`<b class="eh">${k}</b>`}</i>`};
 const initials=n=>String(n||'?').replace(/^N’s\s+/,'').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
 function monImg(m){const s=imgSrc(m.img);if(s)return `<img src="${h(s)}" alt="">`;return `<div class="ph"><span>${h(initials(m.name))}</span></div>`}
 function hpBar(m,c=''){const max=+m.maxHp||0,hp=Math.max(0,+m.hp||0),pct=max?Math.min(100,hp/max*100):0;const col=pct>50?'var(--color-ink)':pct>25?'var(--color-warn)':'var(--color-error)';return `<div class="hpw ${c}"><div class="hp"><div class="hpf" style="width:${pct}%;--hc:${col}"></div></div><span class="hpn">${h(hp)}<small>/${h(max)}</small></span></div>`}
