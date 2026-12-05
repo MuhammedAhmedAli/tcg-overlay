@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCG Stream Overlay</title>
+<style id="fonts">%%FONTS%%</style>
+<style>
+/*
+VOICE: arena broadcast graphic, crisp and quiet so the table video stays the star.
+IDEA: a tournament feature-match lower-third system, with the operator's edit desk beside it.
+PICTURE: the 1920x1080 overlay itself, live, scaled into the window.
+COLOUR and TYPE: deep ink panels, one accent per player, energy-type colours; Barlow Condensed.
+LAYOUT: two player columns, open centre for video, title top, round and clock bottom; editor drawer on the right.
+*/
+:root{color-scheme:dark;--ink:#ecebe7;--ui:#17181b;--ui2:#222327;--line:#33353b;--mut:#9a9ca3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0c0c0e;color:var(--ink);font:15px/1.4 'Barlow Condensed',system-ui,sans-serif;overflow:hidden}
+body.bc{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+/* viewport + stage */
+.vp{position:fixed;left:0;top:52px;right:420px;bottom:0;overflow:hidden}
+body.bc .vp{top:0;right:0}
+body.bc .tb,body.bc .dr{display:none}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;color:#fff;font-family:'Barlow Condensed',sans-serif;letter-spacing:.01em}
+.bgl{position:absolute;inset:0}
+.ctr{position:absolute;left:444px;right:444px;top:0;bottom:0}
+.bg-check .ctr{background:repeating-conic-gradient(#2a2b2f 0 25%,#222326 0 50%) 0 0/40px 40px}
+.bg-green .ctr,.bg-green.full{background:#00b140}
+body.bc .bg-check .ctr{background:none}
+.bgl video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bgl.full .ctr{left:0;right:0}
+/* panels */
+.stage{--bg:#141518;--card:#1e1f23;--card2:#26282d;--rule:#2f3238;--txt:#f3f1ec;--mut2:#9a9ca3}
+.pn{position:absolute;top:0;bottom:0;width:420px;display:flex;flex-direction:column;gap:6px;padding:0 0 0;background:var(--bg);color:var(--txt)}
+.pn.l{left:0}.pn.r{right:0}
+.pn>*:not(.hd){margin:0 10px}
+.pz{position:absolute;top:0;bottom:0;width:24px;background:var(--a);display:flex;flex-direction:column;align-items:center;padding-top:16px;gap:7px;overflow:hidden}
+.pz.l{left:420px}.pz.r{right:420px}
+.pz i{width:12px;height:16px;border-radius:1px;border:2px solid #ffffff80}
+.pz i.on{background:#fff;border-color:#fff}
+.hd{display:flex;align-items:center;gap:12px;height:80px;flex:none;background:var(--a);padding:0 14px 0 10px}
+.r .hd{flex-direction:row-reverse;padding:0 10px 0 14px}
+.cc{width:60px;height:60px;border-radius:2px;background:var(--txt);color:#141518;display:grid;place-content:center;text-align:center;line-height:1}
+.cc b{font-size:27px;font-weight:800}.cc small{font-size:15px;font-weight:700;margin-top:3px;color:#55575e}
+.nm{flex:1;font-size:32px;font-weight:800;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1;color:#fff}
+.r .nm{text-align:right}
+.sc{font-size:58px;font-weight:800;line-height:1;min-width:34px;text-align:center;color:#fff}
+.an{display:flex;align-items:baseline;justify-content:space-between;gap:8px;height:38px;padding:4px 2px 0;font-size:31px;font-weight:700;line-height:1}
+.an span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool{font-style:normal;font-size:16px;font-weight:600;color:var(--mut2);white-space:nowrap}
+.ai{position:relative;height:262px;flex:none;border-radius:2px;overflow:hidden;background:var(--card)}
+.ai img,.bt img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{width:100%;height:100%;display:grid;place-items:center;background:var(--card)}
+.ph span{font-size:96px;font-weight:800;color:var(--rule)}
+.bt .ph{background:var(--card2)}.bt .ph span{font-size:34px;color:#3a3d44}
+.st{position:absolute;left:0;top:0;display:flex;gap:0;flex-wrap:wrap}
+.s{font-size:17px;font-weight:800;text-transform:uppercase;padding:4px 10px;background:#7d4bb3;color:#fff;letter-spacing:.04em}
+.s-burned{background:#d44a2a}.s-asleep{background:#3f6fb8}.s-paralyzed{background:#e2b82e;color:#141518}.s-confused{background:#b8407e}
+.ea{position:absolute;left:0;bottom:0;display:flex;gap:4px;padding:6px 8px;background:#141518e6;flex-wrap:wrap;max-width:100%}
+.e{--c:#ccc;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-weight:800;font-size:15px;line-height:1;flex:none}
+.e[data-t=C],.e[data-t=L]{color:#141518}
+.e[data-t=D]{box-shadow:inset 0 0 0 2px #6b707a}
+.e.sm{width:17px;height:17px;font-size:10px}
+.e[data-t=D].sm{box-shadow:inset 0 0 0 1.5px #6b707a}
+.hpw{flex:none;display:flex;align-items:center;gap:10px}
+.hp{position:relative;flex:1;height:10px;background:var(--card2)}
+.hpf{position:absolute;inset:0 auto 0 0;background:var(--hc)}
+.hpn{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hpn small{font-size:17px;color:var(--mut2);font-weight:700}
+.hpw.sm{gap:6px}.hpw.sm .hp{height:5px}.hpw.sm .hpn{font-size:15px}.hpw.sm .hpn small{font-size:12px}
+.mv{display:flex;flex-direction:column;gap:2px}
+.mr{display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;background:var(--card)}
+.cost{display:flex;gap:3px;min-width:26px}
+.mn{flex:1;font-size:25px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm{font-size:27px;font-weight:800}
+.ab{font-size:13px;font-weight:800;text-transform:uppercase;color:var(--a);border:1.5px solid var(--a);padding:1px 5px;letter-spacing:.05em}
+.bn{flex:1;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:4px;margin-top:4px!important}
+.br{display:flex;gap:10px;background:var(--card);overflow:hidden}
+.br.empty{align-items:center;justify-content:center;color:#3a3d44;font-size:18px;font-weight:700;text-transform:uppercase;background:none;border:1.5px solid var(--card2)}
+.bt{position:relative;width:124px;flex:none;background:var(--card2)}
+.bt .ea{padding:3px 4px;gap:2px}
+.bt .s{font-size:11px;padding:1px 5px}
+.bi{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:4px 10px 6px 0}
+.bnr{display:flex;align-items:baseline;gap:8px}
+.bnm{flex:1;font-size:21px;font-weight:700;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm{display:flex;flex-direction:column;gap:1px}
+.bmr{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600;line-height:1.15;color:#d6d4cf}
+.bmr .cost{min-width:17px;gap:2px}.bmr .ab{font-size:10px;padding:0 3px;border-width:1px}
+.bmr .mn{font-size:16px;font-weight:600}.bmr .dm{font-size:17px;color:var(--txt)}
+.tu{display:flex;justify-content:space-around;height:40px;flex:none;align-items:center;font-size:21px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:0!important;border-top:4px solid var(--a)}
+.tu .u{color:#4a4d55;text-decoration:line-through;text-decoration-thickness:2px}
+.ttl,.rd{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#141518;color:#f3f1ec;white-space:nowrap}
+.ttl{top:0;padding:6px 26px 7px;font-size:27px;font-weight:700}
+.rd{bottom:0;font-size:28px;font-weight:800}
+.rd b{padding:6px 24px;text-transform:uppercase;letter-spacing:.05em}
+.rd span{padding:6px 20px;background:#f3f1ec;color:#141518;font-variant-numeric:tabular-nums}
+.ttl:empty{display:none}
+/* toolbar */
+.tb{position:fixed;left:0;top:0;right:420px;height:52px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--ui);border-bottom:1px solid var(--line);overflow-x:auto}
+.tb h1{font-size:19px;margin:0 8px 0 0;white-space:nowrap}
+.btn{min-height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--ui2);cursor:pointer;white-space:nowrap;font-weight:600}
+.btn:hover{border-color:#6a6d75}.btn.pri{background:#ecebe7;border-color:#ecebe7;color:#141518}
+.btn.sm{min-height:30px;padding:0 9px;font-size:14px}.btn.x{color:#ff8d8d}
+:focus-visible{outline:2px solid #ecebe7;outline-offset:2px}
+.tb .sp{flex:1}.kbd{color:var(--mut);font-size:13px;white-space:nowrap}
+/* drawer */
+.dr{position:fixed;top:0;right:0;bottom:0;width:420px;background:var(--ui);border-left:1px solid var(--line);display:flex;flex-direction:column}
+.tabs{display:flex;border-bottom:1px solid var(--line);flex:none}
+.tabs button{flex:1;min-height:48px;background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;font-weight:700;font-size:16px;color:var(--mut)}
+.tabs button.on{color:var(--ink);border-color:var(--ink)}
+.dc{flex:1;overflow-y:auto;padding:12px 14px 40px}
+.dc h3{font-size:17px;margin:18px 0 8px;color:var(--ink)}
+.dc h3:first-child{margin-top:4px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{grid-template-columns:1fr 1fr 1fr}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+.f input,.f select,textarea{min-height:36px;padding:5px 9px;border-radius:6px;border:1px solid var(--line);background:#0f1012;font-size:16px;color:var(--ink);width:100%}
+.f input[type=color]{padding:2px;height:36px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.chk{display:flex;align-items:center;gap:6px;font-size:15px;min-height:32px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#ecebe7}
+details.bx{border:1px solid var(--line);border-radius:6px;margin-top:8px;background:#121315}
+details.bx>summary{cursor:pointer;padding:9px 12px;font-weight:700;display:flex;align-items:center;gap:8px;list-style:none}
+details.bx>summary::-webkit-details-marker{display:none}
+details.bx>summary .sp{flex:1}
+details.bx>div{padding:4px 12px 12px}
+.pick{display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-height:32px;padding:4px;border:1px dashed var(--line);border-radius:6px}
+.pick .e{cursor:pointer}.pick .e:hover{outline:2px solid #ff6b6b}
+.pal{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.pal .e{cursor:pointer;opacity:.85}.pal .e:hover{opacity:1;transform:scale(1.1)}
+.mvE{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.hint{font-size:13px;color:var(--mut);margin:4px 0}
+.snap{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.snap span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:12px}
+/* modal + toast */
+.md{position:fixed;inset:0;background:#000c;display:none;place-items:center;z-index:9;padding:20px}
+.md.on{display:grid}
+.mb{background:var(--ui);border:1px solid var(--line);border-radius:10px;padding:16px;max-width:min(1000px,100%);width:100%}
+.mb img{width:100%;display:block;border-radius:6px;background:repeating-conic-gradient(#2a2b2f 0 25%,#222326 0 50%) 0 0/24px 24px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a2b30;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="tb">
+  <h1>TCG overlay</h1>
+  <button class="btn pri" data-act="export">Export PNG</button>
+  <label class="btn" style="display:flex;align-items:center">Load video<input type="file" accept="video/*" id="vfile" hidden></label>
+  <button class="btn" data-act="bc">Broadcast view</button>
+  <span class="sp"></span><span class="kbd">H hides editor · Esc returns</span>
+</div>
+<div class="vp" id="vp"><div class="stage" id="stage"></div></div>
+<aside class="dr" id="dr"><div class="tabs" id="tabs"></div><div class="dc" id="dc"></div></aside>
+<div class="md" id="md"><div class="mb">
+  <img id="mdImg" alt="Exported overlay preview">
+  <p class="hint" id="mdHint"></p>
+  <div class="row"><button class="btn pri" data-act="dl">Download PNG</button><button class="btn" data-act="copyImg">Copy image</button><button class="btn" data-act="closeMd">Close</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>%%LIB%%</script>
+<script>
+{
+const KEY='tcgov.state', SKEY='tcgov.snaps', IKEY='tcgov.img.';
+const TYPES={G:['Grass','#4c9a52'],R:['Fire','#d9553a'],W:['Water','#3a82c4'],L:['Lightning','#e6b422'],P:['Psychic','#8e5bb5'],F:['Fighting','#a8683a'],D:['Darkness','#2b2d33'],M:['Metal','#868c94'],N:['Dragon','#a3873a'],C:['Colorless','#d9d6cf']};
+const STATUS=['Poisoned','Burned','Asleep','Paralyzed','Confused'], EXCL=['Asleep','Paralyzed','Confused'];
+const $=id=>document.getElementById(id);
+const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank=()=>({name:'',img:'',hp:0,maxHp:0,status:[],tool:'',energy:[],moves:[]});
+const mon=(name,hp,maxHp,energy,moves,extra={})=>Object.assign(blank(),{name,hp,maxHp,energy,moves},extra);
+const atk=(name,cost,dmg)=>({kind:'attack',name,cost,dmg:String(dmg)});
+const abl=name=>({kind:'ability',name,cost:[],dmg:''});
+const DEFAULT={title:'Feature Match · Table 1',round:'Swiss Round 5',timer:'19:20',bg:'check',fit:'center',
+ p:[{code:'JP',record:'4/0/0',name:'Kenji Arata',score:1,prizes:6,accent:'#1d8a7e',used:{energy:true,supporter:false,retreat:false},
+   active:mon('Budew',30,30,['G'],[atk('Itchy Pollen',['G'],10)]),
+   bench:[mon('Drakloak',90,90,['P'],[abl('Recon Directive'),atk('Dragon Headbutt',['R','P'],70)]),mon('Dreepy',70,70,[],[atk('Petty Grudge',['P'],10),atk('Bite',['R','P'],40)]),mon('Dreepy',70,70,[],[atk('Petty Grudge',['P'],10),atk('Bite',['R','P'],40)]),mon('Dunsparce',60,60,['C'],[atk('Gnaw',['C'],10),atk('Dig',['C','C'],30)]),blank()]},
+  {code:'CL',record:'4/0/0',name:'Lucas Ferreyra',score:1,prizes:5,accent:'#c8452c',used:{energy:true,supporter:true,retreat:false},
+   active:mon('N’s Zorua',60,70,['D'],[atk('Scratch',['D'],20)],{status:['Poisoned']}),
+   bench:[mon('Munkidori',110,110,['D','P'],[abl('Adrena-Brain'),atk('Mind Bend',['P','C'],60)]),mon('N’s Zekrom',130,130,['L'],[atk('Shred',['C','C','C'],70),atk('Rampaging Thunder',['L','L','C'],250)]),mon('Meowth ex',170,170,[],[abl('Last-Ditch Catch'),atk('Tuck Tail',['C','C'],60)]),mon('Pecharunt ex',180,190,['D'],[abl('Subjugating Chains'),atk('Irritated Outburst',['D','D'],'60+')]),mon('N’s Zorua',70,70,[],[atk('Scratch',['D'],20)])]}]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){toast('Browser storage is full or blocked; changes kept for this session only.');return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let S; try{S=JSON.parse(ls.get(KEY))}catch(e){} if(!S||!S.p) S=clone(DEFAULT);
+S.p.forEach((P,i)=>{if(P.accent==='#2f6bff')P.accent='#1d8a7e';if(P.accent==='#e0364f')P.accent='#c8452c'});
+let SN; try{SN=JSON.parse(ls.get(SKEY))||[]}catch(e){SN=[]}
+const IMG={};
+const imgSrc=v=>{if(!v)return'';if(v.startsWith('img:')){const id=v.slice(4);if(!(id in IMG))IMG[id]=ls.get(IKEY+id)||'';return IMG[id]}return v};
+let tab=0, timerT=null, saveT=null; const openSet=new Set();
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
+const set=(p,v)=>{const ks=p.split('.'),last=ks.pop();ks.reduce((o,k)=>o[k],S)[last]=v};
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>ls.set(KEY,JSON.stringify(S)),250)};
+let toastT; function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- stage ---------- */
+const eIcon=(t,c='')=>{const T=TYPES[t]||TYPES.C;return `<i class="e ${c}" data-t="${h(t)}" style="--c:${T[1]}">${h(t)}</i>`};
+const initials=n=>String(n||'?').replace(/^N’s\s+/,'').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+function monImg(m){const s=imgSrc(m.img);if(s)return `<img src="${h(s)}" alt="">`;return `<div class="ph"><span>${h(initials(m.name))}</span></div>`}
+function hpBar(m,c=''){const max=+m.maxHp||0,hp=Math.max(0,+m.hp||0),pct=max?Math.min(100,hp/max*100):0;const col=pct>50?'#f3f1ec':pct>25?'#e6b422':'#e04a3a';return `<div class="hpw ${c}"><div class="hp"><div class="hpf" style="width:${pct}%;--hc:${col}"></div></div><span class="hpn">${h(hp)}<small>/${h(max)}</small></span></div>`}
+const cost=m=>m.kind==='ability'?'<b class="ab">Ability</b>':m.cost.map(t=>eIcon(t,'')).join('');
+const moveRow=m=>`<div class="mr"><span class="cost">${cost(m)}</span><span class="mn">${h(m.name)}</span><span class="dm">${h(m.dmg)}</span></div>`;
+const bMove=m=>`<div class="bmr"><span class="cost">${m.kind==='ability'?'<b class="ab">Ability</b>':m.cost.map(t=>eIcon(t,'sm')).join('')}</span><span class="mn">${h(m.name)}</span><span class="dm">${h(m.dmg)}</span></div>`;
+const statusB=m=>m.status.length?`<div class="st">${m.status.map(s=>`<b class="s s-${h(s.toLowerCase())}">${h(s)}</b>`).join('')}</div>`:'';
+function benchRow(m){if(!m.name)return '<div class="br empty"><span>Empty bench</span></div>';
+ return `<div class="br"><div class="bt">${monImg(m)}${statusB(m)}${m.energy.length?`<div class="ea">${m.energy.map(t=>eIcon(t,'sm')).join('')}</div>`:''}</div><div class="bi"><div class="bnm">${h(m.name)}${m.tool?` <small style="font-size:14px;opacity:.7">· ${h(m.tool)}</small>`:''}</div><div class="bm">${m.moves.slice(0,2).map(bMove).join('')}</div>${hpBar(m,'sm')}</div></div>`}
+function panel(i){const P=S.p[i],A=P.active,side=i?'r':'l',a=h(P.accent);
+ return `<section class="pn ${side}" style="--a:${a}">
+  <header class="hd"><div class="cc"><b>${h(P.code)}</b><small>${h(P.record)}</small></div><div class="nm">${h(P.name)}</div><div class="sc">${h(P.score)}</div></header>
+  <div class="an"><span>${h(A.name)}</span>${A.tool?`<em class="tool">${h(A.tool)}</em>`:''}</div>
+  <div class="ai">${A.name?monImg(A):''}${statusB(A)}${A.energy.length?`<div class="ea">${A.energy.map(t=>eIcon(t)).join('')}</div>`:''}</div>
+  ${hpBar(A)}
+  <div class="mv">${A.moves.map(moveRow).join('')}</div>
+  <div class="bn">${P.bench.map(benchRow).join('')}</div>
+  <footer class="tu">${['energy','supporter','retreat'].map(k=>`<span class="${P.used[k]?'u':''}">${k}</span>`).join('')}</footer>
+ </section><div class="pz ${side}" style="--a:${a}">${[0,1,2,3,4,5].map(j=>`<i class="${j<P.prizes?'on':''}"></i>`).join('')}</div>`}
+const stage=$('stage'); let vidURL='';
+function renderStage(){
+ const v=stage.querySelector('video');
+ if(!stage.querySelector('.bgl')) stage.innerHTML=`<div id="cap" style="position:absolute;inset:0"><div class="bgl"><div class="ctr"></div></div><div id="ov"></div></div>`;
+ const bgl=stage.querySelector('.bgl'); bgl.className=`bgl bg-${S.bg} ${S.fit==='full'?'full':''}`;
+ $('ov').innerHTML=panel(0)+panel(1)+`<div class="ttl">${h(S.title)}</div><div class="rd"><b>${h(S.round)}</b><span id="tmr">${h(S.timer)}</span></div>`;
+}
+function fit(){const vp=$('vp'),w=vp.clientWidth,hh=vp.clientHeight,s=Math.min(w/1920,hh/1080);stage.style.transform=`scale(${s})`;stage.style.left=(w-1920*s)/2+'px';stage.style.top=(hh-1080*s)/2+'px'}
+const ro=new ResizeObserver(fit); ro.observe($('vp'));
+
+/* ---------- editor ---------- */
+const inp=(k,label,type='text',extra='')=>`<label class="f">${label}<input type="${type}" data-k="${k}" value="${h(get(k))}" ${extra}></label>`;
+const pick=(k)=>`<div class="pick" title="Click an icon to remove it">${get(k).map((t,j)=>`<span data-act="rmE" data-k="${k}" data-i="${j}">${eIcon(t)}</span>`).join('')||'<span class="hint">None</span>'}</div><div class="pal">${Object.keys(TYPES).map(t=>`<span data-act="addE" data-k="${k}" data-t="${t}" title="Add ${TYPES[t][0]}">${eIcon(t,'sm')}</span>`).join('')}</div>`;
+function monEd(k){const m=get(k);
+ return `${inp(k+'.name','Name')}
+ <div class="row"><label class="btn sm" style="display:inline-flex;align-items:center">Upload image<input type="file" accept="image/*" data-img="${k}" hidden></label>${m.img?`<button class="btn sm x" data-act="rmImg" data-k="${k}">Remove image</button>`:''}</div>
+ <label class="f" style="margin-top:6px">Image URL (upload is more reliable for PNG export)<input type="text" data-k="${k}.img" value="${h(m.img.startsWith('img:')?'':m.img)}" placeholder="https://…" data-rr></label>
+ <div class="g" style="margin-top:8px">${inp(k+'.hp','HP','number')}${inp(k+'.maxHp','Max HP','number')}</div>
+ <div class="row">${[-10,-30,-50,10,30].map(d=>`<button class="btn sm" data-act="hp" data-k="${k}" data-d="${d}">${d>0?'+':''}${d}</button>`).join('')}<button class="btn sm" data-act="heal" data-k="${k}">Full</button></div>
+ <div class="row">${STATUS.map(s=>`<label class="chk"><input type="checkbox" data-st="${k}" value="${s}" ${m.status.includes(s)?'checked':''}>${s}</label>`).join('')}</div>
+ ${inp(k+'.tool','Tool attached (optional)')}
+ <p class="hint" style="margin-top:10px">Attached energy</p>${pick(k+'.energy')}
+ <p class="hint" style="margin-top:10px">Attacks and abilities</p>
+ ${m.moves.map((mv,j)=>{const mk=`${k}.moves.${j}`;return `<div class="mvE"><div class="g g3"><label class="f">Kind<select data-k="${mk}.kind" data-rr><option value="attack" ${mv.kind==='attack'?'selected':''}>Attack</option><option value="ability" ${mv.kind==='ability'?'selected':''}>Ability</option></select></label>${inp(mk+'.name','Name')}${mv.kind==='attack'?inp(mk+'.dmg','Damage'):'<span></span>'}</div>${mv.kind==='attack'?`<p class="hint">Cost</p>${pick(mk+'.cost')}`:''}<div class="row"><button class="btn sm x" data-act="rmMove" data-k="${k}" data-i="${j}">Remove</button>${j?`<button class="btn sm" data-act="upMove" data-k="${k}" data-i="${j}">Move up</button>`:''}</div></div>`}).join('')}
+ <div class="row"><button class="btn sm" data-act="addMove" data-k="${k}">Add attack</button><button class="btn sm" data-act="addAbl" data-k="${k}">Add ability</button></div>`}
+function playerEd(i){const P=S.p[i],k='p.'+i;
+ return `<h3>Player</h3><div class="g">${inp(k+'.name','Name')}${inp(k+'.code','Country code','text','maxlength="3"')}${inp(k+'.record','Record (W/L/T)')}${inp(k+'.score','Games won','number','min="0"')}${inp(k+'.prizes','Prizes left','number','min="0" max="6"')}${inp(k+'.accent','Accent','color')}</div>
+ <h3>Used this turn</h3><div class="row">${['energy','supporter','retreat'].map(u=>`<label class="chk"><input type="checkbox" data-k="${k}.used.${u}" ${P.used[u]?'checked':''}>${u[0].toUpperCase()+u.slice(1)}</label>`).join('')}<button class="btn sm" data-act="newTurn" data-i="${i}">Reset turn</button></div>
+ <h3>Active</h3>${monEd(k+'.active')}
+ <h3>Bench</h3>${P.bench.map((m,j)=>{const bk=`${k}.bench.${j}`;return `<details class="bx" data-open="${bk}" ${openSet.has(bk)?'open':''}><summary>Bench ${j+1} · ${m.name?h(m.name):'<span class="hint">empty</span>'}<span class="sp"></span><button class="btn sm" data-act="promote" data-i="${i}" data-j="${j}" title="Swap with active">Promote</button><button class="btn sm x" data-act="clear" data-k="${bk}">Clear</button></summary><div>${monEd(bk)}</div></details>`}).join('')}`}
+function matchEd(){return `<h3>Match</h3>${inp('title','Event / match title')}<div class="g" style="margin-top:8px">${inp('round','Round label')}${inp('timer','Timer (mm:ss)')}</div>
+ <div class="row"><button class="btn sm" data-act="tStart">${timerT?'Pause timer':'Start timer'}</button><button class="btn sm" data-act="swap">Swap sides</button></div>
+ <h3>Centre area</h3><div class="g"><label class="f">Behind overlay<select data-k="bg" data-rr><option value="check" ${S.bg==='check'?'selected':''}>Checkerboard (editing only)</option><option value="transparent" ${S.bg==='transparent'?'selected':''}>Transparent</option><option value="green" ${S.bg==='green'?'selected':''}>Green screen</option></select></label><label class="f">Video placement<select data-k="fit"><option value="center" ${S.fit==='center'?'selected':''}>Fill centre</option><option value="full" ${S.fit==='full'?'selected':''}>Full frame behind panels</option></select></label></div>
+ <p class="hint">Export PNG always produces a 1920×1080 PNG with a transparent centre, for stacking above your footage in Resolve. Loaded videos are preview-only and not saved.</p>`}
+function snapEd(){return `<h3>Snapshots</h3><p class="hint">Save each game state, then export a PNG per state for your edit timeline.</p>
+ <div class="row"><label class="f" style="flex:1">Name<input id="snName" type="text" placeholder="T3 after Bite KO"></label><button class="btn sm pri" data-act="snSave" style="align-self:flex-end">Save</button></div>
+ ${SN.map((s,j)=>`<div class="snap"><span>${h(s.name)}</span><button class="btn sm" data-act="snLoad" data-i="${j}">Load</button><button class="btn sm" data-act="snPng" data-i="${j}">PNG</button><button class="btn sm x" data-act="snDel" data-i="${j}">Delete</button></div>`).join('')||'<p class="hint">No snapshots yet.</p>'}
+ <h3>Backup</h3><div class="row"><button class="btn sm" data-act="copyJson">Copy state JSON</button><button class="btn sm" data-act="importJson">Import JSON below</button><button class="btn sm x" data-act="reset">Reset to sample</button></div>
+ <textarea id="json" style="margin-top:8px" placeholder="Paste state JSON here to import (images uploaded on another browser aren't included)."></textarea>`}
+function renderDrawer(){const sc=$('dc').scrollTop;
+ $('tabs').innerHTML=['Match',S.p[0].name||'Player 1',S.p[1].name||'Player 2','Snapshots'].map((t,j)=>`<button data-act="tab" data-i="${j}" class="${tab===j?'on':''}">${h(t.split(' ')[0])}</button>`).join('');
+ $('dc').innerHTML=tab===0?matchEd():tab===3?snapEd():playerEd(tab-1); $('dc').scrollTop=sc}
+const renderAll=()=>{renderStage();renderDrawer();save()};
+
+/* ---------- events ---------- */
+const dr=$('dr');
+dr.addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;let v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?0:+el.value):el.value;set(el.dataset.k,v);
+ if(el.dataset.k==='timer'&&timerT)stopTimer(); renderStage();save()});
+dr.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.st){const m=get(el.dataset.st),v=el.value;m.status=m.status.filter(s=>s!==v&&!(el.checked&&EXCL.includes(v)&&EXCL.includes(s)));if(el.checked)m.status.push(v);renderAll();return}
+ if(el.dataset.img){const f=el.files[0];if(f)loadImg(f,el.dataset.img);return}
+ if('rr' in el.dataset||/\.name$/.test(el.dataset.k||''))renderAll()});
+dr.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.open)d.open?openSet.add(d.dataset.open):openSet.delete(d.dataset.open)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,k=b.dataset.k,i=+b.dataset.i,j=+b.dataset.j;
+ if(b.tagName==='BUTTON'&&b.closest('summary'))e.preventDefault();
+ const A={
+  tab:()=>{tab=i;renderDrawer()},
+  addE:()=>{get(k).push(b.dataset.t);renderAll()}, rmE:()=>{get(k).splice(i,1);renderAll()},
+  addMove:()=>{get(k).moves.push(atk('New attack',['C'],'10'));renderAll()}, addAbl:()=>{get(k).moves.unshift(abl('New ability'));renderAll()},
+  rmMove:()=>{get(k).moves.splice(i,1);renderAll()}, upMove:()=>{const m=get(k).moves;[m[i-1],m[i]]=[m[i],m[i-1]];renderAll()},
+  hp:()=>{const m=get(k);m.hp=Math.max(0,Math.min(+m.maxHp||9999,(+m.hp||0)+ +b.dataset.d));renderAll()},
+  heal:()=>{const m=get(k);m.hp=m.maxHp;renderAll()},
+  rmImg:()=>{get(k).img='';renderAll();gc()},
+  promote:()=>{const P=S.p[i];[P.active,P.bench[j]]=[P.bench[j],P.active];renderAll();toast(`Promoted ${P.active.name||'empty slot'}`)},
+  clear:()=>{set(k,blank());renderAll();gc()},
+  newTurn:()=>{S.p[i].used={energy:false,supporter:false,retreat:false};renderAll()},
+  swap:()=>{S.p.reverse();renderAll()},
+  tStart:()=>{timerT?stopTimer():startTimer();renderDrawer()},
+  bc:()=>setBc(true), export:()=>exportPng(), closeMd:()=>$('md').classList.remove('on'), copyImg:()=>copyImg(), dl:()=>dlPng(),
+  snSave:()=>{const n=$('snName').value.trim()||`${S.round} ${S.timer}`;SN.push({name:n,state:clone(S)});ls.set(SKEY,JSON.stringify(SN));renderDrawer();toast('Snapshot saved')},
+  snLoad:()=>{S=clone(SN[i].state);renderAll();toast(`Loaded ${SN[i].name}`)},
+  snPng:()=>{S=clone(SN[i].state);renderAll();exportPng(SN[i].name)},
+  snDel:()=>{SN.splice(i,1);ls.set(SKEY,JSON.stringify(SN));renderDrawer();gc()},
+  copyJson:()=>{navigator.clipboard?.writeText(JSON.stringify(S,null,1)).then(()=>toast('State copied'),()=>{$('json').value=JSON.stringify(S,null,1);toast('Copy blocked; JSON placed in the box')})},
+  importJson:()=>{try{const v=JSON.parse($('json').value);if(!v.p||v.p.length!==2)throw 0;S=v;renderAll();toast('Imported')}catch(err){toast('That JSON isn’t an overlay state.')}},
+  reset:()=>{if(b.dataset.c){S=clone(DEFAULT);renderAll();toast('Reset to sample')}else{b.dataset.c=1;b.textContent='Click again to reset';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Reset to sample'}},3000)}}
+ };A[a]?.()});
+
+function loadImg(f,k){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const max=k.includes('bench')?360:760,s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let url=c.toDataURL('image/webp',.88);if(!url.startsWith('data:image/webp'))url=c.toDataURL('image/png');const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);IMG[id]=url;ls.set(IKEY+id,url);get(k).img='img:'+id;renderAll();gc()};im.onerror=()=>toast('That file couldn’t be read as an image.');im.src=r.result};r.readAsDataURL(f)}
+function gc(){const used=new Set(JSON.stringify([S,SN]).match(/img:[a-z0-9]+/g)||[]);try{for(let n=localStorage.length-1;n>=0;n--){const key=localStorage.key(n);if(key.startsWith(IKEY)&&!used.has('img:'+key.slice(IKEY.length)))localStorage.removeItem(key)}}catch(e){}}
+
+/* timer */
+const toSec=t=>{const [m,s]=String(t).split(':').map(Number);return (m||0)*60+(s||0)};
+const fmt=x=>`${Math.floor(x/60)}:${String(x%60).padStart(2,'0')}`;
+function startTimer(){let x=toSec(S.timer);timerT=setInterval(()=>{x=Math.max(0,x-1);S.timer=fmt(x);const t=$('tmr');if(t)t.textContent=S.timer;const ti=dr.querySelector('[data-k=timer]');if(ti&&document.activeElement!==ti)ti.value=S.timer;save();if(!x){stopTimer();renderDrawer()}},1000)}
+function stopTimer(){clearInterval(timerT);timerT=null}
+
+/* video */
+$('vfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(vidURL)URL.revokeObjectURL(vidURL);vidURL=URL.createObjectURL(f);let v=stage.querySelector('video');if(!v){v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;stage.querySelector('.ctr').appendChild(v)}v.src=vidURL;v.play().catch(()=>{});toast('Video loaded (preview only)')});
+
+/* broadcast */
+function setBc(on){document.body.classList.toggle('bc',on);requestAnimationFrame(fit);if(on)toast('Editor hidden. Press Esc or H to return.')}
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='Escape'){if($('md').classList.contains('on'))$('md').classList.remove('on');else setBc(false)}else if(e.key==='h'||e.key==='H')setBc(!document.body.classList.contains('bc'))});
+
+/* export */
+let lastPng='',lastFn='overlay.png',DL=null;
+if(window.claude?.use)window.claude.use('downloads').then(n=>{DL=n}).catch(()=>{});
+async function exportPng(name){if(!window.htmlToImage){toast('Export library failed to load.');return}
+ toast('Rendering PNG…');
+ try{const url=await htmlToImage.toPng($('cap'),{width:1920,height:1080,pixelRatio:1,cacheBust:false,fontEmbedCSS:$('fonts').textContent,filter:n=>!(n.classList&&n.classList.contains('bgl'))});
+  lastPng=url;const fn=((name||`${S.round}-${S.timer}`).replace(/[^\w-]+/g,'-').replace(/^-|-$/g,'')||'overlay')+'.png';
+  $('mdImg').src=url;lastFn=fn;
+  $('mdHint').textContent=`1920×1080, transparent centre · ${fn}. If Download is declined or unavailable, right-click the image and choose Save image as.`;
+  $('md').classList.add('on')}
+ catch(err){console.error(err);toast('Export failed: an image from a URL may block it. Upload the image instead.')}}
+async function dlPng(){const blob=await (await fetch(lastPng)).blob();
+ if(DL){try{await DL.save({filename:lastFn,data:blob});toast('Saved '+lastFn)}catch(e){toast(e?.code==='declined'?'Download cancelled':'Download unavailable here. Right-click the image to save it.')}return}
+ const a=document.createElement('a');a.href=lastPng;a.download=lastFn;document.body.appendChild(a);a.click();a.remove()}
+async function copyImg(){try{const blob=await (await fetch(lastPng)).blob();await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('PNG copied to clipboard')}catch(e){toast('Copy blocked here. Right-click the image to save it.')}}
+
+if(location.hash==='#broadcast')document.body.classList.add('bc');
+renderStage();renderDrawer();fit();
+if(document.fonts)document.fonts.ready.then(fit);
+}
+</script>
+</body>
+</html>
