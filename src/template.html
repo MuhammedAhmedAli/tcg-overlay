@@ -31,6 +31,11 @@ html{scrollbar-color:var(--color-muted) var(--color-paper)}
 h1,h2{text-wrap:balance}
 html,body{margin:0;height:100%;overflow:clip;caret-color:var(--color-accent-deep);background:var(--color-paper-3);color:var(--color-ink);font:400 15px/1.45 var(--font-body);-webkit-font-smoothing:antialiased}
 body.bc{background:transparent}
+/* OBS browser-source outputs (?out=full|left|right|match): transparent, editor hidden, one piece per source */
+html.out,html.out body{background:transparent}
+html.out .tb,html.out .dr,html.out .md,html.out .toast,html.out .bgl{display:none}
+html.out .vp{inset:0}
+html.o-left #ov>:not(.l),html.o-right #ov>:not(.r),html.o-match #ov>:not(.ttl):not(.rd){visibility:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 ::selection{background:var(--color-accent);color:var(--color-ink)}
 :focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
@@ -211,7 +216,13 @@ const imgSrc=v=>{if(!v)return'';if(v.startsWith('img:')){const id=v.slice(4);if(
 let tab=0, timerT=null, saveT=null; const openSet=new Set();
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
 const set=(p,v)=>{const ks=p.split('.'),last=ks.pop();ks.reduce((o,k)=>o[k],S)[last]=v};
-const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>ls.set(KEY,JSON.stringify(S)),250)};
+const OUT=new URLSearchParams(location.search).get('out');
+if(OUT)document.documentElement.classList.add('out','o-'+OUT);
+/* live link to OBS: the editor (run as an OBS custom browser dock, or in the same browser) posts every change on a
+   BroadcastChannel; output pages on the same site redraw from it. Pictures are sent once each, then cached. */
+const CH='BroadcastChannel' in window?new BroadcastChannel('tcgov'):null, SENT=new Set();
+const push=()=>{if(!CH||OUT)return;const imgs={};(JSON.stringify(S).match(/img:[a-z0-9]+/g)||[]).forEach(v=>{const id=v.slice(4);if(!SENT.has(id)){const d=imgSrc(v);if(d){imgs[id]=d;SENT.add(id)}}});CH.postMessage({t:'s',s:S,imgs})};
+const save=()=>{push();clearTimeout(saveT);saveT=setTimeout(()=>ls.set(KEY,JSON.stringify(S)),250)};
 let toastT; function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 
 /* ---------- stage ---------- */
@@ -274,6 +285,8 @@ function playerEd(i){const P=S.p[i],k='p.'+i;
 function matchEd(){return `<h2 class="disp">Match</h2>${inp('title','Event / match title')}<div class="g" style="margin-top:8px">${inp('round','Round label')}${inp('timer','Timer (mm:ss)')}</div>
  <div class="row"><button class="btn sm" data-act="tStart">${timerT?'Pause timer':'Start timer'}</button><button class="btn sm" data-act="swap">Swap sides</button></div>
  <label class="chk"><input type="checkbox" data-k="cardArt" data-rr ${S.cardArt!==false?'checked':''}>Full card images: show only the artwork</label>
+ <h2 class="disp">OBS</h2><p class="hint">Run this editor as an OBS dock (View → Docks → Custom Browser Docks, paste the editor link) and add the outputs as Browser Sources at 1920×1080. Every change shows live. Outputs stack exactly, so you can use the full overlay or the pieces.</p>
+ ${[['Editor (dock)',''],['Full overlay','?out=full'],['Left player','?out=left'],['Right player','?out=right'],['Title, round and clock','?out=match']].map(([l,q])=>`<div class="snap"><span>${l}</span><code class="hint">${h(location.origin+location.pathname+q)}</code><button class="btn sm" data-act="copyUrl" data-q="${q}">Copy</button></div>`).join('')}
  <h2 class="disp">Centre area</h2><div class="g"><label class="f">Behind overlay<select data-k="bg" data-rr><option value="check" ${S.bg==='check'?'selected':''}>Checkerboard (editing only)</option><option value="transparent" ${S.bg==='transparent'?'selected':''}>Transparent</option><option value="green" ${S.bg==='green'?'selected':''}>Green screen</option></select></label><label class="f">Video placement<select data-k="fit"><option value="center" ${S.fit==='center'?'selected':''}>Fill centre</option><option value="full" ${S.fit==='full'?'selected':''}>Full frame behind panels</option></select></label></div>
  <h2 class="disp">Resolve templates</h2><p class="hint">Fusion titles for DaVinci Resolve, editable in the Inspector and starting from what you see now. Stack the pieces on separate tracks (backgrounds lowest), or use the all-in-one title. Install them as the README in the repo\u2019s resolve folder says.</p>
  <label class="f">Piece<select id="fxPart">${TCGFusion.PARTS.map((x,i)=>`<option value="${i}" ${i===fxPart?'selected':''}>${h(x.file)}</option>`).join('')}</select></label>
@@ -330,6 +343,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   libDel:()=>{delete LIB[b.dataset.key];ls.set(LKEY,JSON.stringify(LIB));renderDrawer();gc()},
   snDel:()=>{SN.splice(i,1);ls.set(SKEY,JSON.stringify(SN));renderDrawer();gc()},
   fusionDl:()=>fusionExport(true), fusionCopy:()=>fusionExport(false), fusionAll:()=>fusionAll(),
+  copyUrl:()=>{const u=location.origin+location.pathname+(b.dataset.q||'');navigator.clipboard?.writeText(u).then(()=>toast('Link copied'),()=>toast(u))},
   copyExpr:()=>{const ta=$('rexpr');navigator.clipboard?.writeText(ta.value).then(()=>toast('Expression copied'),()=>{ta.select();toast('Copy blocked; the expression is selected, press Ctrl+C')})},
   copyJson:()=>{navigator.clipboard?.writeText(JSON.stringify(S,null,1)).then(()=>toast('State copied'),()=>{$('json').value=JSON.stringify(S,null,1);toast('Copy blocked; JSON placed in the box')})},
   importJson:()=>{try{const v=JSON.parse($('json').value);if(!v.p||v.p.length!==2)throw 0;S=v;renderAll();toast('Imported')}catch(err){toast('That JSON isn’t an overlay state.')}},
@@ -400,7 +414,11 @@ async function copyImg(){try{const blob=await (await fetch(lastPng)).blob();awai
 
 S.p.forEach(P=>[P.active,...P.bench].forEach(m=>{if(m.name&&m.img&&!LIB[norm(m.name)])remember(m)}));
 if(location.hash==='#broadcast')document.body.classList.add('bc');
-renderStage();renderDrawer();fit();
+if(CH)CH.onmessage=e=>{const d=e.data||{};
+ if(OUT&&d.t==='s'){Object.assign(IMG,d.imgs||{});for(const k in IMG)if(!IMG[k])delete IMG[k];S=d.s;renderStage()}
+ if(!OUT&&d.t==='hi'){SENT.clear();push()}};
+if(OUT){addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{S=JSON.parse(e.newValue);renderStage()}catch(err){}}});CH&&CH.postMessage({t:'hi'})}
+renderStage();if(!OUT)renderDrawer();fit();
 if(document.fonts)document.fonts.ready.then(fit);
 }
 </script>

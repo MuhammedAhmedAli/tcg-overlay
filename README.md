@@ -18,3 +18,19 @@ An editable 1920×1080 broadcast overlay for trading card game matches. The two 
 Import the repo in Vercel with no build step and no framework preset. `index.html` is served as is, and `api/img.js` becomes `/api/img?url=…`. That endpoint re-serves image links from sites that block cross-origin access, so the overlay can cache them and include them in PNG exports. It accepts only public http(s) image URLs up to 8 MB.
 
 Saved state, snapshots and images live in each browser's localStorage, so they don't move between domains or browsers.
+
+
+## OBS (live, from the browser)
+
+The editor drives OBS browser sources live, with no app to install.
+
+1. In OBS: **View → Docks → Custom Browser Docks**. Add a dock named *TCG editor* with your site's link (for example `https://your-app.vercel.app/`).
+2. Add **Browser Sources** at 1920×1080, one per output, with these links:
+   - `/?out=full`: the whole overlay
+   - `/?out=left`, `/?out=right`: one player's panel and prizes
+   - `/?out=match`: title, round and clock
+3. Edit in the dock. Every change, including the running clock and pictures, shows on the sources straight away.
+
+The outputs are transparent and line up exactly, so you can use the full overlay or stack the pieces and move them in OBS. The Match tab lists the links with copy buttons.
+
+How it syncs: the editor posts each change on a `BroadcastChannel`, which reaches every page of the same site inside the same browser. OBS's docks and browser sources share one browser, so the dock reaches the sources; a newly opened source asks the editor for the current state. Nothing goes through a server, so it works on Vercel as a static site. The editor must run inside OBS (as the dock). A normal Chrome tab can't reach OBS this way.
