@@ -30,7 +30,7 @@
   --color-rule:oklch(33% 0.035 255);--color-rule-2:oklch(58% 0.04 255);
   --color-band:oklch(12% 0.065 262);--color-on-band:oklch(95% 0.006 250);--color-dark:oklch(16% 0.080 260);
   --color-accent:oklch(88% 0.200 120);--color-accent-ink:oklch(16% 0.080 260);--color-accent-deep:oklch(58% 0.145 125);
-  --color-focus:oklch(58% 0.145 125);--color-error:oklch(52% 0.19 27);--color-prize:oklch(58% 0.2 27);--color-warn:oklch(72% 0.15 70);
+  --color-focus:oklch(58% 0.145 125);--color-error:oklch(52% 0.19 27);--color-prize:oklch(58% 0.2 27);--color-ability:oklch(50% 0.2 27);--color-warn:oklch(72% 0.15 70);
   --color-key:oklch(64% 0.20 145);--color-scrim:oklch(10% 0.06 262 / 0.82);--color-on-ink-muted:oklch(78% 0.02 250);
   --t-g:oklch(71% 0.162 143);--t-r:oklch(68% 0.170 32);--t-w:oklch(75% 0.113 234);--t-l:oklch(86% 0.151 84);--t-p:oklch(62% 0.114 324);
   --t-f:oklch(71% 0.173 51);--t-d:oklch(60% 0.097 207);--t-m:oklch(72% 0.006 197);--t-n:oklch(56% 0.10 85);--t-c:oklch(93% 0.005 250);
@@ -103,7 +103,7 @@ body.bc .bg-check .ctr{background:none}
 .cost{display:flex;gap:4px;min-width:24px}
 .mn{flex:1;font:600 22px/1.2 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm{font:800 30px/1.02 var(--font-display);font-variant-numeric:tabular-nums}
-.ab{font:500 14px/1.2 var(--font-body);color:var(--color-muted)}
+.ab{display:inline-grid;place-items:center;width:80px;height:22px;border-radius:var(--radius);background:var(--color-ability);color:var(--color-on-band);font:800 15px/1 var(--font-display);flex:none}
 .bn{flex:1;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));margin:12px 16px 0;border-top:var(--rule-bar) solid var(--color-rule-2)}
 .br{display:flex;gap:12px;padding:8px 0;border-bottom:var(--rule-hair) solid var(--color-rule);overflow:hidden}
 .br.empty{align-items:center;color:var(--color-muted);font:500 16px/1.2 var(--font-body)}
@@ -115,7 +115,7 @@ body.bc .bg-check .ctr{background:none}
 .bnm small{font:500 14px/1 var(--font-body);color:var(--color-muted);text-transform:none;letter-spacing:0}
 .bm{display:flex;flex-direction:column}
 .bmr{display:flex;align-items:center;gap:8px;font:500 15px/1.3 var(--font-body)}
-.bmr .cost{min-width:16px;gap:2px}.bmr .ab{font-size:12px}
+.bmr .cost{min-width:16px;gap:2px}.bmr .ab{width:52px;height:16px;font-size:11px}
 .bmr .mn{font:500 15px/1.3 var(--font-body)}.bmr .dm{font-size:18px}
 .tu{display:flex;justify-content:space-between;height:44px;flex:none;align-items:center;margin:0 16px;border-top:var(--rule-bar) solid var(--color-rule-2);font:700 18px/1.2 var(--font-body)}
 .tu .u{color:var(--color-rule-2);text-decoration:line-through;text-decoration-thickness:2px}
@@ -267,6 +267,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
     L.title = { ...box(ttl), c: fill(ttl), t: text(ttl) }; L.round = { ...box(rd), c: fill(rd), t: text(q(rd, 'b')) };
     L.clock = { ...box(tm), c: fill(tm), t: text(tm) };
     L.colors = { ink: rgba(getComputedStyle(stage).getPropertyValue('--color-ink')), warn: rgba(getComputedStyle(stage).getPropertyValue('--color-warn')), err: rgba(getComputedStyle(stage).getPropertyValue('--color-error')), muted: rgba(getComputedStyle(stage).getPropertyValue('--color-rule-2')),
+      prize: rgba(getComputedStyle(stage).getPropertyValue('--color-ability')), onBand: rgba(getComputedStyle(stage).getPropertyValue('--color-on-band')),
       types: 'grwlpfdmcn'.split('').map(t => rgba(getComputedStyle(stage).getPropertyValue('--t-' + t))), glyph: rgba(getComputedStyle(stage).getPropertyValue('--color-dark')) };
     return L;
   }
@@ -315,7 +316,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
       const c = o.color || { Red1: t.c[0], Green1: t.c[1], Blue1: t.c[2] };
       add(name, 'TextPlus', { GlobalOut: 99999, UseFrameFormatSettings: 1, Width: W, Height: H,
         StyledText: o.expr ? { expr: o.expr } : value, Font: font, Style: style,
-        Size: { expr: `${num(t.px / W)}*Ctl.TextScale` }, Center: [cxN(t.x), cyN(t.y)],
+        Size: { expr: `${num(t.px / W)}*Ctl.TextScale` }, Center: o.centerExpr ? { expr: o.centerExpr } : [cxN(t.x), cyN(t.y)],
         HorizontalLeftCenterRight: t.anchor, VerticalTopCenterBottom: 0, HorizontalJustificationNew: 3, VerticalJustificationNew: 3, ...c });
       merge(name, { blend: o.blend });
       if (o.label) expose(name, 'StyledText', o.label, o.page);
@@ -339,7 +340,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
       return { x: cost.x, cy: cost.y + cost.h / 2, d: o ? o.d : d, step: o ? o.step : d + 4 };
     };
     const energy = (id, t, g, slots, o) => {
-      const { label, page, blend, value, bg } = o, B = blend || '1';
+      const { label, page, value, bg, ab } = o, B0 = o.blend || '1', B = ab ? `${B0}*(1 - Ctl.${ab.ctl})` : B0;
       // Lua that reads the typed text: ok (all single energy letters), n (how many), r (type index of slot K, 1-based in ORDER)
       const parse = K => `local v = ${id}Txt.StyledText\nif type(v) ~= "string" then v = v and v.Value end\nlocal ok, n, r = true, 0, 0\nfor w in tostring(v or ""):gmatch("%S+") do n = n + 1\nlocal f = #w == 1 and ("${ORDER}"):find(w:upper(), 1, true)\nif not f then ok = false end\nif n == ${K} then r = f or 0 end end\nif not ok then r = 0 end`;
       if (bg) { // backing strip sized to the number of icons
@@ -350,6 +351,12 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
       }
       text(id + 'Txt', t, { label, page, value, blend: `:${parse(0)}\nif ok then return 0 end\nreturn ${B}` });
       const K = L.colors.types, G = L.colors.glyph;
+      if (ab) { // red ABILITY badge in place of the cost
+        rect(id + 'Ab', { x: g.x, y: g.cy - ab.h / 2, w: ab.w, h: ab.h }, [...L.colors.prize.slice(0, 3), 1], { blend: `${B0}*Ctl.${ab.ctl}` });
+        text(id + 'AbT', { x: g.x + ab.w / 2, y: g.cy, anchor: 0, px: ab.fs, fam: 'Saira Condensed', wt: 800, c: L.colors.onBand, text: 'ABILITY' }, { blend: `${B0}*Ctl.${ab.ctl}` });
+      }
+      // where the name starts: after the badge, after the last icon, or where it was measured (plain text)
+      energy.nameAt = (name, gap) => `:${parse(0)}\nlocal x = ${num(name.x)}\n${ab ? `if Ctl.${ab.ctl} == 1 then x = ${num(g.x + ab.w + gap)}\nelse` : ''}if ok then x = ${num(g.x - (g.step - g.d) + gap)} + math.max(1, math.min(n, ${slots}))*${num(g.step)} end\nreturn Point(x/${W}, ${num(cyN(name.y))})`;
       for (let k = 0; k < slots; k++) {
         const sid = `${id}E${k + 1}`, cx = g.x + g.d / 2 + k * g.step, on = `:${parse(k + 1)}\nif r < 1 then return 0 end\nreturn ${B}`;
         const col = c => ({ expr: `:${parse(k + 1)}\nlocal t = { ${K.map(v => num(v[c])).join(', ')} }\nreturn t[r] or 0` });
@@ -422,9 +429,10 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
         const id = `${p}AM${j + 1}`, blend = j ? `Ctl.${p}AMove2` : undefined;
         if (j) ctrl(p + 'AMove2', { name: 'Show attack 2', type: 'check', def: st.moves2 ? 1 : 0, page });
         rect(id + 'Rule', m.rule, m.rule.c, { blend });
-        energy(id + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, eGeo(m.cost, P.moves, 24), 4, { label: `Attack ${j + 1} cost`, page, blend, value: st.moves?.[j]?.cost ?? m.cost.t.text });
-        text(id + 'Name', m.name, { label: `Attack ${j + 1}`, page, blend });
-        text(id + 'Dmg', m.dmg, { label: `Attack ${j + 1} damage`, page, blend });
+        ctrl(id + 'Ab', { name: `Row ${j + 1} is an ability`, type: 'check', def: st.moves?.[j]?.ability ? 1 : 0, page });
+        energy(id + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, eGeo(m.cost, P.moves, 24), 4, { label: `Attack ${j + 1} cost`, page, blend, value: st.moves?.[j]?.ability ? 'C' : (st.moves?.[j]?.cost ?? m.cost.t.text), ab: { ctl: id + 'Ab', w: 80, h: 22, fs: 15 } });
+        text(id + 'Name', m.name, { label: `Attack ${j + 1} / ability name`, page, blend, value: st.moves?.[j]?.name, centerExpr: energy.nameAt(m.name, 12) });
+        text(id + 'Dmg', m.dmg, { label: `Attack ${j + 1} damage`, page, blend: `${blend || 1}*(1 - Ctl.${id}Ab)`, value: st.moves?.[j]?.dmg });
       });
       }
       if (part === 'all') rect(p + 'BnRule', P.bnRule, P.bnRule.c);
@@ -442,9 +450,10 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
         B.moves.forEach((m, j) => {
           const mid = `${id}M${j + 1}`, bl = j ? `${show}*Ctl.${id}Move2` : show;
           if (j) ctrl(id + 'Move2', { name: `${lab}: show attack 2`, type: 'check', def: bs.moves2 ? 1 : 0, page });
-          energy(mid + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, eGeo(m.cost, P.bench.flatMap(x => x.moves), 16), 3, { label: `${lab} attack ${j + 1} cost`, page, blend: bl, value: bs.moves?.[j]?.cost ?? m.cost.t.text });
-          text(mid + 'Name', m.name, { label: `${lab} attack ${j + 1}`, page, blend: bl, value: bs.moves?.[j]?.name });
-          text(mid + 'Dmg', m.dmg, { label: `${lab} attack ${j + 1} damage`, page, blend: bl, value: bs.moves?.[j]?.dmg });
+          ctrl(mid + 'Ab', { name: `${lab}: row ${j + 1} is an ability`, type: 'check', def: bs.moves?.[j]?.ability ? 1 : 0, page });
+          energy(mid + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, eGeo(m.cost, P.bench.flatMap(x => x.moves), 16), 3, { label: `${lab} attack ${j + 1} cost`, page, blend: bl, value: bs.moves?.[j]?.ability ? 'C' : (bs.moves?.[j]?.cost ?? m.cost.t.text), ab: { ctl: mid + 'Ab', w: 52, h: 16, fs: 11 } });
+          text(mid + 'Name', m.name, { label: `${lab} attack ${j + 1} / ability name`, page, blend: bl, value: bs.moves?.[j]?.name, centerExpr: energy.nameAt(m.name, 8) });
+          text(mid + 'Dmg', m.dmg, { label: `${lab} attack ${j + 1} damage`, page, blend: `${bl || 1}*(1 - Ctl.${mid}Ab)`, value: bs.moves?.[j]?.dmg });
         });
         hpBar(id + 'Hp', B.hp.track, B.hp.text, id + 'HP', id + 'Max', page, lab, { hp: bs.hp ?? 60, max: bs.max ?? 60 }, show);
       });
@@ -615,9 +624,9 @@ const eIcon=(t,c='')=>{const k=TYPES[t]?t:'C';return `<i class="e ${c}" data-t="
 const initials=n=>String(n||'?').replace(/^N’s\s+/,'').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
 function monImg(m){const s=imgSrc(m.img);if(s)return `<img src="${h(s)}" alt="">`;return `<div class="ph"><span>${h(initials(m.name))}</span></div>`}
 function hpBar(m,c=''){const max=+m.maxHp||0,hp=Math.max(0,+m.hp||0),pct=max?Math.min(100,hp/max*100):0;const col=pct>50?'var(--color-ink)':pct>25?'var(--color-warn)':'var(--color-error)';return `<div class="hpw ${c}"><div class="hp"><div class="hpf" style="width:${pct}%;--hc:${col}"></div></div><span class="hpn">${h(hp)}<small>/${h(max)}</small></span></div>`}
-const cost=m=>m.kind==='ability'?'<b class="ab">Ability</b>':m.cost.map(t=>eIcon(t,'')).join('');
+const cost=m=>m.kind==='ability'?'<b class="ab">ABILITY</b>':m.cost.map(t=>eIcon(t,'')).join('');
 const moveRow=m=>`<div class="mr"><span class="cost">${cost(m)}</span><span class="mn">${h(m.name)}</span><span class="dm">${h(m.dmg)}</span></div>`;
-const bMove=m=>`<div class="bmr"><span class="cost">${m.kind==='ability'?'<b class="ab">Ability</b>':m.cost.map(t=>eIcon(t,'sm')).join('')}</span><span class="mn">${h(m.name)}</span><span class="dm">${h(m.dmg)}</span></div>`;
+const bMove=m=>`<div class="bmr"><span class="cost">${m.kind==='ability'?'<b class="ab">ABILITY</b>':m.cost.map(t=>eIcon(t,'sm')).join('')}</span><span class="mn">${h(m.name)}</span><span class="dm">${h(m.dmg)}</span></div>`;
 const statusB=m=>m.status.length?`<div class="st">${m.status.map(s=>`<b class="s s-${h(s.toLowerCase())}">${h(s)}</b>`).join('')}</div>`:'';
 function benchRow(m){if(!m.name)return '<div class="br empty"><span>Empty bench</span></div>';
  return `<div class="br"><div class="bt">${monImg(m)}${statusB(m)}${m.energy.length?`<div class="ea">${m.energy.map(t=>eIcon(t,'sm')).join('')}</div>`:''}</div><div class="bi"><div class="bnm disp">${h(m.name)}${m.tool?` <small>${h(m.tool)}</small>`:''}</div><div class="bm">${m.moves.slice(0,2).map(bMove).join('')}</div>${hpBar(m,'sm')}</div></div>`}
@@ -774,7 +783,7 @@ let fxPart=0;document.addEventListener('change',e=>{if(e.target.id==='fxPart')fx
 function fusionSetting(pi=fxPart){const X=TCGFusion.PARTS[pi];
  const real=clone(S),pad=m=>{if(!m.name)m.name='Pokémon';if(m.moves.length<2)while(m.moves.length<2)m.moves.push(atk('Attack',['C'],'10'));if(!m.status.length)m.status=['Poisoned'];if(!m.tool)m.tool='Tool';if(!m.energy.length)m.energy=['C'];return m};
  const opts={part:X.part,side:X.side,name:X.file.replace(/[^A-Za-z0-9]/g,''),images:!!X.images,match:{title:S.title,round:S.round,clockStart:toSec(S.timer),clockDir:{down:0,up:1,stop:2}[S.clockDir]||0},players:S.p.map(P=>{const A=P.active,hx=P.accent.replace('#','');
-  const mv=m=>m?{cost:m.kind==='ability'?'Ability':m.cost.join(' '),name:m.name,dmg:m.dmg}:{};
+  const mv=m=>m?{cost:m.kind==='ability'?'C':m.cost.join(' '),ability:m.kind==='ability',name:m.name,dmg:m.dmg}:{};
   return {accent:[0,2,4].map(i=>parseInt(hx.slice(i,i+2),16)/255),prizes:P.prizes,used:[P.used.energy,P.used.supporter,P.used.retreat],tool:A.tool,status:A.status.join(' / '),energy:A.energy.join(' '),hp:+A.hp,max:+A.maxHp,moves:A.moves.map(mv),moves2:A.moves.length>1,
    bench:P.bench.map(b=>({on:!!b.name,name:b.name,energy:b.energy.join(' '),hp:+b.hp,max:+b.maxHp,moves:b.moves.map(mv),moves2:b.moves.length>1}))}})};
  S.p.forEach(P=>{pad(P.active);P.bench=P.bench.map(pad)});

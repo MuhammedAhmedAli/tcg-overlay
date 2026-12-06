@@ -70,6 +70,7 @@
     L.title = { ...box(ttl), c: fill(ttl), t: text(ttl) }; L.round = { ...box(rd), c: fill(rd), t: text(q(rd, 'b')) };
     L.clock = { ...box(tm), c: fill(tm), t: text(tm) };
     L.colors = { ink: rgba(getComputedStyle(stage).getPropertyValue('--color-ink')), warn: rgba(getComputedStyle(stage).getPropertyValue('--color-warn')), err: rgba(getComputedStyle(stage).getPropertyValue('--color-error')), muted: rgba(getComputedStyle(stage).getPropertyValue('--color-rule-2')),
+      prize: rgba(getComputedStyle(stage).getPropertyValue('--color-ability')), onBand: rgba(getComputedStyle(stage).getPropertyValue('--color-on-band')),
       types: 'grwlpfdmcn'.split('').map(t => rgba(getComputedStyle(stage).getPropertyValue('--t-' + t))), glyph: rgba(getComputedStyle(stage).getPropertyValue('--color-dark')) };
     return L;
   }
@@ -118,7 +119,7 @@
       const c = o.color || { Red1: t.c[0], Green1: t.c[1], Blue1: t.c[2] };
       add(name, 'TextPlus', { GlobalOut: 99999, UseFrameFormatSettings: 1, Width: W, Height: H,
         StyledText: o.expr ? { expr: o.expr } : value, Font: font, Style: style,
-        Size: { expr: `${num(t.px / W)}*Ctl.TextScale` }, Center: [cxN(t.x), cyN(t.y)],
+        Size: { expr: `${num(t.px / W)}*Ctl.TextScale` }, Center: o.centerExpr ? { expr: o.centerExpr } : [cxN(t.x), cyN(t.y)],
         HorizontalLeftCenterRight: t.anchor, VerticalTopCenterBottom: 0, HorizontalJustificationNew: 3, VerticalJustificationNew: 3, ...c });
       merge(name, { blend: o.blend });
       if (o.label) expose(name, 'StyledText', o.label, o.page);
@@ -142,7 +143,7 @@
       return { x: cost.x, cy: cost.y + cost.h / 2, d: o ? o.d : d, step: o ? o.step : d + 4 };
     };
     const energy = (id, t, g, slots, o) => {
-      const { label, page, blend, value, bg } = o, B = blend || '1';
+      const { label, page, value, bg, ab } = o, B0 = o.blend || '1', B = ab ? `${B0}*(1 - Ctl.${ab.ctl})` : B0;
       // Lua that reads the typed text: ok (all single energy letters), n (how many), r (type index of slot K, 1-based in ORDER)
       const parse = K => `local v = ${id}Txt.StyledText\nif type(v) ~= "string" then v = v and v.Value end\nlocal ok, n, r = true, 0, 0\nfor w in tostring(v or ""):gmatch("%S+") do n = n + 1\nlocal f = #w == 1 and ("${ORDER}"):find(w:upper(), 1, true)\nif not f then ok = false end\nif n == ${K} then r = f or 0 end end\nif not ok then r = 0 end`;
       if (bg) { // backing strip sized to the number of icons
@@ -153,6 +154,12 @@
       }
       text(id + 'Txt', t, { label, page, value, blend: `:${parse(0)}\nif ok then return 0 end\nreturn ${B}` });
       const K = L.colors.types, G = L.colors.glyph;
+      if (ab) { // red ABILITY badge in place of the cost
+        rect(id + 'Ab', { x: g.x, y: g.cy - ab.h / 2, w: ab.w, h: ab.h }, [...L.colors.prize.slice(0, 3), 1], { blend: `${B0}*Ctl.${ab.ctl}` });
+        text(id + 'AbT', { x: g.x + ab.w / 2, y: g.cy, anchor: 0, px: ab.fs, fam: 'Saira Condensed', wt: 800, c: L.colors.onBand, text: 'ABILITY' }, { blend: `${B0}*Ctl.${ab.ctl}` });
+      }
+      // where the name starts: after the badge, after the last icon, or where it was measured (plain text)
+      energy.nameAt = (name, gap) => `:${parse(0)}\nlocal x = ${num(name.x)}\n${ab ? `if Ctl.${ab.ctl} == 1 then x = ${num(g.x + ab.w + gap)}\nelse` : ''}if ok then x = ${num(g.x - (g.step - g.d) + gap)} + math.max(1, math.min(n, ${slots}))*${num(g.step)} end\nreturn Point(x/${W}, ${num(cyN(name.y))})`;
       for (let k = 0; k < slots; k++) {
         const sid = `${id}E${k + 1}`, cx = g.x + g.d / 2 + k * g.step, on = `:${parse(k + 1)}\nif r < 1 then return 0 end\nreturn ${B}`;
         const col = c => ({ expr: `:${parse(k + 1)}\nlocal t = { ${K.map(v => num(v[c])).join(', ')} }\nreturn t[r] or 0` });
@@ -225,9 +232,10 @@
         const id = `${p}AM${j + 1}`, blend = j ? `Ctl.${p}AMove2` : undefined;
         if (j) ctrl(p + 'AMove2', { name: 'Show attack 2', type: 'check', def: st.moves2 ? 1 : 0, page });
         rect(id + 'Rule', m.rule, m.rule.c, { blend });
-        energy(id + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, eGeo(m.cost, P.moves, 24), 4, { label: `Attack ${j + 1} cost`, page, blend, value: st.moves?.[j]?.cost ?? m.cost.t.text });
-        text(id + 'Name', m.name, { label: `Attack ${j + 1}`, page, blend });
-        text(id + 'Dmg', m.dmg, { label: `Attack ${j + 1} damage`, page, blend });
+        ctrl(id + 'Ab', { name: `Row ${j + 1} is an ability`, type: 'check', def: st.moves?.[j]?.ability ? 1 : 0, page });
+        energy(id + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, eGeo(m.cost, P.moves, 24), 4, { label: `Attack ${j + 1} cost`, page, blend, value: st.moves?.[j]?.ability ? 'C' : (st.moves?.[j]?.cost ?? m.cost.t.text), ab: { ctl: id + 'Ab', w: 80, h: 22, fs: 15 } });
+        text(id + 'Name', m.name, { label: `Attack ${j + 1} / ability name`, page, blend, value: st.moves?.[j]?.name, centerExpr: energy.nameAt(m.name, 12) });
+        text(id + 'Dmg', m.dmg, { label: `Attack ${j + 1} damage`, page, blend: `${blend || 1}*(1 - Ctl.${id}Ab)`, value: st.moves?.[j]?.dmg });
       });
       }
       if (part === 'all') rect(p + 'BnRule', P.bnRule, P.bnRule.c);
@@ -245,9 +253,10 @@
         B.moves.forEach((m, j) => {
           const mid = `${id}M${j + 1}`, bl = j ? `${show}*Ctl.${id}Move2` : show;
           if (j) ctrl(id + 'Move2', { name: `${lab}: show attack 2`, type: 'check', def: bs.moves2 ? 1 : 0, page });
-          energy(mid + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, eGeo(m.cost, P.bench.flatMap(x => x.moves), 16), 3, { label: `${lab} attack ${j + 1} cost`, page, blend: bl, value: bs.moves?.[j]?.cost ?? m.cost.t.text });
-          text(mid + 'Name', m.name, { label: `${lab} attack ${j + 1}`, page, blend: bl, value: bs.moves?.[j]?.name });
-          text(mid + 'Dmg', m.dmg, { label: `${lab} attack ${j + 1} damage`, page, blend: bl, value: bs.moves?.[j]?.dmg });
+          ctrl(mid + 'Ab', { name: `${lab}: row ${j + 1} is an ability`, type: 'check', def: bs.moves?.[j]?.ability ? 1 : 0, page });
+          energy(mid + 'Cost', { ...m.cost.t, x: m.cost.x, anchor: -1 }, eGeo(m.cost, P.bench.flatMap(x => x.moves), 16), 3, { label: `${lab} attack ${j + 1} cost`, page, blend: bl, value: bs.moves?.[j]?.ability ? 'C' : (bs.moves?.[j]?.cost ?? m.cost.t.text), ab: { ctl: mid + 'Ab', w: 52, h: 16, fs: 11 } });
+          text(mid + 'Name', m.name, { label: `${lab} attack ${j + 1} / ability name`, page, blend: bl, value: bs.moves?.[j]?.name, centerExpr: energy.nameAt(m.name, 8) });
+          text(mid + 'Dmg', m.dmg, { label: `${lab} attack ${j + 1} damage`, page, blend: `${bl || 1}*(1 - Ctl.${mid}Ab)`, value: bs.moves?.[j]?.dmg });
         });
         hpBar(id + 'Hp', B.hp.track, B.hp.text, id + 'HP', id + 'Max', page, lab, { hp: bs.hp ?? 60, max: bs.max ?? 60 }, show);
       });

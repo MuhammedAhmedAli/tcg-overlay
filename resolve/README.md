@@ -50,6 +50,7 @@ The whole-card crop assumes Resolve's default image scaling, *Scale entire image
 
 - Drag a piece onto a track above your footage, then select it and open the Inspector.
 - **HP:** set HP and max HP. The bar length and colour follow.
+- **Abilities:** tick **Row N is an ability** on an attack row to show a red ABILITY badge and the ability name there instead of the cost and damage. Leave it unticked for Pokémon without an ability. Attack names start after the last cost icon, however many there are.
 - **Energy and costs** are typed as letters separated by spaces, such as `R P` or `C C C`, and show as energy symbols: G Grass, R Fire, W Water, L Lightning, P Psychic, F Fighting, D Darkness, M Metal, C Colorless. Anything else, such as `Ability`, shows as plain text. The symbols come from the **TCG Energy** font in `fonts/`, so install it with the others. Active energy shows up to 6 icons, attack costs 4, bench energy 4 and bench costs 3.
 - **Clock:** it counts from **Clock start** at the Match clip's first frame, using the timeline frame rate. Set **Clock direction** to **Stopped** to hold the time at Clock start, for example while the clock is paused: cut the Match clip where the pause starts and ends, and set the middle piece to Stopped. For a later segment, cut the Match clip and set a new start time on the second piece.
 - **Changing the game state over time:** cut the clip where the state changes, such as an attack or a knockout, and edit the values on the new clip. Each clip keeps its own values.
