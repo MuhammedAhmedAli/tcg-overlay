@@ -272,7 +272,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
   }
 
   /* artwork window of a standard card, as fractions of the card: centre x, centre y from the top, width, height */
-  const ART = { x: 0.503, y: 0.323, w: 0.91, h: 0.325 };
+  const ART = { x: 0.503, y: 0.323, w: 0.9, h: 0.315 };
 
   /* ---------- writing Lua ---------- */
   const num = v => { const n = Math.round(v * 1e6) / 1e6; return String(Object.is(n, -0) ? 0 : n); };
@@ -534,10 +534,48 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
     return `{\n\tTools = ordered() {\n\t\t${macro} = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tNameSet = true,\n\t\t\tCustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },\n\t\t\tInputs = ordered() {\n${insts}\n\t\t\t},\n\t\t\tOutputs = {\n\t\t\t\tMainOutput1 = InstanceOutput { SourceOp = ${str(prev)}, Source = "Output", },\n\t\t\t},\n\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n${nodes.join('\n')}\n\t\t\t},\n\t\t},\n\t},\n\tActiveTool = ${str(macro)}\n}\n`;
   }
   /* the stackable pieces, bottom track first */
-  const PARTS = [{ file: 'TCG Overlay (all in one)', part: 'all' }, { file: 'TCG Overlay (all in one, with images)', part: 'all', images: true }];
-  [['background', '1 Background'], ['match', '2 Match'], ['player', '3 Player'], ['turn', '4 Turn'], ['active', '5 Active'], ['activeImage', '6 Active Image'], ['bench', '7 Bench'], ['benchImage', '8 Bench Image']]
+  const PARTS = [{ file: 'TCG Overlay (all in one)', part: 'all' }, { file: 'TCG Card Image', effect: true }];
+  [['background', '1 Background'], ['match', '2 Match'], ['player', '3 Player'], ['turn', '4 Turn'], ['active', '5 Active'], ['bench', '6 Bench']]
     .forEach(([part, nm]) => { if (part === 'match') PARTS.push({ file: 'TCG ' + nm, part }); else [0, 1].forEach(side => PARTS.push({ file: `TCG ${nm} ${side ? 'R' : 'L'}`, part, side })); });
-  window.TCGFusion = { measure, build, PARTS };
+  /* A Fusion *effect* for a card image clip on the timeline: Resolve hands it the picture fitted into the frame
+     (a whole card fills the frame height), so the artwork window sits at a known place. It is scaled to cover
+     the chosen slot's box, cropped to it and placed there over a transparent frame. */
+  function buildImageEffect(L) {
+    const slots = []; // [label, box]
+    L.panels.forEach((P, i) => { const s = i ? 'right' : 'left'; slots.push([`Active ${s}`, P.ai]); P.bench.forEach((B, b) => slots.push([`Bench ${b + 1} ${s}`, B.bt])); });
+    const pick = f => slots.reduceRight((acc, [, b], k) => `iif(Ctl.Slot == ${k}, ${num(f(b))}, ${acc})`, num(f(slots[0][1])));
+    const BX = pick(b => b.x), BY = pick(b => b.y), BW = pick(b => b.w), BH = pick(b => b.h);
+    const cardW = H * 0.71875, cardL = (W - cardW) / 2;           // a 736x1024 card fitted to 1080 high
+    const ax = cardL + ART.x * cardW, ay = ART.y * H, aw = ART.w * cardW, ah = ART.h * H;
+    // artwork centre and size in 1920x1080 pixels, by picture type (0 whole card, 1 already cropped)
+    const AX = `iif(Ctl.Kind == 0, ${num(ax)}, ${W / 2})`, AY = `iif(Ctl.Kind == 0, ${num(ay)}, ${H / 2})`, AW = `iif(Ctl.Kind == 0, ${num(aw)}, ${W})`, AH = `iif(Ctl.Kind == 0, ${num(ah)}, ${H})`;
+    const S = `(Ctl.Zoom*max(${BW}/${AW}, ${BH}/${AH}))`;
+    const ctlUC = [
+      `Slot = { LINKS_Name = "Slot", LINKID_DataType = "Number", INPID_InputControl = "ComboControl", INP_Default = 0, INP_Integer = true, ICS_ControlPage = "Controls", CC_LabelPosition = "Horizontal", ${slots.map(([l]) => `{ CCS_AddString = ${str(l)} }`).join(', ')}, },`,
+      `Kind = { LINKS_Name = "Picture is", LINKID_DataType = "Number", INPID_InputControl = "ComboControl", INP_Default = 0, INP_Integer = true, ICS_ControlPage = "Controls", CC_LabelPosition = "Horizontal", { CCS_AddString = "A whole card" }, { CCS_AddString = "Already cropped artwork" }, },`,
+      `Zoom = { LINKS_Name = "Zoom", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 1, INP_MinScale = 0.5, INP_MaxScale = 3, INP_MinAllowed = 0.1, ICS_ControlPage = "Controls", },`,
+      `OffX = { LINKS_Name = "Shift left/right", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 0, INP_MinScale = -200, INP_MaxScale = 200, ICS_ControlPage = "Controls", },`,
+      `OffY = { LINKS_Name = "Shift up/down", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 0, INP_MinScale = -200, INP_MaxScale = 200, ICS_ControlPage = "Controls", },`,
+      `PxScale = { LINKS_Name = "PxScale", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", IC_Visible = false, ICS_ControlPage = "Controls", },`,
+    ].map(x => '\t\t\t\t\t\t' + x).join('\n');
+    const node = (name, type, ins, pos, extra = '') => `\t\t\t\t${name} = ${type} {\n\t\t\t\t\tNameSet = true,\n\t\t\t\t\tInputs = {\n${inputs(ins)}\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { ${pos * 110}, 0 } },${extra}\n\t\t\t\t},`;
+    // Transform about the frame centre: a pixel p moves to C + S*(p - centre); put the artwork centre on the box centre
+    const cx = `(${BX} + ${BW}/2 + Ctl.OffX)`, cy = `(${BY} + ${BH}/2 - Ctl.OffY)`;
+    const nodes = [
+      node('Ctl', 'Background', { UseFrameFormatSettings: 0, Width: 4, Height: 4, TopLeftAlpha: 0, Slot: 0, Kind: 0, Zoom: 1, OffX: 0, OffY: 0, PxScale: { expr: `comp:GetPrefs("Comp.FrameFormat.Width")/${W}` } }, -2,
+        `\n\t\t\t\t\tUserControls = ordered() {\n${ctlUC}\n\t\t\t\t\t},`),
+      node('Fit', 'Transform', { Size: { expr: S }, Center: { expr: `Point((${cx} - ${S}*(${AX} - ${W / 2}))/${W}, 1 - (${cy} - ${S}*(${AY} - ${H / 2}))/${H})` } }, 0),
+      node('Cut', 'Crop', { Input: { src: 'Fit' }, XOffset: { expr: `floor(${BX}*Ctl.PxScale)` }, YOffset: { expr: `floor((${H} - ${BY} - ${BH})*Ctl.PxScale)` },
+        XSize: { expr: `floor(${BW}*Ctl.PxScale)` }, YSize: { expr: `floor(${BH}*Ctl.PxScale)` } }, 1),
+      node('Base', 'Background', { UseFrameFormatSettings: 1, Width: W, Height: H, TopLeftAlpha: 0 }, 1),
+      node('Out', 'Merge', { Background: { src: 'Base' }, Foreground: { src: 'Cut' }, PerformDepthMerge: 0,
+        Center: { expr: `Point((${BX} + ${BW}/2)/${W}, 1 - (${BY} + ${BH}/2)/${H})` } }, 2),
+    ];
+    const ins = [['Fit', 'Input', null, 'MainInput1'], ['Ctl', 'Slot', 'Slot'], ['Ctl', 'Kind', 'Picture is'], ['Ctl', 'Zoom', 'Zoom'], ['Ctl', 'OffX', 'Shift left/right'], ['Ctl', 'OffY', 'Shift up/down']]
+      .map(([op, src, name, key], k) => `\t\t\t\t${key || 'Input' + k} = InstanceInput { SourceOp = ${str(op)}, Source = ${str(src)},${name ? ` Name = ${str(name)}, Page = "Controls",` : ''} },`).join('\n');
+    return `{\n\tTools = ordered() {\n\t\tTCGCardImage = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tNameSet = true,\n\t\t\tCustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },\n\t\t\tInputs = ordered() {\n${ins}\n\t\t\t},\n\t\t\tOutputs = {\n\t\t\t\tMainOutput1 = InstanceOutput { SourceOp = "Out", Source = "Output", },\n\t\t\t},\n\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n${nodes.join('\n')}\n\t\t\t},\n\t\t},\n\t},\n\tActiveTool = "TCGCardImage"\n}\n`;
+  }
+  window.TCGFusion = { measure, build, buildImageEffect, PARTS };
 })();
 </script>
 <script>
@@ -602,7 +640,7 @@ function renderStage(){
  $('ov').querySelectorAll('.ai img,.bt img').forEach(i=>{if(i.complete)fitArt(i);else i.addEventListener('load',()=>fitArt(i),{once:true})});
 }
 /* a whole card (portrait image) is cropped to its artwork window; anything wider is shown as it is */
-const ART={x:0.503,y:0.323,w:0.91,h:0.325};
+const ART={x:0.503,y:0.323,w:0.9,h:0.315};
 function fitArt(img){const b=img.parentElement,nw=img.naturalWidth,nh=img.naturalHeight;img.removeAttribute('style');
  if(S.cardArt===false||!nw||nh<1.2*nw)return;const bw=b.clientWidth,bh=b.clientHeight,s=Math.max(bw/(ART.w*nw),bh/(ART.h*nh));
  img.style.cssText=`position:absolute;width:${nw*s}px;height:${nh*s}px;left:${bw/2-ART.x*nw*s}px;top:${bh/2-ART.y*nh*s}px;object-fit:fill`}
@@ -740,7 +778,7 @@ function fusionSetting(pi=fxPart){const X=TCGFusion.PARTS[pi];
   return {accent:[0,2,4].map(i=>parseInt(hx.slice(i,i+2),16)/255),prizes:P.prizes,used:[P.used.energy,P.used.supporter,P.used.retreat],tool:A.tool,status:A.status.join(' / '),energy:A.energy.join(' '),hp:+A.hp,max:+A.maxHp,moves:A.moves.map(mv),moves2:A.moves.length>1,
    bench:P.bench.map(b=>({on:!!b.name,name:b.name,energy:b.energy.join(' '),hp:+b.hp,max:+b.maxHp,moves:b.moves.map(mv),moves2:b.moves.length>1}))}})};
  S.p.forEach(P=>{pad(P.active);P.bench=P.bench.map(pad)});
- renderStage();let out;try{out=TCGFusion.build(TCGFusion.measure(stage),opts)}finally{S=real;renderStage()}return out}
+ renderStage();let out;try{out=X.effect?TCGFusion.buildImageEffect(TCGFusion.measure(stage)):TCGFusion.build(TCGFusion.measure(stage),opts)}finally{S=real;renderStage()}return out}
 async function fusionAll(){let n=0;for(let i=0;i<TCGFusion.PARTS.length;i++){const fn=TCGFusion.PARTS[i].file+'.setting',txt=fusionSetting(i);
   if(DL){try{await DL.save({filename:fn,data:txt});n++}catch(e){if(e?.code==='declined'){toast('Download cancelled');return}toast('This preview can’t save .setting files. Download them from your own site or the repo.');return}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);n++;await new Promise(r=>setTimeout(r,250))}}

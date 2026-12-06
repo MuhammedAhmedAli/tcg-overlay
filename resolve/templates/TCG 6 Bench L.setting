@@ -1,6 +1,6 @@
 {
 	Tools = ordered() {
-		TCG7BenchL = MacroOperator {
+		TCG6BenchL = MacroOperator {
 			CtrlWZoom = false,
 			NameSet = true,
 			CustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },
@@ -1122,5 +1122,5 @@
 			},
 		},
 	},
-	ActiveTool = "TCG7BenchL"
+	ActiveTool = "TCG6BenchL"
 }

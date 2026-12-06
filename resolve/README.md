@@ -22,26 +22,25 @@ Put lower numbers on lower tracks. L is the left player, R the right.
 | **TCG 3 Player L / R** | Name, country code, record, games won and player colour. | Rarely |
 | **TCG 4 Turn L / R** | Prizes left and the Energy, Supporter and Retreat used-this-turn lights. | Every turn |
 | **TCG 5 Active L / R** | Active Pokémon name, HP bar, attached energy, status, tool, two attacks with cost and damage, and a plain image box. | Often |
-| **TCG 6 Active Image L / R** | Just the active Pokémon's picture, from an image file (a whole card is cropped to its artwork), with zoom and up/down shift. | Often |
-| **TCG 7 Bench L / R** | One bench Pokémon: name, energy, HP bar, two attacks. **Bench slot** (1 to 5) moves it to that row. Use one per occupied slot. | Often |
-| **TCG 8 Bench Image L / R** | One bench picture, with its own **Bench slot**. | Often |
+| **TCG 6 Bench L / R** | One bench Pokémon: name, energy, HP bar, two attacks. **Bench slot** (1 to 5) moves it to that row. Use one per occupied slot. | Often |
 
 Each piece has a single **Controls** page in the Inspector.
 
 ### Pictures
 
-1. Save the card image somewhere on your computer. A whole card scan is fine.
-2. Put **TCG 6 Active Image** (or **TCG 8 Bench Image**, with its **Bench slot**) on a track above the matching Active or Bench piece.
-3. In the Inspector, click the browse button next to **Active image file** (or **Bench image file**) and pick the file. Then tick **Show picture**. Until it's ticked the box stays plain, so a slot with no file never breaks the render.
+Pictures use a separate effect, **TCG Card Image**, which you drop onto the card image itself. It works with the pieces and with the all-in-one.
 
-If the picture is a whole card (taller than it is wide), only the artwork window is shown, filling the box. Untick **Full card: show only the artwork** to show the whole picture instead. An image that is already cropped (wider than tall) is used as it is. **Image zoom** and **shift up/down** fine-tune the framing.
+1. Import the card image into the Media Pool and put it on a track above the overlay. A whole card scan is fine.
+2. Drag **TCG Card Image** from the Effects panel (Fusion Effects, or search "TCG") onto that image clip.
+3. In the Inspector, set **Slot** (Active left, Bench 3 right, and so on). The artwork is cropped, scaled to fill that slot's box and moved into place. Everything else on the clip is transparent.
+4. **Picture is**: A whole card (default) or Already cropped artwork. **Zoom** and the two **Shift** sliders fine-tune the framing.
 
-A typical stack, bottom to top: both backgrounds, Match, both Players, both Turns, both Actives, their images, then one Bench (and Bench Image) per occupied slot. Extend the backgrounds, Match and Players over the whole game. Cut only the Turn, Active and Bench clips where the state changes.
+The whole-card crop assumes Resolve's default image scaling, *Scale entire image to fit* (Project Settings, Image Scaling).
 
 ### Install (once)
 
 1. Install every font in `fonts/`, then restart Resolve. The text fonts are under the SIL Open Font License; TCG Energy holds the energy symbols traced from the cards.
-2. Copy the `.setting` files from `templates/` into Resolve's title templates folder:
+2. Copy the title `.setting` files from `templates/` into Resolve's title templates folder, and `TCG Card Image.setting` into the effects folder next to it (`...\\Templates\\Edit\\Effects\\`, or `.../Templates/Edit/Effects/` on macOS):
    - Windows: `%AppData%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Templates\Edit\Titles\`
    - macOS: `~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles/`
    - Linux: `~/.local/share/DaVinciResolve/Fusion/Templates/Edit/Titles/`
@@ -54,13 +53,13 @@ A typical stack, bottom to top: both backgrounds, Match, both Players, both Turn
 - **Energy and costs** are typed as letters separated by spaces, such as `R P` or `C C C`, and show as energy symbols: G Grass, R Fire, W Water, L Lightning, P Psychic, F Fighting, D Darkness, M Metal, C Colorless. Anything else, such as `Ability`, shows as plain text. The symbols come from the **TCG Energy** font in `fonts/`, so install it with the others. Active energy shows up to 6 icons, attack costs 4, bench energy 4 and bench costs 3.
 - **Clock:** it counts from **Clock start** at the Match clip's first frame, using the timeline frame rate. Set **Clock direction** to **Stopped** to hold the time at Clock start, for example while the clock is paused: cut the Match clip where the pause starts and ends, and set the middle piece to Stopped. For a later segment, cut the Match clip and set a new start time on the second piece.
 - **Changing the game state over time:** cut the clip where the state changes, such as an attack or a knockout, and edit the values on the new clip. Each clip keeps its own values.
-- **All-in-one title:** the same controls on Match, Player 1 and Player 2 pages, with tick boxes for each bench slot. `TCG Overlay (all in one, with images)` adds a picture for the active Pokémon and each bench slot: on each Player page, click the browse button next to **Active image file** or **Bench N image file**, then tick that slot's **Show picture**. Whole cards are cropped to the artwork, as with the image pieces. Use the version without images if you don't want pictures.
+- **All-in-one title:** the same controls on Match, Player 1 and Player 2 pages, with tick boxes for each bench slot. Add pictures with the TCG Card Image effect.
 
 ### Known limits of this first version
 
 I built this without being able to open Resolve, so check these first:
 
-- **Images:** the image pieces load a file with a Fusion Loader and read its size to frame the artwork. If the framing is off or nothing shows, tell me what you see.
+- **Images:** the TCG Card Image effect frames the artwork from where Resolve places the picture in the frame. If the framing is off, use Zoom and Shift, or tell me what you see.
 - **Fonts:** if a font shows the wrong weight, set it on the inner Text+ node in the Fusion page. Or tell me which name Resolve lists, and the generator can use it.
 - **Text size:** it's set from the web layout (font size ÷ 1920). If all text is uniformly too big or small, use **Text size** in the Inspector.
 - **Timeline size:** it's designed for 1920×1080 timelines. Blocks scale with the timeline width.

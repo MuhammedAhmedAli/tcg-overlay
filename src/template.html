@@ -244,7 +244,7 @@ function renderStage(){
  $('ov').querySelectorAll('.ai img,.bt img').forEach(i=>{if(i.complete)fitArt(i);else i.addEventListener('load',()=>fitArt(i),{once:true})});
 }
 /* a whole card (portrait image) is cropped to its artwork window; anything wider is shown as it is */
-const ART={x:0.503,y:0.323,w:0.91,h:0.325};
+const ART={x:0.503,y:0.323,w:0.9,h:0.315};
 function fitArt(img){const b=img.parentElement,nw=img.naturalWidth,nh=img.naturalHeight;img.removeAttribute('style');
  if(S.cardArt===false||!nw||nh<1.2*nw)return;const bw=b.clientWidth,bh=b.clientHeight,s=Math.max(bw/(ART.w*nw),bh/(ART.h*nh));
  img.style.cssText=`position:absolute;width:${nw*s}px;height:${nh*s}px;left:${bw/2-ART.x*nw*s}px;top:${bh/2-ART.y*nh*s}px;object-fit:fill`}
@@ -382,7 +382,7 @@ function fusionSetting(pi=fxPart){const X=TCGFusion.PARTS[pi];
   return {accent:[0,2,4].map(i=>parseInt(hx.slice(i,i+2),16)/255),prizes:P.prizes,used:[P.used.energy,P.used.supporter,P.used.retreat],tool:A.tool,status:A.status.join(' / '),energy:A.energy.join(' '),hp:+A.hp,max:+A.maxHp,moves:A.moves.map(mv),moves2:A.moves.length>1,
    bench:P.bench.map(b=>({on:!!b.name,name:b.name,energy:b.energy.join(' '),hp:+b.hp,max:+b.maxHp,moves:b.moves.map(mv),moves2:b.moves.length>1}))}})};
  S.p.forEach(P=>{pad(P.active);P.bench=P.bench.map(pad)});
- renderStage();let out;try{out=TCGFusion.build(TCGFusion.measure(stage),opts)}finally{S=real;renderStage()}return out}
+ renderStage();let out;try{out=X.effect?TCGFusion.buildImageEffect(TCGFusion.measure(stage)):TCGFusion.build(TCGFusion.measure(stage),opts)}finally{S=real;renderStage()}return out}
 async function fusionAll(){let n=0;for(let i=0;i<TCGFusion.PARTS.length;i++){const fn=TCGFusion.PARTS[i].file+'.setting',txt=fusionSetting(i);
   if(DL){try{await DL.save({filename:fn,data:txt});n++}catch(e){if(e?.code==='declined'){toast('Download cancelled');return}toast('This preview can’t save .setting files. Download them from your own site or the repo.');return}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);n++;await new Promise(r=>setTimeout(r,250))}}

@@ -1,0 +1,87 @@
+{
+	Tools = ordered() {
+		TCGCardImage = MacroOperator {
+			CtrlWZoom = false,
+			NameSet = true,
+			CustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "Fit", Source = "Input", },
+				Input1 = InstanceInput { SourceOp = "Ctl", Source = "Slot", Name = "Slot", Page = "Controls", },
+				Input2 = InstanceInput { SourceOp = "Ctl", Source = "Kind", Name = "Picture is", Page = "Controls", },
+				Input3 = InstanceInput { SourceOp = "Ctl", Source = "Zoom", Name = "Zoom", Page = "Controls", },
+				Input4 = InstanceInput { SourceOp = "Ctl", Source = "OffX", Name = "Shift left/right", Page = "Controls", },
+				Input5 = InstanceInput { SourceOp = "Ctl", Source = "OffY", Name = "Shift up/down", Page = "Controls", },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Out", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				Ctl = Background {
+					NameSet = true,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 0, },
+						Width = Input { Value = 4, },
+						Height = Input { Value = 4, },
+						TopLeftAlpha = Input { Value = 0, },
+						Slot = Input { Value = 0, },
+						Kind = Input { Value = 0, },
+						Zoom = Input { Value = 1, },
+						OffX = Input { Value = 0, },
+						OffY = Input { Value = 0, },
+						PxScale = Input { Expression = "comp:GetPrefs(\"Comp.FrameFormat.Width\")/1920", },
+					},
+					ViewInfo = OperatorInfo { Pos = { -220, 0 } },
+					UserControls = ordered() {
+						Slot = { LINKS_Name = "Slot", LINKID_DataType = "Number", INPID_InputControl = "ComboControl", INP_Default = 0, INP_Integer = true, ICS_ControlPage = "Controls", CC_LabelPosition = "Horizontal", { CCS_AddString = "Active left" }, { CCS_AddString = "Bench 1 left" }, { CCS_AddString = "Bench 2 left" }, { CCS_AddString = "Bench 3 left" }, { CCS_AddString = "Bench 4 left" }, { CCS_AddString = "Bench 5 left" }, { CCS_AddString = "Active right" }, { CCS_AddString = "Bench 1 right" }, { CCS_AddString = "Bench 2 right" }, { CCS_AddString = "Bench 3 right" }, { CCS_AddString = "Bench 4 right" }, { CCS_AddString = "Bench 5 right" }, },
+						Kind = { LINKS_Name = "Picture is", LINKID_DataType = "Number", INPID_InputControl = "ComboControl", INP_Default = 0, INP_Integer = true, ICS_ControlPage = "Controls", CC_LabelPosition = "Horizontal", { CCS_AddString = "A whole card" }, { CCS_AddString = "Already cropped artwork" }, },
+						Zoom = { LINKS_Name = "Zoom", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 1, INP_MinScale = 0.5, INP_MaxScale = 3, INP_MinAllowed = 0.1, ICS_ControlPage = "Controls", },
+						OffX = { LINKS_Name = "Shift left/right", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 0, INP_MinScale = -200, INP_MaxScale = 200, ICS_ControlPage = "Controls", },
+						OffY = { LINKS_Name = "Shift up/down", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 0, INP_MinScale = -200, INP_MaxScale = 200, ICS_ControlPage = "Controls", },
+						PxScale = { LINKS_Name = "PxScale", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", IC_Visible = false, ICS_ControlPage = "Controls", },
+					},
+				},
+				Fit = Transform {
+					NameSet = true,
+					Inputs = {
+						Size = Input { Expression = "(Ctl.Zoom*max(iif(Ctl.Slot == 0, 388, iif(Ctl.Slot == 1, 112, iif(Ctl.Slot == 2, 112, iif(Ctl.Slot == 3, 112, iif(Ctl.Slot == 4, 112, iif(Ctl.Slot == 5, 112, iif(Ctl.Slot == 6, 388, iif(Ctl.Slot == 7, 112, iif(Ctl.Slot == 8, 112, iif(Ctl.Slot == 9, 112, iif(Ctl.Slot == 10, 112, iif(Ctl.Slot == 11, 112, 388))))))))))))/iif(Ctl.Kind == 0, 698.625, 1920), iif(Ctl.Slot == 0, 252, iif(Ctl.Slot == 1, 82.875, iif(Ctl.Slot == 2, 82.875, iif(Ctl.Slot == 3, 82.875, iif(Ctl.Slot == 4, 82.875, iif(Ctl.Slot == 5, 82.875, iif(Ctl.Slot == 6, 252, iif(Ctl.Slot == 7, 82.875, iif(Ctl.Slot == 8, 82.875, iif(Ctl.Slot == 9, 82.875, iif(Ctl.Slot == 10, 82.875, iif(Ctl.Slot == 11, 82.875, 252))))))))))))/iif(Ctl.Kind == 0, 340.2, 1080)))", },
+						Center = Input { Expression = "Point(((iif(Ctl.Slot == 0, 16, iif(Ctl.Slot == 1, 16, iif(Ctl.Slot == 2, 16, iif(Ctl.Slot == 3, 16, iif(Ctl.Slot == 4, 16, iif(Ctl.Slot == 5, 16, iif(Ctl.Slot == 6, 1516, iif(Ctl.Slot == 7, 1516, iif(Ctl.Slot == 8, 1516, iif(Ctl.Slot == 9, 1516, iif(Ctl.Slot == 10, 1516, iif(Ctl.Slot == 11, 1516, 16)))))))))))) + iif(Ctl.Slot == 0, 388, iif(Ctl.Slot == 1, 112, iif(Ctl.Slot == 2, 112, iif(Ctl.Slot == 3, 112, iif(Ctl.Slot == 4, 112, iif(Ctl.Slot == 5, 112, iif(Ctl.Slot == 6, 388, iif(Ctl.Slot == 7, 112, iif(Ctl.Slot == 8, 112, iif(Ctl.Slot == 9, 112, iif(Ctl.Slot == 10, 112, iif(Ctl.Slot == 11, 112, 388))))))))))))/2 + Ctl.OffX) - (Ctl.Zoom*max(iif(Ctl.Slot == 0, 388, iif(Ctl.Slot == 1, 112, iif(Ctl.Slot == 2, 112, iif(Ctl.Slot == 3, 112, iif(Ctl.Slot == 4, 112, iif(Ctl.Slot == 5, 112, iif(Ctl.Slot == 6, 388, iif(Ctl.Slot == 7, 112, iif(Ctl.Slot == 8, 112, iif(Ctl.Slot == 9, 112, iif(Ctl.Slot == 10, 112, iif(Ctl.Slot == 11, 112, 388))))))))))))/iif(Ctl.Kind == 0, 698.625, 1920), iif(Ctl.Slot == 0, 252, iif(Ctl.Slot == 1, 82.875, iif(Ctl.Slot == 2, 82.875, iif(Ctl.Slot == 3, 82.875, iif(Ctl.Slot == 4, 82.875, iif(Ctl.Slot == 5, 82.875, iif(Ctl.Slot == 6, 252, iif(Ctl.Slot == 7, 82.875, iif(Ctl.Slot == 8, 82.875, iif(Ctl.Slot == 9, 82.875, iif(Ctl.Slot == 10, 82.875, iif(Ctl.Slot == 11, 82.875, 252))))))))))))/iif(Ctl.Kind == 0, 340.2, 1080)))*(iif(Ctl.Kind == 0, 962.32875, 960) - 960))/1920, 1 - ((iif(Ctl.Slot == 0, 132.625, iif(Ctl.Slot == 1, 544.625, iif(Ctl.Slot == 2, 644.5, iif(Ctl.Slot == 3, 744.375, iif(Ctl.Slot == 4, 844.25, iif(Ctl.Slot == 5, 944.125, iif(Ctl.Slot == 6, 132.625, iif(Ctl.Slot == 7, 544.625, iif(Ctl.Slot == 8, 644.5, iif(Ctl.Slot == 9, 744.375, iif(Ctl.Slot == 10, 844.25, iif(Ctl.Slot == 11, 944.125, 132.625)))))))))))) + iif(Ctl.Slot == 0, 252, iif(Ctl.Slot == 1, 82.875, iif(Ctl.Slot == 2, 82.875, iif(Ctl.Slot == 3, 82.875, iif(Ctl.Slot == 4, 82.875, iif(Ctl.Slot == 5, 82.875, iif(Ctl.Slot == 6, 252, iif(Ctl.Slot == 7, 82.875, iif(Ctl.Slot == 8, 82.875, iif(Ctl.Slot == 9, 82.875, iif(Ctl.Slot == 10, 82.875, iif(Ctl.Slot == 11, 82.875, 252))))))))))))/2 - Ctl.OffY) - (Ctl.Zoom*max(iif(Ctl.Slot == 0, 388, iif(Ctl.Slot == 1, 112, iif(Ctl.Slot == 2, 112, iif(Ctl.Slot == 3, 112, iif(Ctl.Slot == 4, 112, iif(Ctl.Slot == 5, 112, iif(Ctl.Slot == 6, 388, iif(Ctl.Slot == 7, 112, iif(Ctl.Slot == 8, 112, iif(Ctl.Slot == 9, 112, iif(Ctl.Slot == 10, 112, iif(Ctl.Slot == 11, 112, 388))))))))))))/iif(Ctl.Kind == 0, 698.625, 1920), iif(Ctl.Slot == 0, 252, iif(Ctl.Slot == 1, 82.875, iif(Ctl.Slot == 2, 82.875, iif(Ctl.Slot == 3, 82.875, iif(Ctl.Slot == 4, 82.875, iif(Ctl.Slot == 5, 82.875, iif(Ctl.Slot == 6, 252, iif(Ctl.Slot == 7, 82.875, iif(Ctl.Slot == 8, 82.875, iif(Ctl.Slot == 9, 82.875, iif(Ctl.Slot == 10, 82.875, iif(Ctl.Slot == 11, 82.875, 252))))))))))))/iif(Ctl.Kind == 0, 340.2, 1080)))*(iif(Ctl.Kind == 0, 348.84, 540) - 540))/1080)", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+				Cut = Crop {
+					NameSet = true,
+					Inputs = {
+						Input = Input { SourceOp = "Fit", Source = "Output", },
+						XOffset = Input { Expression = "floor(iif(Ctl.Slot == 0, 16, iif(Ctl.Slot == 1, 16, iif(Ctl.Slot == 2, 16, iif(Ctl.Slot == 3, 16, iif(Ctl.Slot == 4, 16, iif(Ctl.Slot == 5, 16, iif(Ctl.Slot == 6, 1516, iif(Ctl.Slot == 7, 1516, iif(Ctl.Slot == 8, 1516, iif(Ctl.Slot == 9, 1516, iif(Ctl.Slot == 10, 1516, iif(Ctl.Slot == 11, 1516, 16))))))))))))*Ctl.PxScale)", },
+						YOffset = Input { Expression = "floor((1080 - iif(Ctl.Slot == 0, 132.625, iif(Ctl.Slot == 1, 544.625, iif(Ctl.Slot == 2, 644.5, iif(Ctl.Slot == 3, 744.375, iif(Ctl.Slot == 4, 844.25, iif(Ctl.Slot == 5, 944.125, iif(Ctl.Slot == 6, 132.625, iif(Ctl.Slot == 7, 544.625, iif(Ctl.Slot == 8, 644.5, iif(Ctl.Slot == 9, 744.375, iif(Ctl.Slot == 10, 844.25, iif(Ctl.Slot == 11, 944.125, 132.625)))))))))))) - iif(Ctl.Slot == 0, 252, iif(Ctl.Slot == 1, 82.875, iif(Ctl.Slot == 2, 82.875, iif(Ctl.Slot == 3, 82.875, iif(Ctl.Slot == 4, 82.875, iif(Ctl.Slot == 5, 82.875, iif(Ctl.Slot == 6, 252, iif(Ctl.Slot == 7, 82.875, iif(Ctl.Slot == 8, 82.875, iif(Ctl.Slot == 9, 82.875, iif(Ctl.Slot == 10, 82.875, iif(Ctl.Slot == 11, 82.875, 252)))))))))))))*Ctl.PxScale)", },
+						XSize = Input { Expression = "floor(iif(Ctl.Slot == 0, 388, iif(Ctl.Slot == 1, 112, iif(Ctl.Slot == 2, 112, iif(Ctl.Slot == 3, 112, iif(Ctl.Slot == 4, 112, iif(Ctl.Slot == 5, 112, iif(Ctl.Slot == 6, 388, iif(Ctl.Slot == 7, 112, iif(Ctl.Slot == 8, 112, iif(Ctl.Slot == 9, 112, iif(Ctl.Slot == 10, 112, iif(Ctl.Slot == 11, 112, 388))))))))))))*Ctl.PxScale)", },
+						YSize = Input { Expression = "floor(iif(Ctl.Slot == 0, 252, iif(Ctl.Slot == 1, 82.875, iif(Ctl.Slot == 2, 82.875, iif(Ctl.Slot == 3, 82.875, iif(Ctl.Slot == 4, 82.875, iif(Ctl.Slot == 5, 82.875, iif(Ctl.Slot == 6, 252, iif(Ctl.Slot == 7, 82.875, iif(Ctl.Slot == 8, 82.875, iif(Ctl.Slot == 9, 82.875, iif(Ctl.Slot == 10, 82.875, iif(Ctl.Slot == 11, 82.875, 252))))))))))))*Ctl.PxScale)", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 0 } },
+				},
+				Base = Background {
+					NameSet = true,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 1, },
+						Width = Input { Value = 1920, },
+						Height = Input { Value = 1080, },
+						TopLeftAlpha = Input { Value = 0, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 0 } },
+				},
+				Out = Merge {
+					NameSet = true,
+					Inputs = {
+						Background = Input { SourceOp = "Base", Source = "Output", },
+						Foreground = Input { SourceOp = "Cut", Source = "Output", },
+						PerformDepthMerge = Input { Value = 0, },
+						Center = Input { Expression = "Point((iif(Ctl.Slot == 0, 16, iif(Ctl.Slot == 1, 16, iif(Ctl.Slot == 2, 16, iif(Ctl.Slot == 3, 16, iif(Ctl.Slot == 4, 16, iif(Ctl.Slot == 5, 16, iif(Ctl.Slot == 6, 1516, iif(Ctl.Slot == 7, 1516, iif(Ctl.Slot == 8, 1516, iif(Ctl.Slot == 9, 1516, iif(Ctl.Slot == 10, 1516, iif(Ctl.Slot == 11, 1516, 16)))))))))))) + iif(Ctl.Slot == 0, 388, iif(Ctl.Slot == 1, 112, iif(Ctl.Slot == 2, 112, iif(Ctl.Slot == 3, 112, iif(Ctl.Slot == 4, 112, iif(Ctl.Slot == 5, 112, iif(Ctl.Slot == 6, 388, iif(Ctl.Slot == 7, 112, iif(Ctl.Slot == 8, 112, iif(Ctl.Slot == 9, 112, iif(Ctl.Slot == 10, 112, iif(Ctl.Slot == 11, 112, 388))))))))))))/2)/1920, 1 - (iif(Ctl.Slot == 0, 132.625, iif(Ctl.Slot == 1, 544.625, iif(Ctl.Slot == 2, 644.5, iif(Ctl.Slot == 3, 744.375, iif(Ctl.Slot == 4, 844.25, iif(Ctl.Slot == 5, 944.125, iif(Ctl.Slot == 6, 132.625, iif(Ctl.Slot == 7, 544.625, iif(Ctl.Slot == 8, 644.5, iif(Ctl.Slot == 9, 744.375, iif(Ctl.Slot == 10, 844.25, iif(Ctl.Slot == 11, 944.125, 132.625)))))))))))) + iif(Ctl.Slot == 0, 252, iif(Ctl.Slot == 1, 82.875, iif(Ctl.Slot == 2, 82.875, iif(Ctl.Slot == 3, 82.875, iif(Ctl.Slot == 4, 82.875, iif(Ctl.Slot == 5, 82.875, iif(Ctl.Slot == 6, 252, iif(Ctl.Slot == 7, 82.875, iif(Ctl.Slot == 8, 82.875, iif(Ctl.Slot == 9, 82.875, iif(Ctl.Slot == 10, 82.875, iif(Ctl.Slot == 11, 82.875, 252))))))))))))/2)/1080)", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 220, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "TCGCardImage"
+}
