@@ -54,6 +54,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .vp{position:relative;width:100%;aspect-ratio:16/9;flex:none;overflow:clip;background:var(--color-paper-3);border-radius:var(--radius)}
 body.bc .vp,html.out .vp{position:fixed;inset:0;aspect-ratio:auto;border-radius:0;z-index:5;background:none}
 body.bc .tb,body.bc .dr,body.bc .wk>:not(.mid),body.bc .mid>:not(.vp){display:none}
+body.bc .wk,html.out .wk{display:block}body.bc .mid,html.out .mid{background:none;border:0;padding:0}
 html:not(.out) body:not(.bc) .stage [data-sel]{cursor:pointer}
 html:not(.out) body:not(.bc) .stage [data-sel]:hover{outline:6px solid var(--color-accent);outline-offset:-6px}
 .stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;color:var(--color-ink);font-family:var(--font-body)}
