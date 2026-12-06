@@ -32,7 +32,7 @@ Each piece has a single **Controls** page in the Inspector.
 
 1. Save the card image somewhere on your computer. A whole card scan is fine.
 2. Put **TCG 6 Active Image** (or **TCG 8 Bench Image**, with its **Bench slot**) on a track above the matching Active or Bench piece.
-3. In the Inspector, click the browse button next to **Active image file** (or **Bench image file**) and pick the file.
+3. In the Inspector, click the browse button next to **Active image file** (or **Bench image file**) and pick the file. Then tick **Show picture**. Until it's ticked the box stays plain, so a slot with no file never breaks the render.
 
 If the picture is a whole card (taller than it is wide), only the artwork window is shown, filling the box. Untick **Full card: show only the artwork** to show the whole picture instead. An image that is already cropped (wider than tall) is used as it is. **Image zoom** and **shift up/down** fine-tune the framing.
 
@@ -54,7 +54,7 @@ A typical stack, bottom to top: both backgrounds, Match, both Players, both Turn
 - **Energy and costs** are typed as letters separated by spaces, such as `R P` or `C C C`, and show as energy symbols: G Grass, R Fire, W Water, L Lightning, P Psychic, F Fighting, D Darkness, M Metal, C Colorless. Anything else, such as `Ability`, shows as plain text. The symbols come from the **TCG Energy** font in `fonts/`, so install it with the others. Active energy shows up to 6 icons, attack costs 4, bench energy 4 and bench costs 3.
 - **Clock:** it counts from **Clock start** at the Match clip's first frame, using the timeline frame rate. Set **Clock direction** to **Stopped** to hold the time at Clock start, for example while the clock is paused: cut the Match clip where the pause starts and ends, and set the middle piece to Stopped. For a later segment, cut the Match clip and set a new start time on the second piece.
 - **Changing the game state over time:** cut the clip where the state changes, such as an attack or a knockout, and edit the values on the new clip. Each clip keeps its own values.
-- **All-in-one title:** the same controls on Match, Player 1 and Player 2 pages, with tick boxes for each bench slot. `TCG Overlay (all in one, with images)` adds a picture for the active Pokémon and each bench slot: on each Player page, click the browse button next to **Active image file** or **Bench N image file**. Whole cards are cropped to the artwork, as with the image pieces. Use the version without images if you don't want pictures.
+- **All-in-one title:** the same controls on Match, Player 1 and Player 2 pages, with tick boxes for each bench slot. `TCG Overlay (all in one, with images)` adds a picture for the active Pokémon and each bench slot: on each Player page, click the browse button next to **Active image file** or **Bench N image file**, then tick that slot's **Show picture**. Whole cards are cropped to the artwork, as with the image pieces. Use the version without images if you don't want pictures.
 
 ### Known limits of this first version
 

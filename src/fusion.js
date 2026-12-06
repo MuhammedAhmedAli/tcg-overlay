@@ -165,7 +165,9 @@
       if (!opts.images && !force) { rect(id + 'Box', b, b.c, { blend }); return; }
       // canvas the size of the box; the picked clip is centred, cover-fitted and cropped by the canvas
       add(id + 'Box', 'Background', { UseFrameFormatSettings: 0, Width: Math.round(b.w), Height: Math.round(b.h), TopLeftRed: b.c[0], TopLeftGreen: b.c[1], TopLeftBlue: b.c[2], TopLeftAlpha: 1 });
-      add(id + 'Clip', 'Loader', {});
+      // an empty or missing file outputs black instead of failing the render; the picture only shows once ticked on
+      add(id + 'Clip', 'Loader', { MissingFrames: 2 });
+      ctrl(id + 'Show', { name: 'Show picture (tick after choosing a file)', type: 'check', def: 0, page });
       ctrl(id + 'Zoom', { name: label + ' image zoom', type: 'slider', def: 1, min: 0.2, max: 4, page });
       ctrl(id + 'OffY', { name: label + ' image shift up/down', type: 'slider', def: 0, min: -0.5, max: 0.5, page });
       ctrl(id + 'Art', { name: 'Full card: show only the artwork', type: 'check', def: 1, page });
@@ -174,7 +176,8 @@
       add(id + 'Fit', 'Merge', { Background: { src: id + 'Box' }, Foreground: { src: id + 'Clip' }, PerformDepthMerge: 0,
         Size: { expr: `Ctl.${id}Zoom*max(${bw}/(max(1, Foreground.Width)*iif(${C}, ${ART.w}, 1)), ${bh}/(max(1, Foreground.Height)*iif(${C}, ${ART.h}, 1)))` },
         Center: { expr: `Point(0.5 - iif(${C}, ${num(ART.x - 0.5)}*Foreground.Width*Size/${bw}, 0), 0.5 + Ctl.${id}OffY - iif(${C}, ${num(0.5 - ART.y)}*Foreground.Height*Size/${bh}, 0))` } });
-      merge(id + 'Fit', { center: [cxN(b.x + b.w / 2), cyN(b.y + b.h / 2)], px: true, blend });
+      add(id + 'Pick', 'Merge', { Background: { src: id + 'Box' }, Foreground: { src: id + 'Fit' }, PerformDepthMerge: 0, Blend: { expr: `Ctl.${id}Show` } });
+      merge(id + 'Pick', { center: [cxN(b.x + b.w / 2), cyN(b.y + b.h / 2)], px: true, blend });
       expose(id + 'Clip', 'Clip', label + ' image file', page);
     };
 

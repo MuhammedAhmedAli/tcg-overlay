@@ -7,9 +7,10 @@
 			Inputs = ordered() {
 				Input1 = InstanceInput { SourceOp = "P1BClip", Source = "Clip", Name = "Bench image file", Page = "Controls", },
 				Input2 = InstanceInput { SourceOp = "Ctl", Source = "Slot", Name = "Bench slot", Page = "Controls", Default = 0, },
-				Input3 = InstanceInput { SourceOp = "Ctl", Source = "P1BZoom", Name = "Bench image zoom", Page = "Controls", Default = 1, },
-				Input4 = InstanceInput { SourceOp = "Ctl", Source = "P1BOffY", Name = "Bench image shift up/down", Page = "Controls", Default = 0, },
-				Input5 = InstanceInput { SourceOp = "Ctl", Source = "P1BArt", Name = "Full card: show only the artwork", Page = "Controls", Default = 1, },
+				Input3 = InstanceInput { SourceOp = "Ctl", Source = "P1BShow", Name = "Show picture (tick after choosing a file)", Page = "Controls", Default = 0, },
+				Input4 = InstanceInput { SourceOp = "Ctl", Source = "P1BZoom", Name = "Bench image zoom", Page = "Controls", Default = 1, },
+				Input5 = InstanceInput { SourceOp = "Ctl", Source = "P1BOffY", Name = "Bench image shift up/down", Page = "Controls", Default = 0, },
+				Input6 = InstanceInput { SourceOp = "Ctl", Source = "P1BArt", Name = "Full card: show only the artwork", Page = "Controls", Default = 1, },
 			},
 			Outputs = {
 				MainOutput1 = InstanceOutput { SourceOp = "SlotMove", Source = "Output", },
@@ -25,6 +26,7 @@
 						TopLeftAlpha = Input { Value = 0, },
 						Slot = Input { Value = 0, },
 						PxScale = Input { Expression = "comp:GetPrefs(\"Comp.FrameFormat.Width\")/1920", },
+						P1BShow = Input { Value = 0, },
 						P1BZoom = Input { Value = 1, },
 						P1BOffY = Input { Value = 0, },
 						P1BArt = Input { Value = 1, },
@@ -33,6 +35,7 @@
 					UserControls = ordered() {
 						Slot = { LINKS_Name = "Bench slot", LINKID_DataType = "Number", INPID_InputControl = "ComboControl", INP_Default = 0, INP_Integer = true, ICS_ControlPage = "Controls", CC_LabelPosition = "Horizontal", { CCS_AddString = "1" }, { CCS_AddString = "2" }, { CCS_AddString = "3" }, { CCS_AddString = "4" }, { CCS_AddString = "5" }, },
 						PxScale = { LINKS_Name = "PxScale", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", IC_Visible = false, ICS_ControlPage = "Controls", },
+						P1BShow = { LINKS_Name = "Show picture (tick after choosing a file)", LINKID_DataType = "Number", INPID_InputControl = "CheckboxControl", INP_Default = 0, INP_Integer = true, CBC_TriState = false, ICS_ControlPage = "Controls", },
 						P1BZoom = { LINKS_Name = "Bench image zoom", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 1, INP_MinScale = 0.2, INP_MaxScale = 4, INP_MinAllowed = 0.2, ICS_ControlPage = "Controls", },
 						P1BOffY = { LINKS_Name = "Bench image shift up/down", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 0, INP_MinScale = -0.5, INP_MaxScale = 0.5, INP_MinAllowed = -0.5, ICS_ControlPage = "Controls", },
 						P1BArt = { LINKS_Name = "Full card: show only the artwork", LINKID_DataType = "Number", INPID_InputControl = "CheckboxControl", INP_Default = 1, INP_Integer = true, CBC_TriState = false, ICS_ControlPage = "Controls", },
@@ -65,7 +68,7 @@
 				P1BClip = Loader {
 					NameSet = true,
 					Inputs = {
-
+						MissingFrames = Input { Value = 2, },
 					},
 					ViewInfo = OperatorInfo { Pos = { 0, 99 } },
 				},
@@ -80,16 +83,26 @@
 					},
 					ViewInfo = OperatorInfo { Pos = { 0, 132 } },
 				},
+				P1BPick = Merge {
+					NameSet = true,
+					Inputs = {
+						Background = Input { SourceOp = "P1BBox", Source = "Output", },
+						Foreground = Input { SourceOp = "P1BFit", Source = "Output", },
+						PerformDepthMerge = Input { Value = 0, },
+						Blend = Input { Expression = "Ctl.P1BShow", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 165 } },
+				},
 				Mx1 = Merge {
 					NameSet = true,
 					Inputs = {
 						Background = Input { SourceOp = "Base", Source = "Output", },
-						Foreground = Input { SourceOp = "P1BFit", Source = "Output", },
+						Foreground = Input { SourceOp = "P1BPick", Source = "Output", },
 						PerformDepthMerge = Input { Value = 0, },
 						Center = Input { Value = { 0.0375, 0.45735 }, },
 						Size = Input { Expression = "Ctl.PxScale", },
 					},
-					ViewInfo = OperatorInfo { Pos = { 0, 165 } },
+					ViewInfo = OperatorInfo { Pos = { 0, 198 } },
 				},
 				SlotMove = Transform {
 					NameSet = true,
@@ -97,7 +110,7 @@
 						Input = Input { SourceOp = "Mx1", Source = "Output", },
 						Center = Input { Expression = "Point(0.5, 0.5 - Ctl.Slot*0.092477)", },
 					},
-					ViewInfo = OperatorInfo { Pos = { 0, 198 } },
+					ViewInfo = OperatorInfo { Pos = { 0, 231 } },
 				},
 			},
 		},

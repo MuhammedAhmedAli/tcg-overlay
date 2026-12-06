@@ -6,9 +6,10 @@
 			CustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },
 			Inputs = ordered() {
 				Input1 = InstanceInput { SourceOp = "P2AClip", Source = "Clip", Name = "Active image file", Page = "Controls", },
-				Input2 = InstanceInput { SourceOp = "Ctl", Source = "P2AZoom", Name = "Active image zoom", Page = "Controls", Default = 1, },
-				Input3 = InstanceInput { SourceOp = "Ctl", Source = "P2AOffY", Name = "Active image shift up/down", Page = "Controls", Default = 0, },
-				Input4 = InstanceInput { SourceOp = "Ctl", Source = "P2AArt", Name = "Full card: show only the artwork", Page = "Controls", Default = 1, },
+				Input2 = InstanceInput { SourceOp = "Ctl", Source = "P2AShow", Name = "Show picture (tick after choosing a file)", Page = "Controls", Default = 0, },
+				Input3 = InstanceInput { SourceOp = "Ctl", Source = "P2AZoom", Name = "Active image zoom", Page = "Controls", Default = 1, },
+				Input4 = InstanceInput { SourceOp = "Ctl", Source = "P2AOffY", Name = "Active image shift up/down", Page = "Controls", Default = 0, },
+				Input5 = InstanceInput { SourceOp = "Ctl", Source = "P2AArt", Name = "Full card: show only the artwork", Page = "Controls", Default = 1, },
 			},
 			Outputs = {
 				MainOutput1 = InstanceOutput { SourceOp = "Mx1", Source = "Output", },
@@ -23,6 +24,7 @@
 						Height = Input { Value = 4, },
 						TopLeftAlpha = Input { Value = 0, },
 						PxScale = Input { Expression = "comp:GetPrefs(\"Comp.FrameFormat.Width\")/1920", },
+						P2AShow = Input { Value = 0, },
 						P2AZoom = Input { Value = 1, },
 						P2AOffY = Input { Value = 0, },
 						P2AArt = Input { Value = 1, },
@@ -30,6 +32,7 @@
 					ViewInfo = OperatorInfo { Pos = { -220, 0 } },
 					UserControls = ordered() {
 						PxScale = { LINKS_Name = "PxScale", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", IC_Visible = false, ICS_ControlPage = "Controls", },
+						P2AShow = { LINKS_Name = "Show picture (tick after choosing a file)", LINKID_DataType = "Number", INPID_InputControl = "CheckboxControl", INP_Default = 0, INP_Integer = true, CBC_TriState = false, ICS_ControlPage = "Controls", },
 						P2AZoom = { LINKS_Name = "Active image zoom", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 1, INP_MinScale = 0.2, INP_MaxScale = 4, INP_MinAllowed = 0.2, ICS_ControlPage = "Controls", },
 						P2AOffY = { LINKS_Name = "Active image shift up/down", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 0, INP_MinScale = -0.5, INP_MaxScale = 0.5, INP_MinAllowed = -0.5, ICS_ControlPage = "Controls", },
 						P2AArt = { LINKS_Name = "Full card: show only the artwork", LINKID_DataType = "Number", INPID_InputControl = "CheckboxControl", INP_Default = 1, INP_Integer = true, CBC_TriState = false, ICS_ControlPage = "Controls", },
@@ -62,7 +65,7 @@
 				P2AClip = Loader {
 					NameSet = true,
 					Inputs = {
-
+						MissingFrames = Input { Value = 2, },
 					},
 					ViewInfo = OperatorInfo { Pos = { 0, 99 } },
 				},
@@ -77,16 +80,26 @@
 					},
 					ViewInfo = OperatorInfo { Pos = { 0, 132 } },
 				},
+				P2APick = Merge {
+					NameSet = true,
+					Inputs = {
+						Background = Input { SourceOp = "P2ABox", Source = "Output", },
+						Foreground = Input { SourceOp = "P2AFit", Source = "Output", },
+						PerformDepthMerge = Input { Value = 0, },
+						Blend = Input { Expression = "Ctl.P2AShow", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 165 } },
+				},
 				Mx1 = Merge {
 					NameSet = true,
 					Inputs = {
 						Background = Input { SourceOp = "Base", Source = "Output", },
-						Foreground = Input { SourceOp = "P2AFit", Source = "Output", },
+						Foreground = Input { SourceOp = "P2APick", Source = "Output", },
 						PerformDepthMerge = Input { Value = 0, },
 						Center = Input { Value = { 0.890625, 0.760532 }, },
 						Size = Input { Expression = "Ctl.PxScale", },
 					},
-					ViewInfo = OperatorInfo { Pos = { 0, 165 } },
+					ViewInfo = OperatorInfo { Pos = { 0, 198 } },
 				},
 			},
 		},
