@@ -168,6 +168,7 @@ details.bx>div{padding:4px 0 16px}
 .pal{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.pal span{cursor:pointer}.pal .e:hover{outline:2px solid var(--color-ink)}
 .mvE{border-top:var(--rule-hair) solid var(--color-rule);padding-top:8px;margin-top:8px}
 .hint{font-size:13px;color:var(--color-muted);margin:4px 0}
+.res{max-height:320px;overflow:auto}.res .snap button{flex:none}
 .snap{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:var(--rule-hair) solid var(--color-rule)}
 .snap .lt{flex:none;width:40px;height:40px;border-radius:var(--radius);overflow:hidden;background:var(--color-paper-2)}.snap .lt img{width:100%;height:100%;object-fit:cover}
 .snap span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -673,7 +674,8 @@ const ro=new ResizeObserver(fit); ro.observe($('vp'));
 const inp=(k,label,type='text',extra='')=>`<label class="f">${label}<input type="${type}" data-k="${k}" value="${h(get(k))}" ${extra}></label>`;
 const pick=(k)=>`<div class="pick" title="Click an icon to remove it">${get(k).map((t,j)=>`<span data-act="rmE" data-k="${k}" data-i="${j}">${eIcon(t)}</span>`).join('')||'<span class="hint">None</span>'}</div><div class="pal">${Object.keys(TYPES).map(t=>`<span data-act="addE" data-k="${k}" data-t="${t}" title="Add ${TYPES[t][0]}">${eIcon(t,'sm')}</span>`).join('')}</div>`;
 function monEd(k){const m=get(k);
- return `${inp(k+'.name','Name')}
+ return `<label class="f">Find card (fills name, HP, attacks, ability and picture)<span class="row" style="margin:0"><input type="search" data-find="${k}" placeholder="e.g. Goldeen"><button class="btn sm" data-act="find" data-k="${k}">Search</button></span></label><div class="res" data-res="${k}"></div>
+ ${inp(k+'.name','Name')}
  <div class="row"><label class="btn sm">Upload image<input type="file" accept="image/*" data-img="${k}" hidden></label>${m.img?`<button class="btn sm x" data-act="rmImg" data-k="${k}">Remove image</button>`:''}</div>
  <label class="f" style="margin-top:8px">Image link (saved for this Pokémon name)<input type="url" data-url="${k}" value="${h(m.img.startsWith('img:')?'':m.img)}" placeholder="https://…"></label>${m.name&&LIB[norm(m.name)]?'<p class="hint">Using the saved image for this name.</p>':''}
  <div class="g" style="margin-top:8px">${inp(k+'.hp','HP','number')}${inp(k+'.maxHp','Max HP','number')}</div>
@@ -722,6 +724,7 @@ const dr=$('dr');
 dr.addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;let v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?0:+el.value):el.value;set(el.dataset.k,v);
  if(/(active|bench\.\d)\.name$/.test(el.dataset.k))applyLib(get(el.dataset.k.slice(0,-5)));
  if(el.dataset.k==='timer'&&timerT)stopTimer(); if($('rexpr'))$('rexpr').value=resolveExpr(); renderStage();save()});
+dr.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.find){e.preventDefault();findCards(e.target.dataset.find)}});
 dr.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.st){const m=get(el.dataset.st),v=el.value;m.status=m.status.filter(s=>s!==v&&!(el.checked&&EXCL.includes(v)&&EXCL.includes(s)));if(el.checked)m.status.push(v);renderAll();return}
  if(el.dataset.img){const f=el.files[0];if(f)loadImg(f,el.dataset.img);return}
@@ -750,6 +753,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   libDel:()=>{delete LIB[b.dataset.key];ls.set(LKEY,JSON.stringify(LIB));renderDrawer();gc()},
   snDel:()=>{SN.splice(i,1);ls.set(SKEY,JSON.stringify(SN));renderDrawer();gc()},
   fusionDl:()=>fusionExport(true), fusionCopy:()=>fusionExport(false), fusionAll:()=>fusionAll(),
+  find:()=>findCards(k), pick:()=>pickCard(k,b.dataset.id),
   copyUrl:()=>{const u=location.origin+location.pathname+(b.dataset.q||'');navigator.clipboard?.writeText(u).then(()=>toast('Link copied'),()=>toast(u))},
   copyExpr:()=>{const ta=$('rexpr');navigator.clipboard?.writeText(ta.value).then(()=>toast('Expression copied'),()=>{ta.select();toast('Copy blocked; the expression is selected, press Ctrl+C')})},
   copyJson:()=>{navigator.clipboard?.writeText(JSON.stringify(S,null,1)).then(()=>toast('State copied'),()=>{$('json').value=JSON.stringify(S,null,1);toast('Copy blocked; JSON placed in the box')})},
@@ -760,6 +764,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 function storeImg(src,k,fail){const im=new Image();if(/^https?:/i.test(src))im.crossOrigin='anonymous';im.onload=()=>{let url;try{const s=Math.min(1,760/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);url=c.toDataURL('image/webp',.88);if(!url.startsWith('data:image/webp'))url=c.toDataURL('image/png')}catch(e){fail&&fail();return}
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);IMG[id]=url;ls.set(IKEY+id,url);const m=get(k);m.img='img:'+id;remember(m);renderAll();gc();toast('Image saved'+(m.name?' for '+m.name:''))};im.onerror=()=>fail?fail():toast('That file couldn’t be read as an image.');im.src=src}
 function loadImg(f,k){const r=new FileReader();r.onload=()=>storeImg(r.result,k);r.readAsDataURL(f)}
+/* card search: TCGdex (free, no key); direct first, then through this site's /api/cards relay */
+const TCGT={Grass:'G',Fire:'R',Water:'W',Lightning:'L',Psychic:'P',Fighting:'F',Darkness:'D',Metal:'M',Dragon:'N',Colorless:'C'};
+async function tcgdex(path){try{const r=await fetch('https://api.tcgdex.net'+path);if(r.ok)return r.json()}catch(e){}
+ if(!/^https?:$/.test(location.protocol))throw new Error('offline');const r=await fetch('/api/cards?path='+encodeURIComponent(path));if(!r.ok)throw new Error(r.status);return r.json()}
+async function findCards(k){const q=(dr.querySelector(`[data-find="${k}"]`)?.value||'').trim(),box=dr.querySelector(`[data-res="${k}"]`);if(!q||!box)return;
+ box.innerHTML='<p class="hint">Searching…</p>';
+ try{const list=(await tcgdex('/v2/en/cards?name='+encodeURIComponent(q))).slice(-40).reverse();
+  box.innerHTML=list.length?list.map(c=>`<div class="snap"><span class="lt">${c.image?`<img src="${h(c.image)}/low.webp" alt="" loading="lazy">`:''}</span><span>${h(c.name)} · ${h(c.id)}</span><button class="btn sm" data-act="pick" data-k="${k}" data-id="${h(c.id)}">Use</button></div>`).join(''):'<p class="hint">No cards with that name. Check the spelling.</p>'}
+ catch(e){box.innerHTML='<p class="hint">Card search couldn’t reach the card database. Try again, or use your Vercel site.</p>'}}
+async function pickCard(k,id){let c;try{c=await tcgdex('/v2/en/cards/'+encodeURIComponent(id))}catch(e){toast('Couldn’t load that card. Try again.');return}
+ const m=get(k);m.name=c.name;if(c.hp){m.hp=+c.hp;m.maxHp=+c.hp}
+ m.moves=[...(c.abilities||[]).map(a=>abl(a.name)),...(c.attacks||[]).map(a=>atk(a.name,(a.cost||[]).map(t=>TCGT[t]||'C'),a.damage??''))];
+ if(c.image)importUrl(c.image+'/high.png',k);else renderAll();toast(`Using ${c.name} (${c.id})`)}
 function importUrl(url,k){const m=get(k);url=url.trim();if(!url){m.img='';renderAll();return}
  if(!/^https?:\/\//i.test(url)){toast('Use a link that starts with https://');return}
  const keepLink=()=>{m.img=url;remember(m);renderAll();toast('Link saved. That site blocks copying the image, so PNG export may leave it out; uploading the file avoids that.')};

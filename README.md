@@ -34,3 +34,7 @@ The editor drives OBS browser sources live, with no app to install.
 The outputs are transparent and line up exactly, so you can use the full overlay or stack the pieces and move them in OBS. The Match tab lists the links with copy buttons.
 
 How it syncs: the editor posts each change on a `BroadcastChannel`, which reaches every page of the same site inside the same browser. OBS's docks and browser sources share one browser, so the dock reaches the sources; a newly opened source asks the editor for the current state. Nothing goes through a server, so it works on Vercel as a static site. The editor must run inside OBS (as the dock). A normal Chrome tab can't reach OBS this way.
+
+## Card search
+
+Each Pokémon in the editor has **Find card**: type a name, press Enter and pick a printing. It fills the name, HP, abilities, attacks (with energy costs) and the picture. Card data comes from the free [TCGdex](https://tcgdex.dev) API, with no key. If the browser can't reach it directly, the editor goes through `api/cards.js` on your Vercel site. Pictures are cached and remembered by name, like uploaded ones.
