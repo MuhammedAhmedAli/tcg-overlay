@@ -531,7 +531,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
     return `{\n\tTools = ordered() {\n\t\t${macro} = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tNameSet = true,\n\t\t\tCustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },\n\t\t\tInputs = ordered() {\n${insts}\n\t\t\t},\n\t\t\tOutputs = {\n\t\t\t\tMainOutput1 = InstanceOutput { SourceOp = ${str(prev)}, Source = "Output", },\n\t\t\t},\n\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n${nodes.join('\n')}\n\t\t\t},\n\t\t},\n\t},\n\tActiveTool = ${str(macro)}\n}\n`;
   }
   /* the stackable pieces, bottom track first */
-  const PARTS = [{ file: 'TCG Overlay (all in one)', part: 'all' }];
+  const PARTS = [{ file: 'TCG Overlay (all in one)', part: 'all' }, { file: 'TCG Overlay (all in one, with images)', part: 'all', images: true }];
   [['background', '1 Background'], ['match', '2 Match'], ['player', '3 Player'], ['turn', '4 Turn'], ['active', '5 Active'], ['activeImage', '6 Active Image'], ['bench', '7 Bench'], ['benchImage', '8 Bench Image']]
     .forEach(([part, nm]) => { if (part === 'match') PARTS.push({ file: 'TCG ' + nm, part }); else [0, 1].forEach(side => PARTS.push({ file: `TCG ${nm} ${side ? 'R' : 'L'}`, part, side })); });
   window.TCGFusion = { measure, build, PARTS };
@@ -632,7 +632,6 @@ function matchEd(){return `<h2 class="disp">Match</h2>${inp('title','Event / mat
  <h2 class="disp">Centre area</h2><div class="g"><label class="f">Behind overlay<select data-k="bg" data-rr><option value="check" ${S.bg==='check'?'selected':''}>Checkerboard (editing only)</option><option value="transparent" ${S.bg==='transparent'?'selected':''}>Transparent</option><option value="green" ${S.bg==='green'?'selected':''}>Green screen</option></select></label><label class="f">Video placement<select data-k="fit"><option value="center" ${S.fit==='center'?'selected':''}>Fill centre</option><option value="full" ${S.fit==='full'?'selected':''}>Full frame behind panels</option></select></label></div>
  <h2 class="disp">Resolve templates</h2><p class="hint">Fusion titles for DaVinci Resolve, editable in the Inspector and starting from what you see now. Stack the pieces on separate tracks (backgrounds lowest), or use the all-in-one title. Install them as the README in the repo\u2019s resolve folder says.</p>
  <label class="f">Piece<select id="fxPart">${TCGFusion.PARTS.map((x,i)=>`<option value="${i}" ${i===fxPart?'selected':''}>${h(x.file)}</option>`).join('')}</select></label>
- <label class="chk"><input type="checkbox" id="fxImg">Image slots in the all-in-one (pick a file for each)</label>
  <div class="row"><button class="btn sm pri" data-act="fusionDl">Download piece</button><button class="btn sm" data-act="fusionAll">Download all pieces</button><button class="btn sm" data-act="fusionCopy">Copy piece text</button></div>
  <h2 class="disp">Resolve clock</h2><p class="hint">Leave the clock blank in the PNG, then put a Fusion Text+ with this expression over the lime box so it ticks in your edit. Font: JetBrains Mono Bold (in the repo's resolve folder).</p>
  <label class="chk"><input type="checkbox" data-k="blankClock" ${S.blankClock?'checked':''}>Leave clock blank in PNG export</label>
@@ -733,7 +732,7 @@ async function exportPng(name){if(!window.htmlToImage){toast('Export library fai
 let fxPart=0;document.addEventListener('change',e=>{if(e.target.id==='fxPart')fxPart=+e.target.value});
 function fusionSetting(pi=fxPart){const X=TCGFusion.PARTS[pi];
  const real=clone(S),pad=m=>{if(!m.name)m.name='Pokémon';if(m.moves.length<2)while(m.moves.length<2)m.moves.push(atk('Attack',['C'],'10'));if(!m.status.length)m.status=['Poisoned'];if(!m.tool)m.tool='Tool';if(!m.energy.length)m.energy=['C'];return m};
- const opts={part:X.part,side:X.side,name:X.file.replace(/[^A-Za-z0-9]/g,''),images:X.part==='all'&&!!$('fxImg')?.checked,match:{title:S.title,round:S.round,clockStart:toSec(S.timer),clockDir:{down:0,up:1,stop:2}[S.clockDir]||0},players:S.p.map(P=>{const A=P.active,hx=P.accent.replace('#','');
+ const opts={part:X.part,side:X.side,name:X.file.replace(/[^A-Za-z0-9]/g,''),images:!!X.images,match:{title:S.title,round:S.round,clockStart:toSec(S.timer),clockDir:{down:0,up:1,stop:2}[S.clockDir]||0},players:S.p.map(P=>{const A=P.active,hx=P.accent.replace('#','');
   const mv=m=>m?{cost:m.kind==='ability'?'Ability':m.cost.join(' '),name:m.name,dmg:m.dmg}:{};
   return {accent:[0,2,4].map(i=>parseInt(hx.slice(i,i+2),16)/255),prizes:P.prizes,used:[P.used.energy,P.used.supporter,P.used.retreat],tool:A.tool,status:A.status.join(' / '),energy:A.energy.join(' '),hp:+A.hp,max:+A.maxHp,moves:A.moves.map(mv),moves2:A.moves.length>1,
    bench:P.bench.map(b=>({on:!!b.name,name:b.name,energy:b.energy.join(' '),hp:+b.hp,max:+b.maxHp,moves:b.moves.map(mv),moves2:b.moves.length>1}))}})};

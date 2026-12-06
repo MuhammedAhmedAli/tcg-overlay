@@ -334,7 +334,7 @@
     return `{\n\tTools = ordered() {\n\t\t${macro} = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tNameSet = true,\n\t\t\tCustomData = { HelpPage = "https://github.com/MuhammedAhmedAli/tcg-overlay/tree/main/resolve", },\n\t\t\tInputs = ordered() {\n${insts}\n\t\t\t},\n\t\t\tOutputs = {\n\t\t\t\tMainOutput1 = InstanceOutput { SourceOp = ${str(prev)}, Source = "Output", },\n\t\t\t},\n\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n${nodes.join('\n')}\n\t\t\t},\n\t\t},\n\t},\n\tActiveTool = ${str(macro)}\n}\n`;
   }
   /* the stackable pieces, bottom track first */
-  const PARTS = [{ file: 'TCG Overlay (all in one)', part: 'all' }];
+  const PARTS = [{ file: 'TCG Overlay (all in one)', part: 'all' }, { file: 'TCG Overlay (all in one, with images)', part: 'all', images: true }];
   [['background', '1 Background'], ['match', '2 Match'], ['player', '3 Player'], ['turn', '4 Turn'], ['active', '5 Active'], ['activeImage', '6 Active Image'], ['bench', '7 Bench'], ['benchImage', '8 Bench Image']]
     .forEach(([part, nm]) => { if (part === 'match') PARTS.push({ file: 'TCG ' + nm, part }); else [0, 1].forEach(side => PARTS.push({ file: `TCG ${nm} ${side ? 'R' : 'L'}`, part, side })); });
   window.TCGFusion = { measure, build, PARTS };
