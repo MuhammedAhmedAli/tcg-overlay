@@ -76,7 +76,7 @@
   }
 
   /* artwork window of a standard card, as fractions of the card: centre x, centre y from the top, width, height */
-  const ART = { x: 0.503, y: 0.323, w: 0.9, h: 0.315 };
+  const ART = { x: 0.5, y: 0.285, w: 0.83, h: 0.36 };
 
   /* ---------- writing Lua ---------- */
   const num = v => { const n = Math.round(v * 1e6) / 1e6; return String(Object.is(n, -0) ? 0 : n); };
@@ -362,11 +362,13 @@
     const cardW = H * 0.71875, cardL = (W - cardW) / 2;           // a 736x1024 card fitted to 1080 high
     const ax = cardL + ART.x * cardW, ay = ART.y * H, aw = ART.w * cardW, ah = ART.h * H;
     // artwork centre and size in 1920x1080 pixels, by picture type (0 whole card, 1 already cropped)
-    const AX = `iif(Ctl.Kind == 0, ${num(ax)}, ${W / 2})`, AY = `iif(Ctl.Kind == 0, ${num(ay)}, ${H / 2})`, AW = `iif(Ctl.Kind == 0, ${num(aw)}, ${W})`, AH = `iif(Ctl.Kind == 0, ${num(ah)}, ${H})`;
+    // 0 whole card (artwork window), 1 already cropped (fills the frame), 2 full-art card (whole card, upper middle)
+    const kv = (a0, a1, a2) => `iif(Ctl.Kind == 0, ${num(a0)}, iif(Ctl.Kind == 1, ${num(a1)}, ${num(a2)}))`;
+    const AX = kv(ax, W / 2, W / 2), AY = kv(ay, H / 2, 0.32 * H), AW = kv(aw, W, cardW), AH = kv(ah, H, 0.45 * H);
     const S = `(Ctl.Zoom*max(${BW}/${AW}, ${BH}/${AH}))`;
     const ctlUC = [
       `Slot = { LINKS_Name = "Slot", LINKID_DataType = "Number", INPID_InputControl = "ComboControl", INP_Default = 0, INP_Integer = true, ICS_ControlPage = "Controls", CC_LabelPosition = "Horizontal", ${slots.map(([l]) => `{ CCS_AddString = ${str(l)} }`).join(', ')}, },`,
-      `Kind = { LINKS_Name = "Picture is", LINKID_DataType = "Number", INPID_InputControl = "ComboControl", INP_Default = 0, INP_Integer = true, ICS_ControlPage = "Controls", CC_LabelPosition = "Horizontal", { CCS_AddString = "A whole card" }, { CCS_AddString = "Already cropped artwork" }, },`,
+      `Kind = { LINKS_Name = "Picture is", LINKID_DataType = "Number", INPID_InputControl = "ComboControl", INP_Default = 0, INP_Integer = true, ICS_ControlPage = "Controls", CC_LabelPosition = "Horizontal", { CCS_AddString = "A whole card" }, { CCS_AddString = "Already cropped artwork" }, { CCS_AddString = "A full-art card" }, },`,
       `Zoom = { LINKS_Name = "Zoom", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 1, INP_MinScale = 0.5, INP_MaxScale = 3, INP_MinAllowed = 0.1, ICS_ControlPage = "Controls", },`,
       `OffX = { LINKS_Name = "Shift left/right", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 0, INP_MinScale = -200, INP_MaxScale = 200, ICS_ControlPage = "Controls", },`,
       `OffY = { LINKS_Name = "Shift up/down", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 0, INP_MinScale = -200, INP_MaxScale = 200, ICS_ControlPage = "Controls", },`,

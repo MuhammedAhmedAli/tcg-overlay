@@ -73,7 +73,7 @@ body.bc .bg-check .ctr{background:none}
 .an span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tool{font:500 16px/1.2 var(--font-body);color:var(--color-muted);text-transform:none;letter-spacing:0;white-space:nowrap}
 .ai{position:relative;height:252px;flex:none;margin:0 16px;border-radius:var(--radius);overflow:hidden;background:var(--color-paper-2);outline:1px solid color-mix(in oklab,var(--color-ink) 8%,transparent);outline-offset:-1px}
-.ai img,.bt img{width:100%;height:100%;object-fit:cover;display:block;max-width:none}
+.ai img,.bt img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block;max-width:none}
 .ph{width:100%;height:100%;display:grid;place-items:center}
 .ph span{font:800 96px/1.02 var(--font-display);color:var(--color-paper-3)}
 .bt .ph span{font-size:36px}
@@ -229,7 +229,7 @@ let toastT; function toast(m){const t=$('toast');t.textContent=m;t.classList.add
 /* ---------- stage ---------- */
 const eIcon=(t,c='')=>{const k=TYPES[t]?t:'C';return `<i class="e ${c}" data-t="${k}" title="${TYPES[k][0]}">${k==='N'?k:`<b class="eh">${k}</b>`}</i>`};
 const initials=n=>String(n||'?').replace(/^N’s\s+/,'').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
-function monImg(m){const s=imgSrc(m.img);if(s)return `<img src="${h(s)}" alt="">`;return `<div class="ph"><span>${h(initials(m.name))}</span></div>`}
+function monImg(m){const s=imgSrc(m.img);if(s)return `<img src="${h(s)}" alt="" data-frame="${h(m.frame||'')}" data-zoom="${+m.zoom||1}">`;return `<div class="ph"><span>${h(initials(m.name))}</span></div>`}
 function hpBar(m,c=''){const max=+m.maxHp||0,hp=Math.max(0,+m.hp||0),pct=max?Math.min(100,hp/max*100):0;const col=pct>50?'var(--color-ink)':pct>25?'var(--color-warn)':'var(--color-error)';return `<div class="hpw ${c}"><div class="hp"><div class="hpf" style="width:${pct}%;--hc:${col}"></div></div><span class="hpn">${h(hp)}<small>/${h(max)}</small></span></div>`}
 const cost=m=>m.kind==='ability'?'<b class="ab">ABILITY</b>':m.cost.map(t=>eIcon(t,'')).join('');
 const moveRow=m=>`<div class="mr"><span class="cost">${cost(m)}</span><span class="mn">${h(m.name)}</span><span class="dm">${h(m.dmg)}</span></div>`;
@@ -256,9 +256,10 @@ function renderStage(){
  $('ov').querySelectorAll('.ai img,.bt img').forEach(i=>{if(i.complete)fitArt(i);else i.addEventListener('load',()=>fitArt(i),{once:true})});
 }
 /* a whole card (portrait image) is cropped to its artwork window; anything wider is shown as it is */
-const ART={x:0.503,y:0.323,w:0.9,h:0.315};
-function fitArt(img){const b=img.parentElement,nw=img.naturalWidth,nh=img.naturalHeight;img.removeAttribute('style');
- if(S.cardArt===false||!nw||nh<1.2*nw)return;const bw=b.clientWidth,bh=b.clientHeight,s=Math.max(bw/(ART.w*nw),bh/(ART.h*nh));
+const ART={x:0.5,y:0.285,w:0.83,h:0.36};
+function fitArt(img){const b=img.parentElement,nw=img.naturalWidth,nh=img.naturalHeight,fr=img.dataset.frame;img.removeAttribute('style');
+ if(fr==='full'){img.style.objectPosition='50% 32%';return} // full-art card: the art is the whole card, keep the upper middle
+ if(fr==='fit'||S.cardArt===false||!nw||nh<1.2*nw)return;const bw=b.clientWidth,bh=b.clientHeight,s=Math.max(bw/(ART.w*nw),bh/(ART.h*nh))*(+img.dataset.zoom||1);
  img.style.cssText=`position:absolute;width:${nw*s}px;height:${nh*s}px;left:${bw/2-ART.x*nw*s}px;top:${bh/2-ART.y*nh*s}px;object-fit:fill`}
 function fit(){const vp=$('vp'),w=vp.clientWidth,hh=vp.clientHeight,s=Math.min(w/1920,hh/1080);stage.style.transform=`scale(${s})`;stage.style.left=(w-1920*s)/2+'px';stage.style.top=(hh-1080*s)/2+'px'}
 const ro=new ResizeObserver(fit); ro.observe($('vp'));
@@ -271,6 +272,8 @@ function monEd(k){const m=get(k);
  ${inp(k+'.name','Name')}
  <div class="row"><label class="btn sm">Upload image<input type="file" accept="image/*" data-img="${k}" hidden></label>${m.img?`<button class="btn sm x" data-act="rmImg" data-k="${k}">Remove image</button>`:''}</div>
  <label class="f" style="margin-top:8px">Image link (saved for this Pokémon name)<input type="url" data-url="${k}" value="${h(m.img.startsWith('img:')?'':m.img)}" placeholder="https://…"></label>${m.name&&LIB[norm(m.name)]?'<p class="hint">Using the saved image for this name.</p>':''}
+ <label class="f" style="margin-top:8px">Picture framing<select data-k="${k}.frame" data-rr><option value="" ${!m.frame?'selected':''}>Normal card: show the artwork window</option><option value="full" ${m.frame==='full'?'selected':''}>Full-art card: art covers the whole card</option><option value="fit" ${m.frame==='fit'?'selected':''}>Already cropped: use the picture as it is</option></select></label>
+ <label class="f" style="margin-top:8px">Picture zoom (${Math.round((+m.zoom||1)*100)}%: lower shows more of the card)<input type="range" min="0.5" max="1.5" step="0.05" data-k="${k}.zoom" data-rr value="${+m.zoom||1}"></label>
  <div class="g" style="margin-top:8px">${inp(k+'.hp','HP','number')}${inp(k+'.maxHp','Max HP','number')}</div>
  <div class="row">${[-10,-30,-50,10,30].map(d=>`<button class="btn sm" data-act="hp" data-k="${k}" data-d="${d}">${d>0?'+':''}${d}</button>`).join('')}<button class="btn sm" data-act="heal" data-k="${k}">Full</button></div>
  <div class="row">${STATUS.map(s=>`<label class="chk"><input type="checkbox" data-st="${k}" value="${s}" ${m.status.includes(s)?'checked':''}>${s}</label>`).join('')}</div>
@@ -316,6 +319,7 @@ const renderAll=()=>{renderStage();renderDrawer();save()};
 const dr=$('dr');
 dr.addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;let v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?0:+el.value):el.value;set(el.dataset.k,v);
  if(/(active|bench\.\d)\.name$/.test(el.dataset.k))applyLib(get(el.dataset.k.slice(0,-5)));
+ if(/\.(frame|zoom)$/.test(el.dataset.k))remember(get(el.dataset.k.replace(/\.(frame|zoom)$/,'')));
  if(el.dataset.k==='timer'&&timerT)stopTimer(); if($('rexpr'))$('rexpr').value=resolveExpr(); renderStage();save()});
 dr.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.find){e.preventDefault();findCards(e.target.dataset.find)}});
 dr.addEventListener('change',e=>{const el=e.target;
@@ -368,6 +372,7 @@ async function findCards(k){const q=(dr.querySelector(`[data-find="${k}"]`)?.val
  catch(e){box.innerHTML='<p class="hint">Card search couldn’t reach the card database. Try again, or use your Vercel site.</p>'}}
 async function pickCard(k,id){let c;try{c=await tcgdex('/v2/en/cards/'+encodeURIComponent(id))}catch(e){toast('Couldn’t load that card. Try again.');return}
  const m=get(k);m.name=c.name;if(c.hp){m.hp=+c.hp;m.maxHp=+c.hp}
+ m.frame=/illustration|special|hyper|secret|full art|ultra|shiny|gold/i.test(c.rarity||'')?'full':'';
  m.moves=[...(c.abilities||[]).map(a=>abl(a.name)),...(c.attacks||[]).map(a=>atk(a.name,(a.cost||[]).map(t=>TCGT[t]||'C'),a.damage??''))];
  if(c.image)importUrl(c.image+'/high.png',k);else renderAll();toast(`Using ${c.name} (${c.id})`)}
 function importUrl(url,k){const m=get(k);url=url.trim();if(!url){m.img='';renderAll();return}
@@ -375,8 +380,8 @@ function importUrl(url,k){const m=get(k);url=url.trim();if(!url){m.img='';render
  const keepLink=()=>{m.img=url;remember(m);renderAll();toast('Link saved. That site blocks copying the image, so PNG export may leave it out; uploading the file avoids that.')};
  storeImg(url,k,()=>/^https?:$/.test(location.protocol)?storeImg('/api/img?url='+encodeURIComponent(url),k,keepLink):keepLink())}
 const norm=n=>String(n||'').toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim();
-function remember(m){if(!m.name||!m.img)return;LIB[norm(m.name)]={name:m.name,img:m.img};ls.set(LKEY,JSON.stringify(LIB))}
-function applyLib(m){const hit=LIB[norm(m.name)];if(hit){m.img=hit.img;return true}if(m.img&&Object.values(LIB).some(e=>e.img===m.img))m.img='';return false}
+function remember(m){if(!m.name||!m.img)return;LIB[norm(m.name)]={name:m.name,img:m.img,frame:m.frame||'',zoom:m.zoom||1};ls.set(LKEY,JSON.stringify(LIB))}
+function applyLib(m){const hit=LIB[norm(m.name)];if(hit){m.img=hit.img;m.frame=hit.frame||'';m.zoom=hit.zoom||1;return true}if(m.img&&Object.values(LIB).some(e=>e.img===m.img))m.img='';return false}
 function gc(){const used=new Set(JSON.stringify([S,SN,LIB]).match(/img:[a-z0-9]+/g)||[]);try{for(let n=localStorage.length-1;n>=0;n--){const key=localStorage.key(n);if(key.startsWith(IKEY)&&!used.has('img:'+key.slice(IKEY.length)))localStorage.removeItem(key)}}catch(e){}}
 
 /* timer */
