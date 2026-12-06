@@ -33,16 +33,17 @@ html,body{margin:0;height:100%;overflow:clip;caret-color:var(--color-accent-deep
 body.bc{background:transparent}
 /* OBS browser-source outputs (?out=full|left|right|match): transparent, editor hidden, one piece per source */
 html.out,html.out body{background:transparent}
-html.out .tb,html.out .dr,html.out .md,html.out .toast,html.out .bgl{display:none}
-html.out .vp{inset:0}
+html.out .tb,html.out .dr,html.out .md,html.out .toast,html.out .bgl,html.out .wk>:not(.mid),html.out .mid>:not(.vp){display:none}
 html.o-left #ov>:not(.l),html.o-right #ov>:not(.r),html.o-match #ov>:not(.ttl):not(.rd){visibility:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 ::selection{background:var(--color-accent);color:var(--color-ink)}
 :focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
 /* viewport + stage */
-.vp{position:fixed;left:0;top:56px;right:420px;bottom:0;overflow:clip}
-body.bc .vp{top:0;right:0}
-body.bc .tb,body.bc .dr{display:none}
+.vp{position:relative;width:100%;aspect-ratio:16/9;flex:none;overflow:clip;background:var(--color-paper-3);border-radius:var(--radius)}
+body.bc .vp,html.out .vp{position:fixed;inset:0;aspect-ratio:auto;border-radius:0;z-index:5;background:none}
+body.bc .tb,body.bc .dr,body.bc .wk>:not(.mid),body.bc .mid>:not(.vp){display:none}
+html:not(.out) body:not(.bc) .stage [data-sel]{cursor:pointer}
+html:not(.out) body:not(.bc) .stage [data-sel]:hover{outline:6px solid var(--color-accent);outline-offset:-6px}
 .stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;color:var(--color-ink);font-family:var(--font-body)}
 .bgl{position:absolute;inset:0}
 .ctr{position:absolute;left:444px;right:444px;top:0;bottom:0}
@@ -119,7 +120,7 @@ body.bc .bg-check .ctr{background:none}
 .rd span{align-self:stretch;display:grid;place-items:center;width:128px;background:var(--color-accent);color:var(--color-accent-ink);font:700 28px/1 var(--font-outlier);font-variant-numeric:tabular-nums}
 .ttl:empty{display:none}
 /* editor shell */
-.tb{position:fixed;left:0;top:0;right:420px;height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--color-paper);border-bottom:var(--rule-bar) solid var(--color-rule-2);overflow-x:auto}
+.tb{position:fixed;left:0;top:0;right:0;height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--color-paper);border-bottom:var(--rule-bar) solid var(--color-rule-2);overflow-x:auto}
 .tb h1{font-size:22px;margin:0 8px 0 0;white-space:nowrap}
 .btn{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:var(--radius);border:var(--rule-hair) solid var(--color-rule);background:var(--color-paper);color:var(--color-ink);cursor:pointer;white-space:nowrap;font:500 15px/1 var(--font-body);text-decoration:none;transition:background-color var(--dur-micro),border-color var(--dur-micro)}
 .btn:hover{border-color:var(--color-ink);background:var(--color-paper-2)}
@@ -130,7 +131,57 @@ body.bc .bg-check .ctr{background:none}
 .btn.pri:active{background:var(--color-accent-deep)}
 .btn.sm{min-height:32px;padding:0 8px;font-size:14px}.btn.x{color:var(--color-error)}
 .tb .sp{flex:1}.kbd{color:var(--color-muted);font-size:13px;white-space:nowrap}
-.dr{position:fixed;top:0;right:0;bottom:0;width:420px;background:var(--color-paper);border-left:var(--rule-bar) solid var(--color-rule-2);display:flex;flex-direction:column}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--color-paper);border-left:var(--rule-bar) solid var(--color-rule-2);display:flex;flex-direction:column;z-index:8;transition:transform var(--dur-short),visibility var(--dur-short)}
+.js body:not(.dro) .dr{transform:translateX(100%);visibility:hidden}
+.tabs .xb{flex:none;width:56px;font-size:22px}
+/* producer workspace: player 1 | preview + match | player 2 */
+.wk{position:fixed;left:0;right:0;top:56px;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)}
+body.big .wk{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
+.col{overflow-y:auto;padding:12px 16px 48px}
+.mid{display:flex;flex-direction:column;gap:12px;border-left:var(--rule-hair) solid var(--color-rule);border-right:var(--rule-hair) solid var(--color-rule);background:var(--color-paper)}
+.con{background:var(--color-paper-3)}
+@media (max-width:1100px){.wk{display:block;overflow-y:auto}.col{overflow:visible}.mid{border:0}}
+.ch{display:flex;gap:8px;align-items:flex-end;padding-bottom:8px;border-bottom:var(--rule-bar) solid var(--a)}
+.ch .f{flex:1}.f.n3{flex:0 0 64px}.f.n5{flex:0 0 96px}.f.cl{flex:0 0 52px}
+.cr{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 0;border-bottom:var(--rule-hair) solid var(--color-rule)}
+.stp{display:inline-flex;align-items:center;gap:4px}.stp b{min-width:24px;text-align:center;font:700 18px/1 var(--font-outlier)}
+.lb{font-size:13px;color:var(--color-muted)}
+.pips{display:inline-flex;gap:4px}
+.pip{width:28px;height:28px;border-radius:50%;border:var(--rule-bar) solid var(--color-rule-2);background:var(--color-paper);cursor:pointer;padding:0}
+.pip.on{background:var(--color-prize);border-color:var(--color-prize)}.pip:hover{border-color:var(--color-ink)}
+.tg[aria-pressed=true]{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-paper)}
+.tu2 .tg[aria-pressed=true]{text-decoration:line-through}
+.slots{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.slw{display:flex;gap:4px;align-items:stretch}.slw .btn{align-self:center}
+.sl{flex:1;display:flex;gap:8px;align-items:center;padding:4px;border:var(--rule-hair) solid var(--color-rule);border-radius:var(--radius);background:var(--color-paper);cursor:pointer;text-align:left;min-height:56px}
+.sl:hover{border-color:var(--color-muted)}
+.sl.on{border-color:var(--a);box-shadow:inset 4px 0 0 var(--a);background:var(--color-paper-2)}
+.sl.act{min-height:72px}.sl.act .th{width:96px;height:62px}
+.th{position:relative;width:68px;height:46px;flex:none;border-radius:var(--radius);overflow:hidden;background:var(--color-paper-3)}
+.th img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block;max-width:none}
+.tx{flex:1;display:flex;flex-direction:column;gap:4px}
+.t1{display:flex;gap:8px;align-items:baseline}.t1 b{flex:1;font:700 15px/1.2 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t1 .hpt{font:500 13px/1 var(--font-outlier);white-space:nowrap}
+.t2{display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-height:16px}
+.tag{font-size:12px;color:var(--color-muted);white-space:nowrap}
+.flash{animation:fl 900ms ease-out}@keyframes fl{from{background:var(--color-rule-2)}}
+.sel{margin-top:8px;padding:12px;border:var(--rule-hair) solid var(--color-rule-2);border-radius:var(--radius);background:var(--color-paper)}
+.sel h3{margin:0;font:700 17px/1.3 var(--font-body);display:flex;gap:8px;align-items:center}.sel h3 .sp{flex:1}
+.hpbig{font:700 26px/1 var(--font-outlier);margin-right:4px;font-variant-numeric:tabular-nums}.hpbig small{font-size:15px;color:var(--color-muted)}
+.eb-b{background:none;border:0;padding:2px;border-radius:50%;cursor:pointer;display:inline-grid}.eb-b .e{width:28px;height:28px}
+.eb-b:hover{outline:2px solid var(--color-ink)}.eb-b.rm:hover{outline-color:var(--color-error)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:2px 8px 2px 2px;border:var(--rule-hair) solid var(--color-rule);border-radius:var(--radius);background:var(--color-paper);cursor:pointer;font:500 14px/1.2 var(--font-body);text-align:left}
+.chip:hover{border-color:var(--color-ink)}.chip:disabled{opacity:.5;cursor:not-allowed}
+.chip img{width:26px;height:36px;object-fit:cover;border-radius:2px;flex:none}.chip .ni{width:26px;height:36px;border-radius:2px;background:var(--color-paper-3);flex:none}
+.chip small{color:var(--color-muted);font-family:var(--font-outlier)}
+.ctext{margin-top:8px;font-size:14px}.ctext summary{cursor:pointer;color:var(--color-muted);min-height:32px;display:flex;align-items:center}
+.ctext p{margin:4px 0 8px}.ctext b{font-weight:700}
+.f.tl{flex:1 1 140px}
+.dk{margin-top:16px;padding-top:8px;border-top:var(--rule-bar) solid var(--color-rule-2)}
+.ms{display:flex;flex-direction:column;gap:8px}
+.dl{border-bottom:var(--rule-hair) solid var(--color-rule);padding:8px 0}
+.dl h3{margin:0 0 4px;font:700 16px/1.3 var(--font-body);display:flex;gap:8px;align-items:center}.dl h3 span{flex:1}
 .tabs{display:flex;border-bottom:var(--rule-hair) solid var(--color-rule);flex:none;height:56px}
 .tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;font:500 15px/1 var(--font-body);color:var(--color-muted);transition:color var(--dur-micro)}
 .tabs button:hover{color:var(--color-ink)}
@@ -175,11 +226,20 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
   <h1 class="disp">TCG overlay</h1>
   <button class="btn pri" data-act="export">Export PNG</button>
   <label class="btn">Load video<input type="file" accept="video/*" id="vfile" hidden></label>
+  <button class="btn" data-act="undo" title="Undo (Ctrl+Z)">Undo</button>
+  <button class="btn" data-act="dtab" data-t="decks">Decks</button>
+  <button class="btn" data-act="dtab" data-t="match">Match and OBS</button>
+  <button class="btn" data-act="dtab" data-t="saved">Saved</button>
+  <button class="btn" data-act="big" id="bigBtn" aria-pressed="false">Bigger preview</button>
   <button class="btn" data-act="bc">Broadcast view</button>
-  <span class="sp"></span><span class="kbd">H hides editor · Esc returns</span>
+  <span class="sp"></span><span class="kbd">Click the preview to pick a Pokémon · H hides editor</span>
 </div>
-<div class="vp" id="vp"><div class="stage" id="stage"></div></div>
-<aside class="dr" id="dr"><div class="tabs" id="tabs"></div><div class="dc" id="dc"></div></aside>
+<main class="wk" id="wk">
+  <div class="col con" id="c0"></div>
+  <div class="col mid"><div class="vp" id="vp"><div class="stage" id="stage"></div></div><div class="ms" id="ms"></div></div>
+  <div class="col con" id="c1"></div>
+</main>
+<aside class="dr" id="dr" aria-label="Details"><div class="tabs" id="tabs"></div><div class="dc" id="dc"></div></aside>
 <div class="md" id="md"><div class="mb">
   <div id="mdImgBox"></div>
   <p class="hint" id="mdHint"></p>
@@ -190,6 +250,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
 <script>%%FUSION%%</script>
 <script>
 {
+document.documentElement.classList.add('js');
 const KEY='tcgov.state', SKEY='tcgov.snaps', IKEY='tcgov.img.';
 const TYPES={G:['Grass','#4c9a52'],R:['Fire','#d9553a'],W:['Water','#3a82c4'],L:['Lightning','#e6b422'],P:['Psychic','#8e5bb5'],F:['Fighting','#a8683a'],D:['Darkness','#2b2d33'],M:['Metal','#868c94'],N:['Dragon','#a3873a'],C:['Colorless','#d9d6cf']};
 const STATUS=['Poisoned','Burned','Asleep','Paralyzed','Confused'], EXCL=['Asleep','Paralyzed','Confused'];
@@ -235,24 +296,24 @@ const cost=m=>m.kind==='ability'?'<b class="ab">ABILITY</b>':m.cost.map(t=>eIcon
 const moveRow=m=>`<div class="mr"><span class="cost">${cost(m)}</span><span class="mn">${h(m.name)}</span><span class="dm">${h(m.dmg)}</span></div>`;
 const bMove=m=>`<div class="bmr"><span class="cost">${m.kind==='ability'?'<b class="ab">ABILITY</b>':m.cost.map(t=>eIcon(t,'sm')).join('')}</span><span class="mn">${h(m.name)}</span><span class="dm">${h(m.dmg)}</span></div>`;
 const statusB=m=>m.status.length?`<div class="st">${m.status.map(s=>`<b class="s s-${h(s.toLowerCase())}">${h(s)}</b>`).join('')}</div>`:'';
-function benchRow(m){if(!m.name)return '<div class="br empty"><span>Empty bench</span></div>';
- return `<div class="br"><div class="bt">${monImg(m)}${statusB(m)}${m.energy.length?`<div class="ea">${m.energy.map(t=>eIcon(t,'sm')).join('')}</div>`:''}</div><div class="bi"><div class="bnm disp">${h(m.name)}${m.tool?` <small>${h(m.tool)}</small>`:''}</div><div class="bm">${m.moves.slice(0,2).map(bMove).join('')}</div>${hpBar(m,'sm')}</div></div>`}
+function benchRow(m,j,i){if(!m.name)return `<div class="br empty" data-sel="${i}:${j}"><span>Empty bench</span></div>`;
+ return `<div class="br" data-sel="${i}:${j}"><div class="bt">${monImg(m)}${statusB(m)}${m.energy.length?`<div class="ea">${m.energy.map(t=>eIcon(t,'sm')).join('')}</div>`:''}</div><div class="bi"><div class="bnm disp">${h(m.name)}${m.tool?` <small>${h(m.tool)}</small>`:''}</div><div class="bm">${m.moves.slice(0,2).map(bMove).join('')}</div>${hpBar(m,'sm')}</div></div>`}
 function panel(i){const P=S.p[i],A=P.active,side=i?'r':'l',a=h(P.accent);
  return `<section class="pn ${side}" style="--a:${a}">
-  <header class="hd"><div class="cc"><b>${h(P.code)}</b><small>${h(P.record)}</small></div><div class="nm disp">${h(P.name)}</div><div class="sc disp">${h(P.score)}</div></header>
-  <div class="an disp"><span>${h(A.name)}</span>${A.tool?`<em class="tool">${h(A.tool)}</em>`:''}</div>
-  <div class="ai">${A.name?monImg(A):''}${statusB(A)}${A.energy.length?`<div class="ea">${A.energy.map(t=>eIcon(t)).join('')}</div>`:''}</div>
-  ${hpBar(A)}
-  <div class="mv">${A.moves.map(moveRow).join('')}</div>
-  <div class="bn">${P.bench.map(benchRow).join('')}</div>
-  <footer class="tu">${['energy','supporter','retreat'].map(k=>`<span class="${P.used[k]?'u':''}">${k[0].toUpperCase()+k.slice(1)}</span>`).join('')}</footer>
+  <header class="hd" data-sel="${i}:head"><div class="cc"><b>${h(P.code)}</b><small>${h(P.record)}</small></div><div class="nm disp">${h(P.name)}</div><div class="sc disp">${h(P.score)}</div></header>
+  <div class="an disp" data-sel="${i}:active"><span>${h(A.name)}</span>${A.tool?`<em class="tool">${h(A.tool)}</em>`:''}</div>
+  <div class="ai" data-sel="${i}:active">${A.name?monImg(A):''}${statusB(A)}${A.energy.length?`<div class="ea">${A.energy.map(t=>eIcon(t)).join('')}</div>`:''}</div>
+  <div data-sel="${i}:active">${hpBar(A)}</div>
+  <div class="mv" data-sel="${i}:active">${A.moves.map(moveRow).join('')}</div>
+  <div class="bn">${P.bench.map((m,j)=>benchRow(m,j,i)).join('')}</div>
+  <footer class="tu" data-sel="${i}:head">${['energy','supporter','retreat'].map(k=>`<span class="${P.used[k]?'u':''}">${k[0].toUpperCase()+k.slice(1)}</span>`).join('')}</footer>
  </section><div class="pz ${side}" style="--a:${a}">${[0,1,2,3,4,5].map(j=>`<i class="${j<P.prizes?'on':''}"></i>`).join('')}</div>`}
 const stage=$('stage'); let vidURL='';
 function renderStage(){
  const v=stage.querySelector('video');
  if(!stage.querySelector('.bgl')) stage.innerHTML=`<div id="cap" style="position:absolute;inset:0"><div class="bgl"><div class="ctr"></div></div><div id="ov"></div></div>`;
  const bgl=stage.querySelector('.bgl'); bgl.className=`bgl bg-${S.bg} ${S.fit==='full'?'full':''}`;
- $('ov').innerHTML=panel(0)+panel(1)+`<div class="ttl disp">${h(S.title)}</div><div class="rd"><b class="disp">${h(S.round)}</b><span id="tmr">${h(S.timer)}</span></div>`;
+ $('ov').innerHTML=panel(0)+panel(1)+`<div class="ttl disp" data-sel="match">${h(S.title)}</div><div class="rd" data-sel="match"><b class="disp">${h(S.round)}</b><span id="tmr">${h(S.timer)}</span></div>`;
  $('ov').querySelectorAll('.ai img,.bt img').forEach(i=>{if(i.complete)fitArt(i);else i.addEventListener('load',()=>fitArt(i),{once:true})});
 }
 /* a whole card (portrait image) is cropped to its artwork window; anything wider is shown as it is */
@@ -265,7 +326,7 @@ function fit(){const vp=$('vp'),w=vp.clientWidth,hh=vp.clientHeight,s=Math.min(w
 const ro=new ResizeObserver(fit); ro.observe($('vp'));
 
 /* ---------- editor ---------- */
-const inp=(k,label,type='text',extra='')=>`<label class="f">${label}<input type="${type}" data-k="${k}" value="${h(get(k))}" ${extra}></label>`;
+const inp=(k,label,type='text',extra='',cls='')=>`<label class="f ${cls}">${label}<input type="${type}" data-k="${k}" value="${h(get(k))}" ${extra}></label>`;
 const pick=(k)=>`<div class="pick" title="Click an icon to remove it">${get(k).map((t,j)=>`<span data-act="rmE" data-k="${k}" data-i="${j}">${eIcon(t)}</span>`).join('')||'<span class="hint">None</span>'}</div><div class="pal">${Object.keys(TYPES).map(t=>`<span data-act="addE" data-k="${k}" data-t="${t}" title="Add ${TYPES[t][0]}">${eIcon(t,'sm')}</span>`).join('')}</div>`;
 function monEd(k){const m=get(k);
  return `<label class="f">Find card (fills name, HP, attacks, ability and picture)<span class="row" style="margin:0"><input type="search" data-find="${k}" placeholder="e.g. Goldeen"><button class="btn sm" data-act="find" data-k="${k}">Search</button></span></label><div class="res" data-res="${k}"></div>
@@ -282,13 +343,7 @@ function monEd(k){const m=get(k);
  <p class="hint" style="margin-top:12px">Attacks and abilities</p>
  ${m.moves.map((mv,j)=>{const mk=`${k}.moves.${j}`;return `<div class="mvE"><div class="g g3"><label class="f">Kind<select data-k="${mk}.kind" data-rr><option value="attack" ${mv.kind==='attack'?'selected':''}>Attack</option><option value="ability" ${mv.kind==='ability'?'selected':''}>Ability</option></select></label>${inp(mk+'.name','Name')}${mv.kind==='attack'?inp(mk+'.dmg','Damage'):'<span></span>'}</div>${mv.kind==='attack'?`<p class="hint">Cost</p>${pick(mk+'.cost')}`:''}<div class="row"><button class="btn sm x" data-act="rmMove" data-k="${k}" data-i="${j}">Remove</button>${j?`<button class="btn sm" data-act="upMove" data-k="${k}" data-i="${j}">Move up</button>`:''}</div></div>`}).join('')}
  <div class="row"><button class="btn sm" data-act="addMove" data-k="${k}">Add attack</button><button class="btn sm" data-act="addAbl" data-k="${k}">Add ability</button></div>`}
-function playerEd(i){const P=S.p[i],k='p.'+i;
- return `<h2 class="disp">Player</h2><div class="g">${inp(k+'.name','Name')}${inp(k+'.code','Country code','text','maxlength="3"')}${inp(k+'.record','Record (W/L/T)')}${inp(k+'.score','Games won','number','min="0"')}${inp(k+'.prizes','Prizes left','number','min="0" max="6"')}${inp(k+'.accent','Accent','color')}</div>
- <h2 class="disp">Used this turn</h2><div class="row">${['energy','supporter','retreat'].map(u=>`<label class="chk"><input type="checkbox" data-k="${k}.used.${u}" ${P.used[u]?'checked':''}>${u[0].toUpperCase()+u.slice(1)}</label>`).join('')}<button class="btn sm" data-act="newTurn" data-i="${i}">Reset turn</button></div>
- <h2 class="disp">Active</h2>${monEd(k+'.active')}
- <h2 class="disp">Bench</h2>${P.bench.map((m,j)=>{const bk=`${k}.bench.${j}`;return `<details class="bx" data-open="${bk}" ${openSet.has(bk)?'open':''}><summary>Bench ${j+1} · ${m.name?h(m.name):'<span class="hint">empty</span>'}<span class="sp"></span><button class="btn sm" data-act="promote" data-i="${i}" data-j="${j}" title="Swap with active">Promote</button><button class="btn sm x" data-act="clear" data-k="${bk}">Clear</button></summary><div>${monEd(bk)}</div></details>`}).join('')}`}
-function matchEd(){return `<h2 class="disp">Match</h2>${inp('title','Event / match title')}<div class="g" style="margin-top:8px">${inp('round','Round label')}${inp('timer','Timer (mm:ss)')}</div>
- <div class="row"><button class="btn sm" data-act="tStart">${timerT?'Pause timer':'Start timer'}</button><button class="btn sm" data-act="swap">Swap sides</button></div>
+function matchEd(){return `<h2 class="disp">Match</h2>
  <label class="chk"><input type="checkbox" data-k="cardArt" data-rr ${S.cardArt!==false?'checked':''}>Full card images: show only the artwork</label>
  <h2 class="disp">OBS</h2><p class="hint">Run this editor as an OBS dock (View → Docks → Custom Browser Docks, paste the editor link) and add the outputs as Browser Sources at 1920×1080. Every change shows live. Outputs stack exactly, so you can use the full overlay or the pieces.</p>
  ${[['Editor (dock)',''],['Full overlay','?out=full'],['Left player','?out=left'],['Right player','?out=right'],['Title, round and clock','?out=match']].map(([l,q])=>`<div class="snap"><span>${l}</span><code class="hint">${h(location.origin+location.pathname+q)}</code><button class="btn sm" data-act="copyUrl" data-q="${q}">Copy</button></div>`).join('')}
@@ -310,39 +365,190 @@ function snapEd(){return `<h2 class="disp">Snapshots</h2><p class="hint">Save ea
  ${Object.entries(LIB).sort((a,b)=>a[0].localeCompare(b[0])).map(([key,e])=>`<div class="snap"><span class="lt">${imgSrc(e.img)?`<img src="${h(imgSrc(e.img))}" alt="">`:''}</span><span>${h(e.name)}</span><button class="btn sm x" data-act="libDel" data-key="${h(key)}">Forget</button></div>`).join('')||'<p class="hint">None yet. Upload an image or paste a link on a named Pokémon.</p>'}
  <h2 class="disp">Backup</h2><div class="row"><button class="btn sm" data-act="copyJson">Copy state JSON</button><button class="btn sm" data-act="importJson">Import JSON below</button><button class="btn sm x" data-act="reset">Reset to sample</button></div>
  <textarea id="json" style="margin-top:8px" placeholder="Paste state JSON here to import (images uploaded on another browser aren't included)."></textarea>`}
-function renderDrawer(){const sc=$('dc').scrollTop;
- $('tabs').innerHTML=['Match',S.p[0].name||'Player 1',S.p[1].name||'Player 2','Saved'].map((t,j)=>`<button data-act="tab" data-i="${j}" class="${tab===j?'on':''}">${h(t.split(' ')[0])}</button>`).join('');
- $('dc').innerHTML=tab===0?matchEd():tab===3?snapEd():playerEd(tab-1); $('dc').scrollTop=sc}
-const renderAll=()=>{renderStage();renderDrawer();save()};
+function editEd(){if(!ek||!get(ek))return '<p class="hint">Pick a Pokémon on either side, then choose Edit details.</p>';const [,i,w,j]=ek.split('.');
+ return `<h2 class="disp">${h(S.p[i].name||'Player '+(+i+1))} · ${w==='active'?'Active':'Bench '+(+j+1)}</h2>${monEd(ek)}`}
+function deckEd(){return `<h2 class="disp">Deck lists</h2><p class="hint">Paste a list exported from Limitless or Pokémon TCG Live. Each Pokémon is looked up in the card database (HP, attacks, abilities, their text and the picture), so you add it to the board with one click.</p>
+ <label class="f">Deck name<input id="dkName" type="text" placeholder="e.g. Dragapult ex"></label>
+ <label class="f" style="margin-top:8px">List<textarea id="dkText" rows="8" placeholder="Pokémon: 12&#10;4 Dreepy TWM 128&#10;4 Drakloak TWM 129&#10;…"></textarea></label>
+ <div class="row"><button class="btn sm pri" data-act="dkAdd">Add deck</button>${[0,1].map(i=>`<button class="btn sm" data-act="dkAdd" data-i="${i}">Add for ${h(S.p[i].name||'Player '+(i+1))}</button>`).join('')}</div>
+ <p class="hint" id="dkMsg" role="status">${h(dkMsg)}</p>
+ ${DECKS.map(d=>{const pk=d.lines.filter(l=>l.cat==='pokemon'),miss=pk.filter(l=>!l.cid).length;return `<div class="dl"><h3><span>${h(d.name)}</span><button class="btn sm x" data-act="dkDel" data-id="${h(d.id)}">Delete</button></h3>
+  <p class="hint">${pk.reduce((a,l)=>a+l.n,0)} Pokémon in ${pk.length} lines${miss?` · ${miss} not found yet`:''}</p>
+  <div class="row" style="margin-top:4px">${[0,1].map(i=>`<button class="btn sm tg" data-act="dkUse" data-i="${i}" data-id="${h(d.id)}" aria-pressed="${S.p[i].deck===d.id}">${h(S.p[i].name||'Player '+(i+1))}</button>`).join('')}${miss?`<button class="btn sm" data-act="dkRes" data-id="${h(d.id)}">Look up again</button>`:''}</div></div>`}).join('')||'<p class="hint">No decks yet.</p>'}
+ <h2 class="disp">From Limitless</h2><p class="hint">Recent online tournaments on play.limitlesstcg.com. Open one to load a top decklist, or save its most-played Pokémon as a quick-add list.</p>
+ <div class="row"><button class="btn sm" data-act="ltList">Show recent tournaments</button></div><div id="lt">${ltHTML}</div>`}
+function renderDrawer(){if(OUT)return;if(ptrDown){pend.add(renderDrawer);return}const sc=$('dc').scrollTop;
+ $('tabs').innerHTML=[['edit','Card'],['decks','Decks'],['match','Match and OBS'],['saved','Saved']].map(([t,l])=>`<button data-act="dtab" data-t="${t}" class="${dt===t?'on':''}">${l}</button>`).join('')+'<button class="xb" data-act="closeDr" aria-label="Close panel" title="Close (Esc)">×</button>';
+ $('dc').innerHTML=dt==='edit'?editEd():dt==='decks'?deckEd():dt==='match'?matchEd():snapEd(); $('dc').scrollTop=sc}
+function openDr(t,k){const same=dt===t;dt=t;if(k)ek=k;document.body.classList.add('dro');renderDrawer();if(!same||k)$('dc').scrollTop=0}
+
+/* ---------- producer consoles: both players side by side ---------- */
+const psel=['active','active'];
+const slotKey=(i,s)=>s==='active'?`p.${i}.active`:`p.${i}.bench.${s}`;
+const parseSel=v=>v==='active'?'active':+v;
+const slotName=s=>s==='active'?'Active':'Bench '+(+s+1);
+const prizeVal=n=>{n=String(n||'').trim();return /\bVMAX$|\bV-UNION$|^Mega\b.*\bex$/i.test(n)?3:/\s(ex|EX|GX|V|VSTAR)$/.test(n)?2:1};
+const pName=i=>S.p[i].name||'Player '+(i+1);
+const thumb=m=>{const src=m.name&&imgSrc(m.img);return `<span class="th">${src?`<img src="${h(src)}" alt="" data-frame="${h(m.frame||'')}" data-zoom="${+m.zoom||1}">`:''}</span>`};
+function slotRow(i,s){const P=S.p[i],m=s==='active'?P.active:P.bench[s],on=String(psel[i])===String(s);
+ return `<div class="slw"><button class="sl ${s==='active'?'act':''} ${on?'on':''}" id="sl-${i}-${s}" data-act="sel" data-i="${i}" data-s="${s}" aria-pressed="${on}">${thumb(m)}
+  <span class="tx"><span class="t1"><span class="tag">${slotName(s)}</span><b>${m.name?h(m.name):'<span class="tag">Empty</span>'}</b>${m.name?`<span class="hpt">${h(m.hp)}/${h(m.maxHp)}</span>`:''}</span>
+  ${m.name?`<span class="t2">${m.energy.map(t=>eIcon(t,'sm')).join('')}${m.status.map(x=>`<span class="tag">${h(x)}</span>`).join('')}${m.tool?`<span class="tag">${h(m.tool)}</span>`:''}</span>`:''}</span></button>
+  ${s!=='active'&&m.name?`<button class="btn sm" data-act="promote" data-i="${i}" data-j="${s}" aria-label="Promote ${h(m.name)} to active" title="Swap with the active Pokémon">Promote</button>`:''}</div>`}
+const deckOf=i=>DECKS.find(d=>d.id===S.p[i].deck);
+const pokes=d=>d.lines.filter(l=>l.cat==='pokemon').sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
+const chip=(l,act,i,s='',pre='')=>{const c=CARDS[l.cid];return `<button class="chip" data-act="${act}" data-i="${i}" data-s="${s}" data-c="${h(l.cid)}" ${c?'':'disabled title="Not found in the card database yet"'}>${c&&c.image?`<img src="${h(c.image)}/low.webp" alt="" loading="lazy">`:'<span class="ni"></span>'}<span>${pre}${h(l.name)}</span>${act==='addDeck'?`<small>×${l.n}</small>`:''}</button>`};
+const ctext=(m,i)=>{const r=m.moves.filter(x=>x.fx);return r.length?`<details class="ctext" data-open="ct${i}" ${openSet.has('ct'+i)?'open':''}><summary>Card text</summary>${r.map(x=>`<p><b>${h(x.name)}</b>${x.dmg?' '+h(x.dmg):''}. ${h(x.fx)}</p>`).join('')}</details>`:''};
+function selPanel(i){const s=psel[i],k=slotKey(i,s),m=get(k),lab=slotName(s);
+ if(!m.name)return `<div class="sel"><h3><span class="tag">${lab}</span>Empty<span class="sp"></span><button class="btn sm" data-act="edit" data-k="${k}">Find card</button></h3><p class="hint">Click a Pokémon in the deck below to put it here, or find any card.</p></div>`;
+ const d=deckOf(i),evo=d?pokes(d).filter(l=>CARDS[l.cid]?.evolveFrom&&norm(CARDS[l.cid].evolveFrom)===norm(m.name)):[],pz=prizeVal(m.name);
+ return `<div class="sel"><h3><span class="tag">${lab}</span>${h(m.name)}<span class="sp"></span><button class="btn sm" data-act="edit" data-k="${k}">Edit details</button></h3>
+ <div class="row"><span class="hpbig">${h(m.hp)}<small>/${h(m.maxHp)}</small></span>${[-10,-20,-30,-50,-100].map(d=>`<button class="btn sm" data-act="hp" data-k="${k}" data-d="${d}" aria-label="${-d} damage">${d}</button>`).join('')}${[10,30].map(d=>`<button class="btn sm" data-act="hp" data-k="${k}" data-d="${d}" aria-label="Heal ${d}">+${d}</button>`).join('')}<button class="btn sm" data-act="heal" data-k="${k}">Full</button></div>
+ <div class="row"><span class="lb">Energy</span>${m.energy.map((t,j)=>`<button class="eb-b rm" data-act="rmE" data-k="${k}.energy" data-i="${j}" aria-label="Remove ${TYPES[t]?.[0]||t} energy" title="Remove">${eIcon(t)}</button>`).join('')||'<span class="tag">None attached</span>'}</div>
+ <div class="row" style="margin-top:4px"><span class="lb">Attach</span>${Object.keys(TYPES).map(t=>`<button class="eb-b" data-act="addE" data-k="${k}.energy" data-t="${t}" aria-label="Attach ${TYPES[t][0]} energy" title="Attach ${TYPES[t][0]}">${eIcon(t)}</button>`).join('')}</div>
+ ${s==='active'?`<div class="row"><span class="lb">Condition</span>${STATUS.map(x=>`<button class="btn sm tg" data-act="stat" data-k="${k}" data-v="${x}" aria-pressed="${m.status.includes(x)}">${x}</button>`).join('')}</div>`:''}
+ ${evo.length?`<div class="row"><span class="lb">Evolve into</span>${evo.map(l=>chip(l,'evolve',i,s)).join('')}</div>`:''}
+ <div class="row" style="align-items:flex-end">${inp(k+'.tool','Tool','text','','tl')}<button class="btn sm x" data-act="ko" data-i="${i}" data-s="${s}" title="Clears the slot and takes prizes for the opponent">Knock out (${h(pName(1-i))} takes ${pz})</button>${s!=='active'?`<button class="btn sm" data-act="promote" data-i="${i}" data-j="${s}">Promote</button>`:''}<button class="btn sm" data-act="clearSlot" data-i="${i}" data-s="${s}">Clear</button></div>
+ ${ctext(m,i)}</div>`}
+function deckBox(i){const d=deckOf(i);
+ return `<div class="dk"><div class="row" style="margin:0;align-items:flex-end"><label class="f" style="flex:1">Deck<select data-deck="${i}"><option value="">No deck</option>${DECKS.map(x=>`<option value="${h(x.id)}" ${x.id===S.p[i].deck?'selected':''}>${h(x.name)}</option>`).join('')}</select></label><button class="btn sm" data-act="dtab" data-t="decks">Load lists</button></div>
+ ${d?`<p class="lb" style="margin:8px 0 0">Click to add: fills the selected slot if empty, otherwise the next free spot. An evolution goes onto its Pokémon.</p><div class="chips">${pokes(d).map(l=>chip(l,'addDeck',i)).join('')}</div>`:'<p class="hint">Load a deck list to add Pokémon with one click.</p>'}</div>`}
+function conHTML(i){const P=S.p[i],k='p.'+i;
+ return `<section style="--a:${h(P.accent)}" aria-label="${h(pName(i))}">
+ <div class="ch">${inp(k+'.name','Player '+(i+1))}${inp(k+'.code','Code','text','maxlength="3"','n3')}${inp(k+'.record','Record','text','','n5')}${inp(k+'.accent','Colour','color','','cl')}</div>
+ <div class="cr"><span class="stp"><span class="lb">Games</span><button class="btn sm" data-act="inc" data-k="${k}.score" data-d="-1" aria-label="One game fewer">−</button><b>${h(P.score)}</b><button class="btn sm" data-act="inc" data-k="${k}.score" data-d="1" aria-label="One game more">+</button></span>
+  <span class="stp"><span class="lb">Prizes</span><span class="pips">${[1,2,3,4,5,6].map(n=>`<button class="pip ${n<=P.prizes?'on':''}" data-act="prz" data-i="${i}" data-d="${n}" aria-label="${n} prize${n>1?'s':''} left" title="${n} left"></button>`).join('')}</span><b>${h(P.prizes)}</b></span></div>
+ <div class="cr tu2"><span class="lb">Used</span>${['energy','supporter','retreat'].map(u=>`<button class="btn sm tg" data-act="tog" data-k="${k}.used.${u}" aria-pressed="${!!P.used[u]}">${u[0].toUpperCase()+u.slice(1)}</button>`).join('')}<button class="btn sm" data-act="newTurn" data-i="${i}">New turn</button></div>
+ <div class="slots">${slotRow(i,'active')}${P.bench.map((m,j)=>slotRow(i,j)).join('')}</div>
+ ${selPanel(i)}${deckBox(i)}</section>`}
+const msHTML=()=>`<div class="g">${inp('title','Event / match title')}${inp('round','Round label')}</div>
+ <div class="row" style="margin:0;align-items:flex-end">${inp('timer','Timer','text','','n5')}<button class="btn sm" data-act="tStart">${timerT?'Pause timer':'Start timer'}</button><button class="btn sm" data-act="swap">Swap sides</button></div>
+ <p class="hint">Click a Pokémon in the preview to pick it on its player’s side. Ctrl+Z undoes the last click.</p>`;
+const fkey=el=>['act','k','i','j','d','t','s','c','v','id'].map(x=>el.dataset[x]??'').join('|');
+/* a blur-triggered re-render during a press would swap the button out from under the pointer and lose the click, so it waits for the release */
+let ptrDown=false;const pend=new Set();
+addEventListener('pointerdown',()=>{ptrDown=true},true);
+addEventListener('pointerup',()=>setTimeout(()=>{ptrDown=false;const f=[...pend];pend.clear();f.forEach(fn=>fn())},0),true);
+function renderCons(){if(OUT)return;if(ptrDown){pend.add(renderCons);return}const a=document.activeElement,fk=a&&a.closest&&a.closest('#wk')&&a.dataset.act?fkey(a):'';
+ [0,1].forEach(i=>{const c=$('c'+i),sc=c.scrollTop;c.innerHTML=conHTML(i);c.scrollTop=sc});
+ if(!($('ms').contains(a)&&/INPUT|SELECT/.test(a.tagName)))$('ms').innerHTML=msHTML();
+ $('wk').querySelectorAll('.th img').forEach(im=>{if(im.complete)fitArt(im);else im.addEventListener('load',()=>fitArt(im),{once:true})});
+ if(fk)[...$('wk').querySelectorAll('[data-act]')].find(x=>fkey(x)===fk)?.focus()}
+const renderAll=()=>{renderStage();renderCons();renderDrawer();save()};
+const HIST=[];const pushHist=()=>{HIST.push(JSON.stringify(S));if(HIST.length>80)HIST.shift()};
+function undo(){if(!HIST.length){toast('Nothing to undo');return}S=JSON.parse(HIST.pop());renderAll();toast('Undone')}
+function freeSlot(i){const P=S.p[i],s=psel[i];if(!get(slotKey(i,s)).name)return s;if(!P.active.name)return 'active';const j=P.bench.findIndex(b=>!b.name);return j<0?null:j}
+function pickSlot(i,s){psel[i]=s;renderCons();const el=$(`sl-${i}-${s}`);if(el){el.scrollIntoView({block:'nearest'});el.classList.add('flash')}}
+function addFromDeck(i,cid){const c=CARDS[cid];if(!c)return;const P=S.p[i],slots=['active',0,1,2,3,4],mon=s=>get(slotKey(i,s));
+ if(c.evolveFrom&&c.stage!=='Basic'){const from=norm(c.evolveFrom),s=norm(mon(psel[i]).name)===from?psel[i]:slots.find(x=>norm(mon(x).name)===from);
+  if(s!==undefined){pushHist();useCard(slotKey(i,s),c,true);pickSlot(i,s);toast(`${c.evolveFrom} evolved into ${c.name}`);return}}
+ const s=freeSlot(i);if(s===null){toast('No free spot. Knock out or clear a Pokémon first.');return}
+ pushHist();useCard(slotKey(i,s),c);pickSlot(i,s);toast(`${c.name} added to ${slotName(s).toLowerCase()}`)}
+function useCard(k,c,evo){const m=get(k),old=clone(m);Object.assign(m,{name:c.name,hp:+c.hp||0,maxHp:+c.hp||0,moves:clone(c.moves),frame:c.frame||'',zoom:1,img:'',cid:c.id});
+ if(evo){m.energy=old.energy;m.tool=old.tool;m.status=[];m.hp=Math.max(0,m.maxHp-Math.max(0,(+old.maxHp||0)-(+old.hp||0)))}else{m.energy=[];m.tool='';m.status=[]}
+ applyLib(m);renderAll();if(!m.img&&c.image)importUrl(c.image+'/high.png',k)}
+
+/* ---------- decks ---------- */
+const CKEY='tcgov.cards',DKEY='tcgov.decks';let CARDS,DECKS;try{CARDS=JSON.parse(ls.get(CKEY))||{}}catch(e){CARDS={}}try{DECKS=JSON.parse(ls.get(DKEY))||[]}catch(e){DECKS=[]}
+let dt='match',ek='',dkMsg='',ltHTML='',LT=null,cardsT;
+const saveCards=()=>{clearTimeout(cardsT);cardsT=setTimeout(()=>ls.set(CKEY,JSON.stringify(CARDS)),400)};
+const saveDecks=()=>ls.set(DKEY,JSON.stringify(DECKS));
+function parseList(txt){let cat='pokemon';const out=[];
+ for(const raw of String(txt).split(/\r?\n/)){const ln=raw.trim();if(!ln)continue;
+  const hd=ln.match(/^(Pok[eé]mon|Trainer|Energy)\b/i);if(hd){cat=/^p/i.test(hd[1])?'pokemon':hd[1].toLowerCase();continue}
+  const m=ln.match(/^\*?\s*(\d+)x?\s+(.+?)(?:\s+([A-Z][A-Z0-9]{1,4}(?:-[A-Z0-9]{1,4})?)\s+([A-Z]{0,4}\d+[a-z]?))?$/);if(!m)continue;
+  out.push({n:+m[1],name:m[2].trim(),set:m[3]||'',num:m[4]||'',cat,cid:''})}return out}
+/* Pokémon TCG Live / Limitless set codes to card-database set ids */
+const SETS={SVI:'sv01',PAL:'sv02',OBF:'sv03',MEW:'sv03.5',PAR:'sv04',PAF:'sv04.5',TEF:'sv05',TWM:'sv06',SFA:'sv06.5',SCR:'sv07',SSP:'sv08',PRE:'sv08.5',JTG:'sv09',DRI:'sv10',BLK:'sv10.5b',WHT:'sv10.5w',SVP:'svp',SVE:'sve',
+ MEG:'me01',PFL:'me02',ASC:'me02.5',POR:'me03',MEP:'mep',MEE:'mee',EVS:'swsh7',FST:'swsh8',BRS:'swsh9',ASR:'swsh10',PGO:'swsh10.5',LOR:'swsh11',SIT:'swsh12',CRZ:'swsh12.5'};
+const nameEq=(a,b)=>norm(a).replace(/[^a-z0-9 ]/g,'')===norm(b).replace(/[^a-z0-9 ]/g,'');
+const RARE=/illustration|special|hyper|secret|full art|ultra|shiny|gold/i;
+const slim=c=>({id:c.id,name:c.name,hp:+c.hp||0,cat:c.category||'',stage:c.stage||'',evolveFrom:c.evolveFrom||'',image:c.image||'',frame:RARE.test(c.rarity||'')?'full':'',
+ moves:[...(c.abilities||[]).map(a=>Object.assign(abl(a.name),{fx:a.effect||''})),...(c.attacks||[]).map(a=>Object.assign(atk(a.name,(a.cost||[]).map(t=>TCGT[t]||'C'),a.damage??''),{fx:a.effect||''}))]});
+async function fetchCard(id){if(CARDS[id])return CARDS[id];const c=slim(await tcgdex('/v2/en/cards/'+encodeURIComponent(id)));CARDS[id]=c;saveCards();return c}
+const LOOK={};
+async function resolveLine(l){const key=norm(l.name)+'|'+l.set+'|'+l.num;if(LOOK[key])return LOOK[key];
+ const sid=SETS[l.set];if(sid&&l.num)for(const lid of new Set([l.num.padStart(3,'0'),l.num])){try{const c=await fetchCard(`${sid}-${lid}`);if(nameEq(c.name,l.name))return LOOK[key]=c.id}catch(e){}}
+ const list=await tcgdex('/v2/en/cards?name='+encodeURIComponent(l.name)),ex=list.filter(c=>nameEq(c.name,l.name)),pool=ex.length?ex:list;if(!pool.length)return '';
+ const byNum=pool.filter(c=>parseInt(c.localId,10)===parseInt(l.num,10)),c=(byNum.length?byNum:pool).at(-1);return LOOK[key]=(await fetchCard(c.id)).id}
+async function resolveDeck(d){const todo=d.lines.filter(l=>l.cat==='pokemon'&&!l.cid);if(!todo.length)return;const q=[...todo];let n=0;
+ const msg=t=>{dkMsg=t;const m=$('dkMsg');if(m)m.textContent=t};msg(`Looking up ${d.name}: 0 of ${todo.length}`);
+ const run=async()=>{while(q.length){const l=q.shift();try{l.cid=await resolveLine(l)||''}catch(e){}msg(`Looking up ${d.name}: ${++n} of ${todo.length}`)}};
+ await Promise.all([run(),run(),run(),run()]);const miss=todo.filter(l=>!l.cid).length;
+ msg(miss===todo.length?`Couldn’t reach the card database for ${d.name}. Check your connection, then choose Look up again.`:miss?`${d.name}: ${miss} Pokémon not found. Check those names, or choose Look up again.`:`${d.name}: all ${todo.length} Pokémon found.`);
+ saveDecks();renderCons();renderDrawer()}
+function addDeck(name,lines,forP){const d={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,lines};DECKS.push(d);if(forP!==undefined)S.p[forP].deck=d.id;saveDecks();renderAll();resolveDeck(d);return d}
+/* Limitless (play.limitlesstcg.com public API, no key) */
+async function limitless(path){try{const r=await fetch('https://play.limitlesstcg.com/api'+path);if(r.ok)return r.json()}catch(e){}
+ if(!/^https?:$/.test(location.protocol))throw new Error('offline');const r=await fetch('/api/limitless?path='+encodeURIComponent(path));if(!r.ok)throw new Error(r.status);return r.json()}
+const ltSet=v=>{ltHTML=v;const el=$('lt');if(el)el.innerHTML=v};
+async function ltList(){ltSet('<p class="hint">Loading tournaments…</p>');
+ try{const ts=(await limitless('/tournaments?game=PTCG&limit=40')).filter(t=>(t.players||0)>=8);
+  ltSet(ts.map(t=>`<div class="snap"><span>${h(t.name)} · ${h(String(t.date||'').slice(0,10))} · ${h(t.players)} players</span><button class="btn sm" data-act="ltOpen" data-id="${h(t.id)}" data-v="${h(t.name)}">Open</button></div>`).join('')||'<p class="hint">No recent tournaments found.</p>')}
+ catch(e){ltSet('<p class="hint">Couldn’t reach Limitless. Try again, or paste lists above.</p>')}}
+const dl2lines=dl=>{const out=[];for(const [cat,arr] of Object.entries(dl||{}))if(Array.isArray(arr))arr.forEach(c=>c&&c.name&&out.push({n:+c.count||1,name:String(c.name),set:String(c.set||''),num:String(c.number??''),cat:/pok/i.test(cat)?'pokemon':cat.toLowerCase(),cid:''}));return out};
+function topPokemon(rows){const M={};rows.forEach(r=>{const seen=new Set();dl2lines(r.decklist).filter(l=>l.cat==='pokemon').forEach(l=>{const k=norm(l.name);M[k]=M[k]||{...l,n:0};if(!seen.has(k)){seen.add(k);M[k].n++}})});return Object.values(M).sort((a,b)=>b.n-a.n)}
+async function ltOpen(id,name){ltSet('<p class="hint">Loading decklists…</p>');
+ try{const rows=(await limitless(`/tournaments/${encodeURIComponent(id)}/standings`)).filter(r=>r.decklist).sort((a,b)=>(a.placing||999)-(b.placing||999)).slice(0,32);
+  if(!rows.length){ltSet('<p class="hint">This tournament has no public decklists. Try another.</p>');return}
+  LT={name,rows,top:topPokemon(rows)};
+  ltSet(`<h3 class="disp" style="margin:12px 0 4px">${h(name)}</h3><p class="hint">Most played Pokémon in the top ${rows.length}: ${LT.top.slice(0,10).map(x=>`${h(x.name)} (${x.n})`).join(', ')}</p>
+   <div class="row"><button class="btn sm pri" data-act="ltTop">Save the 30 most-played Pokémon as a list</button></div>
+   ${rows.map((r,j)=>`<div class="snap"><span>${h(r.placing??'–')}. ${h(r.deck?.name||'Unknown deck')} · ${h(r.name||r.player||'')}</span>${[0,1].map(i=>`<button class="btn sm" data-act="ltLoad" data-j="${j}" data-i="${i}">Load for ${h((pName(i)).split(' ')[0])}</button>`).join('')}</div>`).join('')}`)}
+ catch(e){ltSet('<p class="hint">Couldn’t load that tournament from Limitless. Try again.</p>')}}
 
 /* ---------- events ---------- */
-const dr=$('dr');
-dr.addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;let v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?0:+el.value):el.value;set(el.dataset.k,v);
+const dr=$('dr'),isEd=el=>el.closest&&el.closest('#dr,#wk');
+document.addEventListener('input',e=>{const el=e.target;if(!isEd(el)||!el.dataset.k)return;let v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?0:+el.value):el.value;set(el.dataset.k,v);
  if(/(active|bench\.\d)\.name$/.test(el.dataset.k))applyLib(get(el.dataset.k.slice(0,-5)));
  if(/\.(frame|zoom)$/.test(el.dataset.k))remember(get(el.dataset.k.replace(/\.(frame|zoom)$/,'')));
  if(el.dataset.k==='timer'&&timerT)stopTimer(); if($('rexpr'))$('rexpr').value=resolveExpr(); renderStage();save()});
 dr.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.find){e.preventDefault();findCards(e.target.dataset.find)}});
-dr.addEventListener('change',e=>{const el=e.target;
+document.addEventListener('change',e=>{const el=e.target;if(!isEd(el))return;
+ if(el.dataset.deck){pushHist();S.p[+el.dataset.deck].deck=el.value;renderAll();return}
  if(el.dataset.st){const m=get(el.dataset.st),v=el.value;m.status=m.status.filter(s=>s!==v&&!(el.checked&&EXCL.includes(v)&&EXCL.includes(s)));if(el.checked)m.status.push(v);renderAll();return}
  if(el.dataset.img){const f=el.files[0];if(f)loadImg(f,el.dataset.img);return}
  if(el.dataset.url){importUrl(el.value,el.dataset.url);return}
  if('rr' in el.dataset||/\.name$/.test(el.dataset.k||''))renderAll()});
-dr.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.open)d.open?openSet.add(d.dataset.open):openSet.delete(d.dataset.open)},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,k=b.dataset.k,i=+b.dataset.i,j=+b.dataset.j;
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.open)d.open?openSet.add(d.dataset.open):openSet.delete(d.dataset.open)},true);
+const MUT=new Set(['addE','rmE','addMove','addAbl','rmMove','upMove','hp','heal','rmImg','promote','clear','newTurn','swap','inc','prz','tog','stat','ko','clearSlot','evolve','snLoad','importJson','dkUse']);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,k=b.dataset.k,i=+b.dataset.i,j=+b.dataset.j,sl=parseSel(b.dataset.s);
  if(b.tagName==='BUTTON'&&b.closest('summary'))e.preventDefault();
+ if(MUT.has(a))pushHist();
  const A={
-  tab:()=>{tab=i;renderDrawer()},
+  sel:()=>pickSlot(i,sl), edit:()=>openDr('edit',k), undo:()=>undo(),
+  dtab:()=>{const t=b.dataset.t;if(b.closest('.tb')&&document.body.classList.contains('dro')&&dt===t)document.body.classList.remove('dro');else openDr(t)},
+  closeDr:()=>document.body.classList.remove('dro'),
+  big:()=>{const on=document.body.classList.toggle('big');b.setAttribute('aria-pressed',on);requestAnimationFrame(fit)},
+  inc:()=>{set(k,Math.max(0,(+get(k)||0)+ +b.dataset.d));renderAll()},
+  prz:()=>{const n=+b.dataset.d,P=S.p[i];P.prizes=+P.prizes===n?n-1:n;renderAll()},
+  tog:()=>{set(k,!get(k));renderAll()},
+  stat:()=>{const m=get(k),v=b.dataset.v,on=!m.status.includes(v);m.status=m.status.filter(x=>x!==v&&!(on&&EXCL.includes(v)&&EXCL.includes(x)));if(on)m.status.push(v);renderAll()},
+  ko:()=>{const m=get(slotKey(i,sl)),n=prizeVal(m.name),o=S.p[1-i];o.prizes=Math.max(0,+o.prizes-n);set(slotKey(i,sl),blank());renderAll();
+   toast(`${m.name} knocked out. ${pName(1-i)} takes ${n} prize${n>1?'s':''}`+(o.prizes===0?' and wins the game.':sl==='active'?'. Promote a benched Pokémon.':'.'))},
+  clearSlot:()=>{set(slotKey(i,sl),blank());renderAll()},
+  addDeck:()=>addFromDeck(i,b.dataset.c),
+  evolve:()=>{const c=CARDS[b.dataset.c],from=get(slotKey(i,sl)).name;useCard(slotKey(i,sl),c,true);toast(`${from} evolved into ${c.name}`)},
+  dkAdd:()=>{const lines=parseList($('dkText').value);if(!lines.some(l=>l.cat==='pokemon')){toast('No Pokémon lines found. Paste the list as exported, e.g. 4 Dreepy TWM 128.');return}
+   addDeck($('dkName').value.trim()||'Deck '+(DECKS.length+1),lines,'i' in b.dataset?i:undefined);toast('Deck added. Looking up its Pokémon…')},
+  dkUse:()=>{S.p[i].deck=S.p[i].deck===b.dataset.id?'':b.dataset.id;renderAll()},
+  dkRes:()=>{const d=DECKS.find(x=>x.id===b.dataset.id);if(d)resolveDeck(d)},
+  dkDel:()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Click again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Delete'}},3000);return}
+   DECKS=DECKS.filter(x=>x.id!==b.dataset.id);S.p.forEach(P=>{if(P.deck===b.dataset.id)P.deck=''});saveDecks();renderAll()},
+  ltList:()=>ltList(), ltOpen:()=>ltOpen(b.dataset.id,b.dataset.v),
+  ltLoad:()=>{const r=LT?.rows[j];if(!r)return;addDeck(`${r.deck?.name||'Deck'} (${r.name||r.player||LT.name})`,dl2lines(r.decklist),i);openDr('decks');toast('Deck loaded for '+pName(i))},
+  ltTop:()=>{if(!LT)return;addDeck('Most played: '+LT.name,LT.top.slice(0,30),undefined);toast('List saved. Pick it under Deck on either side.')},
   addE:()=>{get(k).push(b.dataset.t);renderAll()}, rmE:()=>{get(k).splice(i,1);renderAll()},
   addMove:()=>{get(k).moves.push(atk('New attack',['C'],'10'));renderAll()}, addAbl:()=>{get(k).moves.unshift(abl('New ability'));renderAll()},
   rmMove:()=>{get(k).moves.splice(i,1);renderAll()}, upMove:()=>{const m=get(k).moves;[m[i-1],m[i]]=[m[i],m[i-1]];renderAll()},
   hp:()=>{const m=get(k);m.hp=Math.max(0,Math.min(+m.maxHp||9999,(+m.hp||0)+ +b.dataset.d));renderAll()},
   heal:()=>{const m=get(k);m.hp=m.maxHp;renderAll()},
   rmImg:()=>{get(k).img='';renderAll();gc()},
-  promote:()=>{const P=S.p[i];[P.active,P.bench[j]]=[P.bench[j],P.active];renderAll();toast(`Promoted ${P.active.name||'empty slot'}`)},
+  promote:()=>{const P=S.p[i];[P.active,P.bench[j]]=[P.bench[j],P.active];psel[i]='active';renderAll();toast(`Promoted ${P.active.name||'empty slot'}`)},
   clear:()=>{set(k,blank());renderAll();gc()},
   newTurn:()=>{S.p[i].used={energy:false,supporter:false,retreat:false};renderAll()},
   swap:()=>{S.p.reverse();renderAll()},
-  tStart:()=>{timerT?stopTimer():startTimer();renderDrawer()},
+  tStart:()=>{timerT?stopTimer():startTimer();renderCons()},
   bc:()=>setBc(true), export:()=>exportPng(), closeMd:()=>$('md').classList.remove('on'), copyImg:()=>copyImg(), dl:()=>dlPng(),
   snSave:()=>{const n=$('snName').value.trim()||`${S.round} ${S.timer}`;SN.push({name:n,state:clone(S)});ls.set(SKEY,JSON.stringify(SN));renderDrawer();toast('Snapshot saved')},
   snLoad:()=>{S=clone(SN[i].state);renderAll();toast(`Loaded ${SN[i].name}`)},
@@ -358,8 +564,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   reset:()=>{if(b.dataset.c){S=clone(DEFAULT);renderAll();toast('Reset to sample')}else{b.dataset.c=1;b.textContent='Click again to reset';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Reset to sample'}},3000)}}
  };A[a]?.()});
 
-function storeImg(src,k,fail){const im=new Image();if(/^https?:/i.test(src))im.crossOrigin='anonymous';im.onload=()=>{let url;try{const s=Math.min(1,760/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);url=c.toDataURL('image/webp',.88);if(!url.startsWith('data:image/webp'))url=c.toDataURL('image/png')}catch(e){fail&&fail();return}
- const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);IMG[id]=url;ls.set(IKEY+id,url);const m=get(k);m.img='img:'+id;remember(m);renderAll();gc();toast('Image saved'+(m.name?' for '+m.name:''))};im.onerror=()=>fail?fail():toast('That file couldn’t be read as an image.');im.src=src}
+function storeImg(src,k,fail,want){const im=new Image();if(/^https?:/i.test(src))im.crossOrigin='anonymous';im.onload=()=>{let url;try{const s=Math.min(1,760/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);url=c.toDataURL('image/webp',.88);if(!url.startsWith('data:image/webp'))url=c.toDataURL('image/png')}catch(e){fail&&fail();return}
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);IMG[id]=url;ls.set(IKEY+id,url);const all=S.p.flatMap(P=>[P.active,...P.bench]);let m=get(k);
+ if(want&&!nameEq(m.name,want))m=all.find(x=>nameEq(x.name,want)&&!x.img);if(!m){LIB[norm(want)]={name:want,img:'img:'+id,frame:'',zoom:1};ls.set(LKEY,JSON.stringify(LIB));return}
+ m.img='img:'+id;remember(m);all.forEach(x=>{if(x!==m&&!x.img&&x.name&&nameEq(x.name,m.name))applyLib(x)});renderAll();gc();toast('Image saved'+(m.name?' for '+m.name:''))};im.onerror=()=>fail?fail():toast('That file couldn’t be read as an image.');im.src=src}
 function loadImg(f,k){const r=new FileReader();r.onload=()=>storeImg(r.result,k);r.readAsDataURL(f)}
 /* card search: TCGdex (free, no key); direct first, then through this site's /api/cards relay */
 const TCGT={Grass:'G',Fire:'R',Water:'W',Lightning:'L',Psychic:'P',Fighting:'F',Darkness:'D',Metal:'M',Dragon:'N',Colorless:'C'};
@@ -370,15 +578,12 @@ async function findCards(k){const q=(dr.querySelector(`[data-find="${k}"]`)?.val
  try{const list=(await tcgdex('/v2/en/cards?name='+encodeURIComponent(q))).slice(-40).reverse();
   box.innerHTML=list.length?list.map(c=>`<div class="snap"><span class="lt">${c.image?`<img src="${h(c.image)}/low.webp" alt="" loading="lazy">`:''}</span><span>${h(c.name)} · ${h(c.id)}</span><button class="btn sm" data-act="pick" data-k="${k}" data-id="${h(c.id)}">Use</button></div>`).join(''):'<p class="hint">No cards with that name. Check the spelling.</p>'}
  catch(e){box.innerHTML='<p class="hint">Card search couldn’t reach the card database. Try again, or use your Vercel site.</p>'}}
-async function pickCard(k,id){let c;try{c=await tcgdex('/v2/en/cards/'+encodeURIComponent(id))}catch(e){toast('Couldn’t load that card. Try again.');return}
- const m=get(k);m.name=c.name;if(c.hp){m.hp=+c.hp;m.maxHp=+c.hp}
- m.frame=/illustration|special|hyper|secret|full art|ultra|shiny|gold/i.test(c.rarity||'')?'full':'';
- m.moves=[...(c.abilities||[]).map(a=>abl(a.name)),...(c.attacks||[]).map(a=>atk(a.name,(a.cost||[]).map(t=>TCGT[t]||'C'),a.damage??''))];
- if(c.image)importUrl(c.image+'/high.png',k);else renderAll();toast(`Using ${c.name} (${c.id})`)}
+async function pickCard(k,id){let c;try{c=await fetchCard(id)}catch(e){toast('Couldn’t load that card. Try again.');return}
+ pushHist();useCard(k,c);toast(`Using ${c.name} (${c.id})`)}
 function importUrl(url,k){const m=get(k);url=url.trim();if(!url){m.img='';renderAll();return}
  if(!/^https?:\/\//i.test(url)){toast('Use a link that starts with https://');return}
  const keepLink=()=>{m.img=url;remember(m);renderAll();toast('Link saved. That site blocks copying the image, so PNG export may leave it out; uploading the file avoids that.')};
- storeImg(url,k,()=>/^https?:$/.test(location.protocol)?storeImg('/api/img?url='+encodeURIComponent(url),k,keepLink):keepLink())}
+ const want=m.name;storeImg(url,k,()=>/^https?:$/.test(location.protocol)?storeImg('/api/img?url='+encodeURIComponent(url),k,keepLink,want):keepLink(),want)}
 const norm=n=>String(n||'').toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim();
 function remember(m){if(!m.name||!m.img)return;LIB[norm(m.name)]={name:m.name,img:m.img,frame:m.frame||'',zoom:m.zoom||1};ls.set(LKEY,JSON.stringify(LIB))}
 function applyLib(m){const hit=LIB[norm(m.name)];if(hit){m.img=hit.img;m.frame=hit.frame||'';m.zoom=hit.zoom||1;return true}if(m.img&&Object.values(LIB).some(e=>e.img===m.img))m.img='';return false}
@@ -387,7 +592,7 @@ function gc(){const used=new Set(JSON.stringify([S,SN,LIB]).match(/img:[a-z0-9]+
 /* timer */
 const toSec=t=>{const [m,s]=String(t).split(':').map(Number);return (m||0)*60+(s||0)};
 const fmt=x=>`${Math.floor(x/60)}:${String(x%60).padStart(2,'0')}`;
-function startTimer(){let x=toSec(S.timer);timerT=setInterval(()=>{x=Math.max(0,x-1);S.timer=fmt(x);const t=$('tmr');if(t)t.textContent=S.timer;const ti=dr.querySelector('[data-k=timer]');if(ti&&document.activeElement!==ti)ti.value=S.timer;save();if(!x){stopTimer();renderDrawer()}},1000)}
+function startTimer(){let x=toSec(S.timer);timerT=setInterval(()=>{x=Math.max(0,x-1);S.timer=fmt(x);const t=$('tmr');if(t)t.textContent=S.timer;document.querySelectorAll('[data-k=timer]').forEach(ti=>{if(document.activeElement!==ti)ti.value=S.timer});save();if(!x){stopTimer();renderCons()}},1000)}
 function stopTimer(){clearInterval(timerT);timerT=null}
 
 /* video */
@@ -395,7 +600,7 @@ $('vfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
 
 /* broadcast */
 function setBc(on){document.body.classList.toggle('bc',on);requestAnimationFrame(fit);if(on)toast('Editor hidden. Press Esc or H to return.')}
-document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='Escape'){if($('md').classList.contains('on'))$('md').classList.remove('on');else setBc(false)}else if(e.key==='h'||e.key==='H')setBc(!document.body.classList.contains('bc'))});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='Escape'){if($('md').classList.contains('on'))$('md').classList.remove('on');else if(document.body.classList.contains('dro'))document.body.classList.remove('dro');else setBc(false)}else if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z')&&!e.shiftKey){e.preventDefault();undo()}else if(e.key==='h'||e.key==='H')setBc(!document.body.classList.contains('bc'))});
 
 /* export */
 let lastPng='',lastFn='overlay.png',DL=null;
@@ -440,7 +645,11 @@ if(CH)CH.onmessage=e=>{const d=e.data||{};
  if(OUT&&d.t==='s'){Object.assign(IMG,d.imgs||{});for(const k in IMG)if(!IMG[k])delete IMG[k];S=d.s;renderStage()}
  if(!OUT&&d.t==='hi'){SENT.clear();push()}};
 if(OUT){addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{S=JSON.parse(e.newValue);renderStage()}catch(err){}}});CH&&CH.postMessage({t:'hi'})}
-renderStage();if(!OUT)renderDrawer();fit();
+if(!OUT)stage.addEventListener('click',e=>{if(document.body.classList.contains('bc'))return;const t=e.target.closest('[data-sel]');if(!t)return;const [i,s]=t.dataset.sel.split(':');
+ if(t.dataset.sel==='match'){$('ms').querySelector('input')?.focus();return}
+ if(s==='head'){const c=$('c'+i);c.scrollTop=0;c.querySelector('.ch input')?.focus();return}
+ pickSlot(+i,parseSel(s))});
+renderStage();if(!OUT){renderCons();renderDrawer()}fit();
 if(document.fonts)document.fonts.ready.then(fit);
 }
 </script>

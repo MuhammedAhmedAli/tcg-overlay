@@ -35,6 +35,14 @@ The outputs are transparent and line up exactly, so you can use the full overlay
 
 How it syncs: the editor posts each change on a `BroadcastChannel`, which reaches every page of the same site inside the same browser. OBS's docks and browser sources share one browser, so the dock reaches the sources; a newly opened source asks the editor for the current state. Nothing goes through a server, so it works on Vercel as a static site. The editor must run inside OBS (as the dock). A normal Chrome tab can't reach OBS this way.
 
+## Producer layout
+
+The editor shows both players side by side with a small live preview in the middle. Click a Pokémon in the preview, or its row, to pick it. The picked Pokémon gets quick controls: damage and heal buttons, energy to attach or remove, special conditions, evolve, knock out (the opponent's prize count drops by 1, 2 for ex/V/GX/VSTAR, 3 for VMAX and Mega ex) and promote. Prizes are the ball buttons, and Ctrl+Z undoes the last click. Full editing (attacks, picture framing, card search) is under **Edit details**; match, OBS, Resolve and saved states are in the side panel from the top bar.
+
+## Deck lists
+
+**Decks** takes a list pasted from Limitless or Pokémon TCG Live (`4 Dreepy TWM 128`). Each Pokémon is looked up on TCGdex by set code and number, so its HP, attacks, abilities, their text and picture are ready before the match. Give a deck to a player and their Pokémon appear as one-click buttons, most copies first; clicking an evolution puts it on the Pokémon it evolves from. **From Limitless** lists recent online tournaments on play.limitlesstcg.com (public API, no key), loads any top decklist, or saves the most-played Pokémon as a list. `api/limitless.js` relays it if the browser can't reach it directly.
+
 ## Card search
 
 Each Pokémon in the editor has **Find card**: type a name, press Enter and pick a printing. It fills the name, HP, abilities, attacks (with energy costs) and the picture. Card data comes from the free [TCGdex](https://tcgdex.dev) API, with no key. If the browser can't reach it directly, the editor goes through `api/cards.js` on your Vercel site. Pictures are cached and remembered by name, like uploaded ones.
