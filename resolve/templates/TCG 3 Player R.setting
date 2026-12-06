@@ -34,7 +34,7 @@
 					},
 					ViewInfo = OperatorInfo { Pos = { -220, 0 } },
 					UserControls = ordered() {
-						TextScale = { LINKS_Name = "Text size", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 1, INP_MinScale = 0.5, INP_MaxScale = 1.5, INP_MinAllowed = 0.5, ICS_ControlPage = "Controls", },
+						TextScale = { LINKS_Name = "Text size", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 1, INP_MinScale = 0.5, INP_MaxScale = 3, INP_MinAllowed = 0.5, ICS_ControlPage = "Controls", },
 						PxScale = { LINKS_Name = "PxScale", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", IC_Visible = false, ICS_ControlPage = "Controls", },
 						P2AccentRed = { LINKS_Name = "Player colour", LINKID_DataType = "Number", INPID_InputControl = "ColorControl", INP_Default = 0.784314, INP_MinScale = 0, INP_MaxScale = 1, IC_ControlGroup = 11, IC_ControlID = 0, ICS_ControlPage = "Controls", },
 						P2AccentGreen = { LINKS_Name = "Green", LINKID_DataType = "Number", INPID_InputControl = "ColorControl", INP_Default = 0.270588, INP_MinScale = 0, INP_MaxScale = 1, IC_ControlGroup = 11, IC_ControlID = 1, ICS_ControlPage = "Controls", },

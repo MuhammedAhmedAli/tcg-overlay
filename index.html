@@ -216,7 +216,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
     const sr = stage.getBoundingClientRect(), k = sr.width / W;
     const box = el => { const r = el.getBoundingClientRect(); return { x: (r.left - sr.left) / k, y: (r.top - sr.top) / k, w: r.width / k, h: r.height / k }; };
     const fill = el => rgba(getComputedStyle(el).backgroundColor);
-    const rule = (el, side) => { const cs = getComputedStyle(el), b = box(el), t = parseFloat(cs['border' + side + 'Width']) || 0;
+    const rule = (el, side) => { const cs = getComputedStyle(el), b = box(el), t = Math.max(2, parseFloat(cs['border' + side + 'Width']) || 0);
       return { x: b.x, y: side === 'Top' ? b.y : b.y + b.h - t, w: b.w, h: t, c: rgba(cs['border' + side + 'Color']) }; };
     const text = el => {
       const cs = getComputedStyle(el), b = box(el), rg = document.createRange(); rg.selectNodeContents(el);
@@ -228,7 +228,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
       else if (t.w >= b.w - 4 && cs.textAlign !== 'center' && getComputedStyle(el).display !== 'grid') { anchor = -1; ax = t.x; }
       const fam = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim();
       return { x: ax, y: t.y + t.h / 2, anchor, px: parseFloat(cs.fontSize), fam, wt: +cs.fontWeight, upper: cs.textTransform === 'uppercase',
-        c: rgba(cs.color), text: el.textContent.trim() };
+        c: rgba(cs.color), text: el.textContent.trim(), w: t.w };
     };
     const q = (root, s) => root.querySelector(s), qa = (root, s) => [...root.querySelectorAll(s)];
     // an icon row: first icon's left edge, centre line, diameter and pitch
@@ -316,7 +316,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
       const c = o.color || { Red1: t.c[0], Green1: t.c[1], Blue1: t.c[2] };
       add(name, 'TextPlus', { GlobalOut: 99999, UseFrameFormatSettings: 1, Width: W, Height: H,
         StyledText: o.expr ? { expr: o.expr } : value, Font: font, Style: style,
-        Size: { expr: `${num(t.px / W)}*Ctl.TextScale` }, Center: o.centerExpr ? { expr: o.centerExpr } : [cxN(t.x), cyN(t.y)],
+        Size: o.fixed ? num(t.px / W) : { expr: `${num(t.px / W)}*Ctl.TextScale` }, Center: o.centerExpr ? { expr: o.centerExpr } : [cxN(t.x), cyN(t.y)],
         HorizontalLeftCenterRight: t.anchor, VerticalTopCenterBottom: 0, HorizontalJustificationNew: 3, VerticalJustificationNew: 3, ...c });
       merge(name, { blend: o.blend });
       if (o.label) expose(name, 'StyledText', o.label, o.page);
@@ -324,11 +324,13 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
     const hpBar = (id, tr, txt, hpC, maxC, page, label, defs, blend) => {
       ctrl(hpC, { name: label + ' HP', type: 'slider', def: defs.hp, max: 340, int: true, page });
       ctrl(maxC, { name: label + ' max HP', type: 'slider', def: defs.max, max: 340, int: true, page });
-      rect(id + 'Track', tr, tr.c, { blend });
+      // the number is right-aligned after the bar: a bigger Text size takes its extra width from the bar
+      const tw = `max(1, floor(${num(tr.w)} - (Ctl.TextScale - 1)*${num(txt.w || 60)}))`;
+      rect(id + 'Track', tr, tr.c, { blend, wExpr: tw, centerExpr: `Point((${num(tr.x)} + ${id}Track.Width/2)/${W}, ${num(cyN(tr.y + tr.h / 2))})` });
       const r = `min(1, max(0, Ctl.${hpC}/max(1, Ctl.${maxC})))`, K = L.colors;
       const ce = (i) => `iif(${r} > 0.5, ${num(K.ink[i])}, iif(${r} > 0.25, ${num(K.warn[i])}, ${num(K.err[i])}))`;
       rect(id + 'Fill', tr, { TopLeftRed: { expr: ce(0) }, TopLeftGreen: { expr: ce(1) }, TopLeftBlue: { expr: ce(2) }, TopLeftAlpha: 1 },
-        { wExpr: `max(1, floor(${num(tr.w)}*${r}))`, centerExpr: `Point((${num(tr.x)} + ${id}Fill.Width/2)/${W}, ${num(cyN(tr.y + tr.h / 2))})`, blend: `${blend || 1}*iif(Ctl.${hpC} > 0, 1, 0)` });
+        { wExpr: `max(1, floor(${id}Track.Width*${r}))`, centerExpr: `Point((${num(tr.x)} + ${id}Fill.Width/2)/${W}, ${num(cyN(tr.y + tr.h / 2))})`, blend: `${blend || 1}*iif(Ctl.${hpC} > 0, 1, 0)` });
       text(id + 'Text', txt, { expr: `Text(floor(Ctl.${hpC}).."/"..floor(Ctl.${maxC}))` , blend });
     };
     /* energy icons: the typed text ("R P C") becomes coloured circles with the symbol from the TCG Energy font.
@@ -353,7 +355,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
       const K = L.colors.types, G = L.colors.glyph;
       if (ab) { // red ABILITY badge in place of the cost
         rect(id + 'Ab', { x: g.x, y: g.cy - ab.h / 2, w: ab.w, h: ab.h }, [...L.colors.prize.slice(0, 3), 1], { blend: `${B0}*Ctl.${ab.ctl}` });
-        text(id + 'AbT', { x: g.x + ab.w / 2, y: g.cy, anchor: 0, px: ab.fs, fam: 'Saira Condensed', wt: 800, c: L.colors.onBand, text: 'ABILITY' }, { blend: `${B0}*Ctl.${ab.ctl}` });
+        text(id + 'AbT', { x: g.x + ab.w / 2, y: g.cy, anchor: 0, px: ab.fs, fam: 'Saira Condensed', wt: 800, c: L.colors.onBand, text: 'ABILITY' }, { blend: `${B0}*Ctl.${ab.ctl}`, fixed: true });
       }
       // where the name starts: after the badge, after the last icon, or where it was measured (plain text)
       energy.nameAt = (name, gap) => `:${parse(0)}\nlocal x = ${num(name.x)}\n${ab ? `if Ctl.${ab.ctl} == 1 then x = ${num(g.x + ab.w + gap)}\nelse` : ''}if ok then x = ${num(g.x - (g.step - g.d) + gap)} + math.max(1, math.min(n, ${slots}))*${num(g.step)} end\nreturn Point(x/${W}, ${num(cyN(name.y))})`;
@@ -362,7 +364,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
         const col = c => ({ expr: `:${parse(k + 1)}\nlocal t = { ${K.map(v => num(v[c])).join(', ')} }\nreturn t[r] or 0` });
         rect(sid + 'C', { x: cx - g.d / 2, y: g.cy - g.d / 2, w: g.d, h: g.d }, { TopLeftRed: col(0), TopLeftGreen: col(1), TopLeftBlue: col(2), TopLeftAlpha: 1 }, { round: true, blend: on });
         text(sid + 'S', { x: cx, y: g.cy, anchor: 0, px: g.d, fam: 'TCG Energy', wt: 400, c: G, text: '' },
-          { expr: `:${parse(k + 1)}\nif r < 1 or r > 9 then return Text("") end\nreturn Text(("${ORDER}"):sub(r, r))`, blend: on });
+          { expr: `:${parse(k + 1)}\nif r < 1 or r > 9 then return Text("") end\nreturn Text(("${ORDER}"):sub(r, r))`, blend: on, fixed: true });
       }
     };
     const image = (id, b, page, label, blend, force) => {
@@ -386,7 +388,7 @@ textarea{min-height:88px;font:400 12px/1.4 var(--font-outlier)}
     };
 
     if (part === 'bench' || part === 'benchImage') ctrl('Slot', { name: 'Bench slot', type: 'combo', def: opts.slot ?? 0, items: ['1', '2', '3', '4', '5'], page: 'Match' });
-    if (!['background', 'activeImage', 'benchImage'].includes(part)) ctrl('TextScale', { name: 'Text size', type: 'slider', def: 1, min: 0.5, max: 1.5, page: 'Match' });
+    if (!['background', 'activeImage', 'benchImage'].includes(part)) ctrl('TextScale', { name: 'Text size', type: 'slider', def: 1, min: 0.5, max: 3, page: 'Match' });
     ctrl('PxScale', { name: 'PxScale', hidden: true, expr: `comp:GetPrefs("Comp.FrameFormat.Width")/${W}` });
     add('Base', 'Background', { GlobalOut: 99999, UseFrameFormatSettings: 1, Width: W, Height: H, TopLeftAlpha: 0 });
 

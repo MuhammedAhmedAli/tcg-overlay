@@ -32,7 +32,7 @@
 					},
 					ViewInfo = OperatorInfo { Pos = { -220, 0 } },
 					UserControls = ordered() {
-						TextScale = { LINKS_Name = "Text size", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 1, INP_MinScale = 0.5, INP_MaxScale = 1.5, INP_MinAllowed = 0.5, ICS_ControlPage = "Controls", },
+						TextScale = { LINKS_Name = "Text size", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 1, INP_MinScale = 0.5, INP_MaxScale = 3, INP_MinAllowed = 0.5, ICS_ControlPage = "Controls", },
 						PxScale = { LINKS_Name = "PxScale", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", IC_Visible = false, ICS_ControlPage = "Controls", },
 						P2Prizes = { LINKS_Name = "Prizes left", LINKID_DataType = "Number", INPID_InputControl = "SliderControl", INP_Default = 5, INP_MinScale = 0, INP_MaxScale = 6, INP_MinAllowed = 0, INP_Integer = true, ICS_ControlPage = "Controls", },
 						P2Energy = { LINKS_Name = "Energy used this turn", LINKID_DataType = "Number", INPID_InputControl = "CheckboxControl", INP_Default = 1, INP_Integer = true, CBC_TriState = false, ICS_ControlPage = "Controls", },
